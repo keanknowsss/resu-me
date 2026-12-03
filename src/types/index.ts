@@ -10,3 +10,16 @@ export type PersonalInfo = {
   website: string,
   summary: string
 };
+
+type WorkExperience = {
+  jobTitle: string
+  employer: string,
+  location?: string,
+  startDate: string,
+  endDate: string,
+  isCurrent?: boolean,
+  responsibilities?: Array<string>,
+  highlights?: string,
+}
+export type WorkExperiences = Array<WorkExperience>
+

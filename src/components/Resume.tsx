@@ -13,9 +13,35 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 function Resume() {
-  const { personalInfo } = useResumeContext();
+  const { personalInfo, workExperience } = useResumeContext();
 
   const hasName = personalInfo.firstName || personalInfo.middleName || personalInfo.lastName;
+
+  const experienceEntries = workExperience.map((exp, index) => (
+    <div key={index} className="subsection">
+      <h4 className="subsection-title">{exp.jobTitle}</h4>
+      <div className="flex justify-between">
+        <p className="subsection-subtitle">{exp.employer}</p>
+        <div className="flex justify-between r-gap-3 r-mb-2 flex-wrap items-center">
+          {exp.startDate && (
+            <p className="text-icons whitespace-nowrap">
+              <FontAwesomeIcon icon={faCalendarDays} />
+              {exp.startDate} {exp.endDate ? `- ${exp.endDate}` : ""}
+            </p>
+          )}
+          {exp.location && (
+            <p className="text-icons whitespace-nowrap">
+              <FontAwesomeIcon icon={faLocationDot} />
+              {exp.location}
+            </p>
+          )}
+        </div>
+      </div>
+      {exp.highlights && (
+        <p className="content-text r-mt-1">{exp.highlights}</p>
+      )}
+    </div>
+  ));
 
   return (
     <div className="paper">
@@ -28,35 +54,30 @@ function Resume() {
 
         {personalInfo.jobTitle && <p className="position">{personalInfo.jobTitle}</p>}
         <div className="flex items-center r-gap-3 r-mt-4 r-mb-5">
-          {/* Contact Number */}
           {personalInfo.contactNumber && (
             <p className="text-icons">
               <FontAwesomeIcon icon={faPhone} />
               {personalInfo.contactNumber}
             </p>
           )}
-          {/* Email */}
           {personalInfo.email && (
             <p className="text-icons">
               <FontAwesomeIcon icon={faAt} />
               {personalInfo.email}
             </p>
           )}
-          {/* LinkedIn */}
           {personalInfo.linkedIn && (
             <p className="text-icons">
               <FontAwesomeIcon icon={faLink} />
               {personalInfo.linkedIn}
             </p>
           )}
-          {/* Location */}
           {personalInfo.location && (
             <p className="text-icons">
               <FontAwesomeIcon icon={faLocationDot} />
               {personalInfo.location}
             </p>
           )}
-          {/* Location */}
           {personalInfo.website && (
             <p className="text-icons">
               <FontAwesomeIcon icon={faGlobe} />
@@ -75,81 +96,11 @@ function Resume() {
 
             <div className="r-pb-5">
               <h3 className="section-title">Experience</h3>
-              <div className="subsection">
-                <h4 className="subsection-title">Account Director</h4>
-                <div className="flex justify-between">
-                  <p className="subsection-subtitle">Edelman</p>
-                  <div className="flex justify-between r-gap-3 r-mb-2">
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faCalendarDays} />
-                      2019 - 2023
-                    </p>
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faLocationDot} />
-                      San Francisco, California
-                    </p>
-                  </div>
-                </div>
-                <p className="content-text">
-                  Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam ducimus ad eveniet
-                  error deleniti eum?
-                </p>
-                <ul className="content-text r-mt-1 r-mb-3 list-disc r-ps-5">
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                </ul>
-              </div>
-              <div className="subsection">
-                <h4 className="subsection-title">Account Director</h4>
-                <div className="flex justify-between">
-                  <p className="subsection-subtitle">Edelman</p>
-                  <div className="flex justify-between r-gap-3 r-mb-2">
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faCalendarDays} />
-                      2019 - 2023
-                    </p>
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faLocationDot} />
-                      San Francisco, California
-                    </p>
-                  </div>
-                </div>
-                <p className="content-text">
-                  Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam ducimus ad eveniet
-                  error deleniti eum?
-                </p>
-                <ul className="content-text r-mt-1 r-mb-3 list-disc r-ps-5">
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                </ul>
-              </div>
-              <div className="subsection">
-                <h4 className="subsection-title">Account Director</h4>
-                <div className="flex justify-between">
-                  <p className="subsection-subtitle">Edelman</p>
-                  <div className="flex justify-between r-gap-3 r-mb-2">
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faCalendarDays} />
-                      2019 - 2023
-                    </p>
-                    <p className="text-icons">
-                      <FontAwesomeIcon icon={faLocationDot} />
-                      San Francisco, California
-                    </p>
-                  </div>
-                </div>
-                <p className="content-text">
-                  Lorem, ipsum dolor sit amet consectetur adipisicing elit. Nam ducimus ad eveniet
-                  error deleniti eum?
-                </p>
-                <ul className="content-text r-mt-1 r-mb-3 list-disc r-ps-5">
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                  <li>Lorem ipsum dolor sit amet consectetur adipisicing elit. Harum, dicta?</li>
-                </ul>
-              </div>
+              {experienceEntries.length > 0 ? (
+                <div>{experienceEntries}</div>
+              ) : (
+                <p className="content-text">No experience added yet.</p>
+              )}
             </div>
             <div>
               <h3 className="section-title">Education</h3>

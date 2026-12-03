@@ -10,16 +10,17 @@ interface UserInputProps {
   name: string;
   label: string;
   value?: string;
-  setShow?: Function;
+  setShow?: (show: boolean) => void;
   type?: string;
-  onChange: ChangeEventHandler<HTMLTextAreaElement | HTMLInputElement>
+  onChange?: ChangeEventHandler<HTMLTextAreaElement | HTMLInputElement>
+  className?: string
 }
 
 
-function UserInput({ id, name, label, type = "text", value, onChange, setShow }: UserInputProps) {
+function UserInput({ id, name, label, type = "text", value, onChange, setShow, className }: UserInputProps) {
 
   return (
-    <div className="flex flex-col gap-2 pe-5">
+    <div className={`flex flex-col gap-2 pe-5 ${className || ""}`}>
       <div className="flex justify-between items-end">
         <Label htmlFor={id}>{label}</Label>
         {setShow && (
@@ -33,7 +34,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow }:
         <Textarea
           id={id}
           name={name}
-          className="bg-white border-gray-700 h-30 resize-none"
+          className={`bg-white border-gray-700 h-30 resize-none ${className || ""}`}
           rows={10}
           placeholder={`Enter ${label} here`}
           value={value}
@@ -44,7 +45,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow }:
           id={id}
           name={name}
           placeholder={`Enter ${label} here`}
-          className="bg-white border-gray-700"
+          className={`bg-white border-gray-700 ${className || ""}`}
           type={type}
           value={value}
           onChange={onChange}

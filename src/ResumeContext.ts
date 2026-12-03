@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react";
-import type { PersonalInfo } from "@/types";
+import type { PersonalInfo, WorkExperiences } from "@/types";
 
 
 type ResumeContextType = {
     personalInfo: PersonalInfo,
-    setPersonalInfo: React.Dispatch<React.SetStateAction<PersonalInfo>>
+    setPersonalInfo: React.Dispatch<React.SetStateAction<PersonalInfo>>,
+    workExperience: WorkExperiences,
+    setWorkExperience: React.Dispatch<React.SetStateAction<WorkExperiences>>
 };
 
 export const ResumeContext = createContext<ResumeContextType|undefined>(undefined);

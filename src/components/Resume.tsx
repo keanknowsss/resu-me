@@ -17,6 +17,7 @@ function Resume() {
 
   const hasName = personalInfo.firstName || personalInfo.middleName || personalInfo.lastName;
 
+  const hasExperience = workExperience.length > 0;
   const experienceEntries = workExperience.map((exp, index) => (
     <div key={index} className="subsection">
       <h4 className="subsection-title">{exp.jobTitle}</h4>
@@ -26,7 +27,7 @@ function Resume() {
           {exp.startDate && (
             <p className="text-icons whitespace-nowrap">
               <FontAwesomeIcon icon={faCalendarDays} />
-              {exp.startDate} {exp.endDate ? `- ${exp.endDate}` : ""}
+              {exp.startDate.substring(0, 4)} {exp.endDate ? `- ${exp.endDate.substring(0, 4)}` : ""}
             </p>
           )}
           {exp.location && (
@@ -94,14 +95,12 @@ function Resume() {
               </div>
             )}
 
-            <div className="r-pb-5">
-              <h3 className="section-title">Experience</h3>
-              {experienceEntries.length > 0 ? (
+            {hasExperience && (
+              <div className="r-pb-5">
+                <h3 className="section-title">Experience</h3>
                 <div>{experienceEntries}</div>
-              ) : (
-                <p className="content-text">No experience added yet.</p>
-              )}
-            </div>
+              </div>
+            )}
             <div>
               <h3 className="section-title">Education</h3>
               <div>

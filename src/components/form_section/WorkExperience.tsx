@@ -1,77 +1,133 @@
 import { useResumeContext } from "@/ResumeContext";
 import UserInput from "../UserInput";
+import { Button } from "@/components/ui/button";
+import type { WorkExperience as WorkExperienceEntry } from "@/types";
+
+type WorkExperienceTextField = Exclude<
+  keyof WorkExperienceEntry,
+  "location" | "isCurrent" | "responsibilities"
+>;
+
+function createBlankWorkExperience(): WorkExperienceEntry {
+  return {
+    jobTitle: "",
+    employer: "",
+    location: "",
+    startDate: "",
+    endDate: "",
+    isCurrent: false,
+    highlights: "",
+    responsibilities: [],
+  };
+}
 
 const WorkExperience = () => {
   const { workExperience, setWorkExperience } = useResumeContext();
 
-  function handleChange(name: string, value: string) {
-    setWorkExperience(prev => prev.map(exp =>
-      name === "highlights" && exp.highlights === value
-        ? { ...exp, [name]: value }
-        : { ...exp, [name]: value }
-    ));
+  function handleChange(
+    index: number,
+    name: WorkExperienceTextField,
+    value: string
+  ) {
+    setWorkExperience(prev =>
+      prev.map((exp, i) => (i === index ? { ...exp, [name]: value } : exp))
+    );
+  }
+
+  function handleResponsibilityChange(index: number, value: string) {
+    setWorkExperience(prev =>
+      prev.map((exp, i) =>
+        i === index ? { ...exp, responsibilities: [value] } : exp
+      )
+    );
+  }
+
+  function addWorkExperience() {
+    setWorkExperience(prev => [...prev, createBlankWorkExperience()]);
+  }
+
+  function removeWorkExperience(index: number) {
+    setWorkExperience(prev => prev.filter((_, i) => i !== index));
   }
 
   return (
     <div className="fields-container">
       <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">Work Experience</h1>
 
-      <div className="bg-gray-50 border border-black p-5 rounded-md mb-4">
-        <div className="flex flex-col gap-7">
-          {workExperience.map((exp, index) => (
-            <div key={index} className="flex flex-col gap-7">
+      <div className="flex flex-col gap-4">
+        {workExperience.map((exp, index) => (
+          <div key={index} className="bg-gray-50 border border-black p-5 rounded-md">
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-lg font-semibold">Work Experience {index + 1}</h2>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="cursor-pointer"
+                onClick={() => removeWorkExperience(index)}
+              >
+                Remove
+              </Button>
+            </div>
+
+            <div className="flex flex-col gap-7">
               <UserInput
-                id="job-title"
+                id={`job-title-${index}`}
                 name="jobTitle"
                 label="Job Title"
-                value={exp.jobTitle || ""}
-                onChange={(e) => handleChange("jobTitle", e.target.value)}
+                value={exp.jobTitle}
+                onChange={(e) => handleChange(index, "jobTitle", e.target.value)}
               />
               <UserInput
-                id="employer"
+                id={`employer-${index}`}
                 name="employer"
                 label="Employer"
-                value={exp.employer || ""}
-                onChange={(e) => handleChange("employer", e.target.value)}
+                value={exp.employer}
+                onChange={(e) => handleChange(index, "employer", e.target.value)}
               />
               <div className="flex gap-4">
                 <UserInput
-                  id="start-date"
+                  id={`start-date-${index}`}
                   name="startDate"
                   label="Start Date"
                   type="date"
-                  value={exp.startDate || ""}
-                  onChange={(e) => handleChange("startDate", e.target.value)}
+                  value={exp.startDate}
+                  onChange={(e) => handleChange(index, "startDate", e.target.value)}
                   className="flex-1"
                 />
                 <UserInput
-                  id="end-date"
+                  id={`end-date-${index}`}
                   name="endDate"
                   label="End Date"
                   type="date"
-                  value={exp.endDate || ""}
-                  onChange={(e) => handleChange("endDate", e.target.value)}
+                  value={exp.endDate}
+                  onChange={(e) => handleChange(index, "endDate", e.target.value)}
                   className="flex-1"
                 />
               </div>
               <UserInput
-                id="responsibilities"
+                id={`responsibilities-${index}`}
                 name="responsibilities"
                 label="Responsibilities"
-                value={exp.responsibilities ? exp.responsibilities[0] || "" : ""}
-                onChange={(e) => handleChange("responsibilities", e.target.value)}
+                value={exp.responsibilities?.[0] ?? ""}
+                onChange={(e) => handleResponsibilityChange(index, e.target.value)}
               />
               <UserInput
-                id="highlights"
+                id={`highlights-${index}`}
                 name="highlights"
                 label="Highlights"
                 type="textarea"
-                value={exp.highlights || ""}
-                onChange={(e) => handleChange("highlights", e.target.value)}
+                value={exp.highlights}
+                onChange={(e) => handleChange(index, "highlights", e.target.value)}
               />
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
+
+        <Button className="w-full cursor-pointer" onClick={addWorkExperience}>
+          {workExperience.length === 0
+            ? "Add Work Experience"
+            : "Add Another Work Experience"}
+        </Button>
       </div>
     </div>
   );

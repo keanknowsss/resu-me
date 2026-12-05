@@ -1,4 +1,6 @@
 import { useResumeContext } from "@/ResumeContext";
+import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
+import { hasName } from "@/lib/personalInfo";
 import {
   fa1,
   fa2,
@@ -15,18 +17,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 function Resume() {
   const { personalInfo, workExperience } = useResumeContext();
 
-  const hasName = personalInfo.firstName || personalInfo.middleName || personalInfo.lastName;
+  const nameIsPresent = hasName(personalInfo);
 
   const hasExperience = workExperience.length > 0;
   const experienceEntries = workExperience.map((exp, index) => {
-    const responsibilities = (exp.responsibilities ?? []).filter(
-      responsibility => responsibility.trim() !== ""
-    );
-    const endDateLabel = exp.isCurrent
-      ? "Present"
-      : exp.endDate
-        ? exp.endDate.substring(0, 4)
-        : "";
+    const responsibilities = visibleResponsibilities(exp.responsibilities);
 
     return (
       <div key={index} className="subsection">
@@ -37,8 +32,7 @@ function Resume() {
             {exp.startDate && (
               <p className="text-icons whitespace-nowrap">
                 <FontAwesomeIcon icon={faCalendarDays} />
-                {exp.startDate.substring(0, 4)}{" "}
-                {endDateLabel ? `- ${endDateLabel}` : ""}
+                {formatDateRange(exp.startDate, exp.endDate, exp.isCurrent)}
               </p>
             )}
             {exp.location && (
@@ -66,7 +60,7 @@ function Resume() {
   return (
     <div className="paper">
       <div className="resume-content">
-        {hasName && (
+        {nameIsPresent && (
           <h2 className="name">
             {personalInfo.firstName} {personalInfo.middleName} {personalInfo.lastName}
           </h2>

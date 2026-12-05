@@ -2,25 +2,13 @@ import { useResumeContext } from "@/ResumeContext";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { createWorkExperienceEntry } from "@/lib/experience";
 import type { WorkExperience as WorkExperienceEntry } from "@/types";
 
 type WorkExperienceTextField = Exclude<
   keyof WorkExperienceEntry,
   "location" | "isCurrent" | "responsibilities"
 >;
-
-function createBlankWorkExperience(): WorkExperienceEntry {
-  return {
-    jobTitle: "",
-    employer: "",
-    location: "",
-    startDate: "",
-    endDate: "",
-    isCurrent: false,
-    highlights: "",
-    responsibilities: [],
-  };
-}
 
 const WorkExperience = () => {
   const { workExperience, setWorkExperience } = useResumeContext();
@@ -88,7 +76,7 @@ const WorkExperience = () => {
   }
 
   function addWorkExperience() {
-    setWorkExperience(prev => [...prev, createBlankWorkExperience()]);
+    setWorkExperience(prev => [...prev, createWorkExperienceEntry()]);
   }
 
   function removeWorkExperience(index: number) {

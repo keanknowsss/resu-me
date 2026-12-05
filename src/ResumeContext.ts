@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { PersonalInfo, WorkExperiences } from "@/types";
 
 
-type ResumeContextType = {
+export type ResumeContextType = {
     personalInfo: PersonalInfo,
     setPersonalInfo: React.Dispatch<React.SetStateAction<PersonalInfo>>,
     workExperience: WorkExperiences,

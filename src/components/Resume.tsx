@@ -18,31 +18,44 @@ function Resume() {
   const hasName = personalInfo.firstName || personalInfo.middleName || personalInfo.lastName;
 
   const hasExperience = workExperience.length > 0;
-  const experienceEntries = workExperience.map((exp, index) => (
-    <div key={index} className="subsection">
-      <h4 className="subsection-title">{exp.jobTitle}</h4>
-      <div className="flex justify-between">
-        <p className="subsection-subtitle">{exp.employer}</p>
-        <div className="flex justify-between r-gap-3 r-mb-2 flex-wrap items-center">
-          {exp.startDate && (
-            <p className="text-icons whitespace-nowrap">
-              <FontAwesomeIcon icon={faCalendarDays} />
-              {exp.startDate.substring(0, 4)} {exp.endDate ? `- ${exp.endDate.substring(0, 4)}` : ""}
-            </p>
-          )}
-          {exp.location && (
-            <p className="text-icons whitespace-nowrap">
-              <FontAwesomeIcon icon={faLocationDot} />
-              {exp.location}
-            </p>
-          )}
+  const experienceEntries = workExperience.map((exp, index) => {
+    const responsibilities = (exp.responsibilities ?? []).filter(
+      responsibility => responsibility.trim() !== ""
+    );
+
+    return (
+      <div key={index} className="subsection">
+        <h4 className="subsection-title">{exp.jobTitle}</h4>
+        <div className="flex justify-between">
+          <p className="subsection-subtitle">{exp.employer}</p>
+          <div className="flex justify-between r-gap-3 r-mb-2 flex-wrap items-center">
+            {exp.startDate && (
+              <p className="text-icons whitespace-nowrap">
+                <FontAwesomeIcon icon={faCalendarDays} />
+                {exp.startDate.substring(0, 4)} {exp.endDate ? `- ${exp.endDate.substring(0, 4)}` : ""}
+              </p>
+            )}
+            {exp.location && (
+              <p className="text-icons whitespace-nowrap">
+                <FontAwesomeIcon icon={faLocationDot} />
+                {exp.location}
+              </p>
+            )}
+          </div>
         </div>
+        {responsibilities.length > 0 && (
+          <ul className="content-text list-disc flex flex-col r-gap-1 r-mt-1 r-ps-5">
+            {responsibilities.map((responsibility, responsibilityIndex) => (
+              <li key={responsibilityIndex}>{responsibility}</li>
+            ))}
+          </ul>
+        )}
+        {exp.highlights && (
+          <p className="content-text r-mt-1">{exp.highlights}</p>
+        )}
       </div>
-      {exp.highlights && (
-        <p className="content-text r-mt-1">{exp.highlights}</p>
-      )}
-    </div>
-  ));
+    );
+  });
 
   return (
     <div className="paper">

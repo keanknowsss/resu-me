@@ -24,7 +24,11 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow, c
       <div className="flex justify-between items-end">
         <Label htmlFor={id}>{label}</Label>
         {setShow && (
-          <Button variant="link" onClick={() => setShow(false)} className="p-0 h-3.5">
+          <Button
+            variant="link"
+            onClick={() => setShow(false)}
+            className="p-0 h-3.5 text-red-600 underline underline-offset-4 hover:text-red-700"
+          >
             Remove
           </Button>
         )}

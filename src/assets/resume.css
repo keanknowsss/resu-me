@@ -13,6 +13,9 @@
     padding-right: 2.2em;
 }
 
+.r-gap-1 {
+    gap: 0.4em;
+}
 .r-gap-2 {
     gap: 0.8em;
 }

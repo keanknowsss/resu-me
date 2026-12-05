@@ -11,7 +11,7 @@ export type PersonalInfo = {
   summary: string
 };
 
-type WorkExperience = {
+export type WorkExperience = {
   jobTitle: string
   employer: string,
   location?: string,

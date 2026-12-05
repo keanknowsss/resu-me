@@ -15,6 +15,14 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/test/setup.ts"],
+    server: {
+      deps: {
+        // react-fontawesome imports its core package.json without an import
+        // attribute, which native Node ESM rejects. Inline it so Vite
+        // transforms the JSON import instead.
+        inline: ["@fortawesome/react-fontawesome"],
+      },
+    },
     coverage: {
       provider: "v8",
     },

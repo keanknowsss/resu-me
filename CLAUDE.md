@@ -59,6 +59,13 @@ shadcn/ui (new-york, slate, lucide) is configured in `components.json`; generate
 
 ## Agent skills
 
+### React best practices
+
+Load the `vercel-react-best-practices` skill (`.agents/skills/vercel-react-best-practices/`)
+before writing or refactoring React code in `src/`. Follow its rules, but skip the
+Next.js/server-only sections (RSC, server actions, route segments) — this project is React 19
+on Vite.
+
 ### Issue tracker
 
 Issues live in GitHub Issues at `keanknowsss/resu-me`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.

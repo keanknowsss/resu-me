@@ -17,7 +17,7 @@ export type WorkExperience = {
   location?: string,
   startDate: string,
   endDate: string,
-  isCurrent?: boolean,
+  isCurrent: boolean,
   responsibilities?: Array<string>,
   highlights?: string,
 }

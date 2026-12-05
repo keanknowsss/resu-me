@@ -22,6 +22,11 @@ function Resume() {
     const responsibilities = (exp.responsibilities ?? []).filter(
       responsibility => responsibility.trim() !== ""
     );
+    const endDateLabel = exp.isCurrent
+      ? "Present"
+      : exp.endDate
+        ? exp.endDate.substring(0, 4)
+        : "";
 
     return (
       <div key={index} className="subsection">
@@ -32,7 +37,8 @@ function Resume() {
             {exp.startDate && (
               <p className="text-icons whitespace-nowrap">
                 <FontAwesomeIcon icon={faCalendarDays} />
-                {exp.startDate.substring(0, 4)} {exp.endDate ? `- ${exp.endDate.substring(0, 4)}` : ""}
+                {exp.startDate.substring(0, 4)}{" "}
+                {endDateLabel ? `- ${endDateLabel}` : ""}
               </p>
             )}
             {exp.location && (

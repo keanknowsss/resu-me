@@ -1,6 +1,7 @@
 import { useResumeContext } from "@/ResumeContext";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import type { WorkExperience as WorkExperienceEntry } from "@/types";
 
 type WorkExperienceTextField = Exclude<
@@ -31,6 +32,16 @@ const WorkExperience = () => {
   ) {
     setWorkExperience(prev =>
       prev.map((exp, i) => (i === index ? { ...exp, [name]: value } : exp))
+    );
+  }
+
+  function handleCurrentChange(index: number, isCurrent: boolean) {
+    setWorkExperience(prev =>
+      prev.map((exp, i) =>
+        i === index
+          ? { ...exp, isCurrent, endDate: isCurrent ? "" : exp.endDate }
+          : exp
+      )
     );
   }
 
@@ -118,25 +129,42 @@ const WorkExperience = () => {
                 value={exp.employer}
                 onChange={(e) => handleChange(index, "employer", e.target.value)}
               />
-              <div className="flex gap-4">
-                <UserInput
-                  id={`start-date-${index}`}
-                  name="startDate"
-                  label="Start Date"
-                  type="date"
-                  value={exp.startDate}
-                  onChange={(e) => handleChange(index, "startDate", e.target.value)}
-                  className="flex-1"
-                />
-                <UserInput
-                  id={`end-date-${index}`}
-                  name="endDate"
-                  label="End Date"
-                  type="date"
-                  value={exp.endDate}
-                  onChange={(e) => handleChange(index, "endDate", e.target.value)}
-                  className="flex-1"
-                />
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-4">
+                  <UserInput
+                    id={`start-date-${index}`}
+                    name="startDate"
+                    label="Start Date"
+                    type="date"
+                    value={exp.startDate}
+                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    className="flex-1"
+                  />
+                  {!exp.isCurrent && (
+                    <UserInput
+                      id={`end-date-${index}`}
+                      name="endDate"
+                      label="End Date"
+                      type="date"
+                      value={exp.endDate}
+                      onChange={(e) => handleChange(index, "endDate", e.target.value)}
+                      className="flex-1"
+                    />
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    id={`is-current-${index}`}
+                    name="isCurrent"
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-gray-700"
+                    checked={exp.isCurrent}
+                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
+                  />
+                  <Label htmlFor={`is-current-${index}`} className="cursor-pointer">
+                    I currently work here
+                  </Label>
+                </div>
               </div>
               <div className="flex flex-col gap-4">
                 {(exp.responsibilities ?? []).map((responsibility, responsibilityIndex) => (

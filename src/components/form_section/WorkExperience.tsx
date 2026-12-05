@@ -34,10 +34,44 @@ const WorkExperience = () => {
     );
   }
 
-  function handleResponsibilityChange(index: number, value: string) {
+  function handleResponsibilityChange(
+    index: number,
+    responsibilityIndex: number,
+    value: string
+  ) {
+    setWorkExperience(prev =>
+      prev.map((exp, i) => {
+        if (i !== index) return exp;
+
+        const responsibilities = [...(exp.responsibilities ?? [])];
+        responsibilities[responsibilityIndex] = value;
+
+        return { ...exp, responsibilities };
+      })
+    );
+  }
+
+  function addResponsibility(index: number) {
     setWorkExperience(prev =>
       prev.map((exp, i) =>
-        i === index ? { ...exp, responsibilities: [value] } : exp
+        i === index
+          ? { ...exp, responsibilities: [...(exp.responsibilities ?? []), ""] }
+          : exp
+      )
+    );
+  }
+
+  function removeResponsibility(index: number, responsibilityIndex: number) {
+    setWorkExperience(prev =>
+      prev.map((exp, i) =>
+        i === index
+          ? {
+              ...exp,
+              responsibilities: (exp.responsibilities ?? []).filter(
+                (_, r) => r !== responsibilityIndex
+              ),
+            }
+          : exp
       )
     );
   }
@@ -104,13 +138,34 @@ const WorkExperience = () => {
                   className="flex-1"
                 />
               </div>
-              <UserInput
-                id={`responsibilities-${index}`}
-                name="responsibilities"
-                label="Responsibilities"
-                value={exp.responsibilities?.[0] ?? ""}
-                onChange={(e) => handleResponsibilityChange(index, e.target.value)}
-              />
+              <div className="flex flex-col gap-4">
+                {(exp.responsibilities ?? []).map((responsibility, responsibilityIndex) => (
+                  <UserInput
+                    key={responsibilityIndex}
+                    id={`responsibility-${index}-${responsibilityIndex}`}
+                    name="responsibilities"
+                    label={`Responsibility ${responsibilityIndex + 1}`}
+                    value={responsibility}
+                    onChange={(e) =>
+                      handleResponsibilityChange(
+                        index,
+                        responsibilityIndex,
+                        e.target.value
+                      )
+                    }
+                    setShow={() => removeResponsibility(index, responsibilityIndex)}
+                  />
+                ))}
+                <div className="pe-5">
+                  <Button
+                    variant="outline"
+                    className="w-full cursor-pointer"
+                    onClick={() => addResponsibility(index)}
+                  >
+                    Add Responsibility
+                  </Button>
+                </div>
+              </div>
               <UserInput
                 id={`highlights-${index}`}
                 name="highlights"

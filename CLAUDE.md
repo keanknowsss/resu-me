@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-RESU.ME — a React resume builder with a live-updating preview. Goals from README: real-time resume updates, PDF export, strong UX. Personal learning project (React skills), no tests or CI yet.
+RESU.ME — a React resume builder with a live-updating preview. Goals from README: real-time resume updates, PDF export, strong UX. Personal learning project (React skills).
 
 ## Commands
 
@@ -12,10 +12,14 @@ RESU.ME — a React resume builder with a live-updating preview. Goals from READ
 npm run dev      # Vite dev server
 npm run build    # tsc -b (type-check all tsconfig projects) then vite build
 npm run lint     # eslint over the repo
+npm test         # Vitest unit, component and app integration tests
+npm run test:e2e # build, then Playwright in Chromium, Firefox and WebKit
 npm run preview  # serve the production build
 ```
 
-There is no test runner configured.
+CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. The `checks`
+job runs install, lint, typecheck, the Vitest suites and the build; `browser-tests` then builds and
+runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
 
 ## Architecture
 

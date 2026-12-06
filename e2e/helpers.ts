@@ -1,0 +1,39 @@
+import type { Page } from "@playwright/test";
+import type { PersonalInfo, WorkExperience } from "../src/types";
+
+export async function fillPersonalInfo(page: Page, info: PersonalInfo) {
+  await page.getByLabel("First Name").fill(info.firstName);
+  await page.getByLabel("Middle Name").fill(info.middleName ?? "");
+  await page.getByLabel("Last Name").fill(info.lastName);
+  await page.getByLabel("Job Title").fill(info.jobTitle);
+  await page.getByLabel("Email Address").fill(info.email);
+  await page.getByLabel("Contact Number").fill(info.contactNumber);
+  await page.getByLabel("Location").fill(info.location);
+  await page.getByLabel("Summary").fill(info.summary);
+}
+
+export async function fillWorkExperienceEntry(
+  page: Page,
+  index: number,
+  entry: WorkExperience
+) {
+  await page.locator(`#job-title-${index}`).fill(entry.jobTitle);
+  await page.locator(`#employer-${index}`).fill(entry.employer);
+  await page.locator(`#start-date-${index}`).fill(entry.startDate);
+
+  if (entry.isCurrent) {
+    await page.locator(`#is-current-${index}`).check();
+  } else {
+    await page.locator(`#end-date-${index}`).fill(entry.endDate);
+  }
+
+  await page.locator(`#highlights-${index}`).fill(entry.highlights ?? "");
+}
+
+export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | "isCurrent">) {
+  const startYear = entry.startDate.slice(0, 4);
+
+  if (entry.isCurrent) return `${startYear} - Present`;
+
+  return `${startYear} - ${entry.endDate.slice(0, 4)}`;
+}

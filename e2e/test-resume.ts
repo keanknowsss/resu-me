@@ -1,0 +1,40 @@
+import type { PersonalInfo, WorkExperiences } from "../src/types";
+
+// Suite-owned data. It is typed into the Forms by each spec and never seeded
+// into the app, so changing the Sample resume cannot change these values.
+export const testPersonalInfo: PersonalInfo = {
+  firstName: "Alexandria",
+  middleName: "Ruth",
+  lastName: "Chen",
+  jobTitle: "Principal Platform Engineer",
+  email: "alexandria.chen@example.test",
+  contactNumber: "+1 555 0142",
+  location: "Portland, Oregon",
+  linkedIn: "linkedin.com/in/alexandria-chen-test",
+  website: "alexandria-chen.example.test",
+  summary: "Platform engineer focused on resilient systems and developer tooling.",
+};
+
+export const testWorkExperience: WorkExperiences = [
+  {
+    jobTitle: "Staff Software Engineer",
+    employer: "Northwind Systems",
+    startDate: "2021-03-01",
+    endDate: "2024-06-30",
+    isCurrent: false,
+    responsibilities: [
+      "Led the migration to a service mesh.",
+      "Mentored six engineers across two teams.",
+    ],
+    highlights: "Reduced deployment time from hours to minutes.",
+  },
+  {
+    jobTitle: "Senior Software Engineer",
+    employer: "Contoso Labs",
+    startDate: "2018-01-01",
+    endDate: "2021-02-28",
+    isCurrent: false,
+    responsibilities: ["Built the internal deployment pipeline."],
+    highlights: "Cut release overhead by half.",
+  },
+];

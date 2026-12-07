@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>John Smith | Communications &amp; Marketing Executive</title>
+    <meta
+      name="description"
+      content="Resume of John Smith, communications and marketing executive."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /*
+        Static, print-ready snapshot of the RESU.ME resume template.
+        Mirrors src/components/Resume.tsx and src/assets/resume.css.
+        The Projects section exists here only for now; it is not yet part of
+        the React app.
+      */
+
+      /* ---- Reset ---------------------------------------------------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p,
+      ul {
+        margin: 0;
+      }
+
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+
+      /* ---- Tokens --------------------------------------------------- */
+
+      :root {
+        --blue-500: oklch(62.3% 0.214 259.815);
+        --gray-200: oklch(96.7% 0.003 264.542);
+        --gray-400: #9ca3af;
+        --gray-400: oklch(70.7% 0.022 261.325);
+        --ink: oklch(12.9% 0.042 264.695);
+        --paper-margin: 3.5em;
+      }
+
+      /* ---- Page ----------------------------------------------------- */
+
+      body {
+        min-height: 100vh;
+        padding: 1.5em 0;
+        background: var(--gray-400);
+        color: var(--ink);
+        font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow-x: auto;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .paper {
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: var(--paper-margin);
+        background: #fff;
+        color: var(--ink);
+        font-family: "Rubik", "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+        /* 1% of the Letter page height, matching the app's calc(1vh) scale. */
+        font-size: 0.1in;
+        line-height: 1em;
+        box-shadow: 0 0 3em 0.4em rgba(0, 0, 0, 0.45);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .paper + .paper {
+        margin-top: 1.5em;
+      }
+
+      /* ---- Layout helpers ------------------------------------------- */
+
+      .flex {
+        display: flex;
+      }
+
+      .flex-col {
+        flex-direction: column;
+      }
+
+      .flex-wrap {
+        flex-wrap: wrap;
+      }
+
+      .items-center {
+        align-items: center;
+      }
+
+      .justify-between {
+        justify-content: space-between;
+      }
+
+      .columns {
+        display: flex;
+        align-items: flex-start;
+      }
+
+      .col-left {
+        flex: 0 0 60%;
+        max-width: 60%;
+        padding-right: 2.2em;
+      }
+
+      .col-right {
+        flex: 0 0 40%;
+        max-width: 40%;
+        padding-left: 2.2em;
+      }
+
+      /* ---- Resume type scale (from resume.css) ---------------------- */
+
+      .name {
+        font-size: 3.8em;
+        font-weight: 600;
+        line-height: 0.8em;
+        letter-spacing: 0.03ch;
+        text-transform: uppercase;
+      }
+
+      .position {
+        color: var(--blue-500);
+        font-size: 1.8em;
+        line-height: 1.5em;
+      }
+
+      .contact-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.3em;
+        margin-top: 1.3em;
+        margin-bottom: 2.2em;
+      }
+
+      h3.section-title {
+        margin-bottom: 0.9em;
+        border-bottom: 0.1em solid currentColor;
+        font-size: 1.5em;
+        font-weight: 700;
+        line-height: 1.2em;
+        text-transform: uppercase;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .subsection-title {
+        font-size: 1.6em;
+        font-weight: 700;
+        line-height: 1.5em;
+      }
+
+      .subsection-subtitle {
+        color: var(--blue-500);
+        font-size: 1.4em;
+        line-height: 1.1em;
+      }
+
+      .content-text,
+      .text-icons {
+        font-size: 1.15em;
+        line-height: 1.2em;
+      }
+
+      .text-icons {
+        display: flex;
+        gap: 0.2em;
+      }
+
+      .icon {
+        flex: 0 0 auto;
+        align-self: center;
+        width: 1em;
+        height: 1em;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+
+      .text-icons > .icon {
+        opacity: 0.35;
+      }
+
+      .icon-defs {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+
+      /* ---- em-based utilities (from resume.css) --------------------- */
+
+      .r-gap-1 {
+        gap: 0.4em;
+      }
+
+      .r-gap-2 {
+        gap: 0.8em;
+      }
+
+      .r-gap-3 {
+        gap: 1.3em;
+      }
+
+      .r-gap-x-3 {
+        column-gap: 1.3em;
+      }
+
+      .r-gap-y-2 {
+        row-gap: 0.6em;
+      }
+
+      .r-mt-1 {
+        margin-top: 0.5em;
+      }
+
+      .r-mt-4 {
+        margin-top: 1.3em;
+      }
+
+      .r-mb-2 {
+        margin-bottom: 0.9em;
+      }
+
+      .r-mb-5 {
+        margin-bottom: 2.2em;
+      }
+
+      .r-pb-5 {
+        padding-bottom: 1.6em;
+      }
+
+      .r-ps-5 {
+        padding-left: 2.2em;
+      }
+
+      .r-leading-3 {
+        line-height: 1em;
+      }
+
+      /* ---- Resume blocks -------------------------------------------- */
+
+      .list-disc {
+        list-style-type: disc;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.3em;
+        margin-bottom: 0.9em;
+      }
+
+      .entry,
+      .edu,
+      .project,
+      .strength,
+      .cert,
+      .achievement {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .edu .subsection-subtitle {
+        flex: 1 1 auto;
+        padding-right: 1em;
+      }
+
+      .edu .meta {
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.15em;
+        margin-bottom: 0;
+      }
+
+      .entry + .entry,
+      .edu + .edu,
+      .project + .project {
+        margin-top: 1.2em;
+      }
+
+      .project-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1em;
+      }
+
+      .project-head .subsection-title {
+        flex: 1 1 auto;
+      }
+
+      .project-head .text-icons {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+
+      .project .subsection-subtitle {
+        margin-top: 0.15em;
+      }
+
+      .project-description {
+        margin-top: 0.5em;
+      }
+
+      /* ---- Sidebar blocks ------------------------------------------- */
+
+      .strength-icon {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 3em;
+        height: 3em;
+        margin-top: 0.5em;
+        border-radius: 50%;
+        background: var(--gray-200);
+        color: var(--blue-500);
+        font-size: 0.9em;
+        font-weight: 600;
+        line-height: 1;
+      }
+
+      .strength-title {
+        font-size: 1.3em;
+        font-weight: 500;
+        line-height: 1.8em;
+      }
+
+      .cert-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.8em;
+      }
+
+      .cert-issuer {
+        color: var(--blue-500);
+        font-size: 1.15em;
+        line-height: 1.2em;
+      }
+
+      .skills {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 1.3em;
+        row-gap: 0.6em;
+        font-size: 1.15em;
+        line-height: 1em;
+      }
+
+      .skills-list {
+        border-bottom: 1px solid currentColor;
+        padding-inline: 0.5em;
+        padding-bottom: 0.2em;
+      }
+
+      /* ---- Print ---------------------------------------------------- */
+
+      @page {
+        size: 8.5in 11in;
+        margin: 0.35in;
+      }
+
+      @media print {
+        body {
+          padding: 0;
+          background: #fff;
+          overflow: visible;
+        }
+
+        .paper {
+          width: auto;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          box-shadow: none;
+        }
+
+        .paper + .paper {
+          margin-top: 0;
+          break-before: page;
+          page-break-before: always;
+        }
+
+        .skills-list {
+          border-bottom-color: var(--ink);
+        }
+      }
+
+      @media screen and (max-width: 50em) {
+        body {
+          padding: 1em 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      class="icon-defs"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <symbol id="i-phone" viewBox="0 0 24 24">
+        <path
+          d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+        />
+      </symbol>
+      <symbol id="i-at" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <path d="M8 2v4" />
+        <path d="M16 2v4" />
+        <rect width="18" height="18" x="3" y="4" rx="2" />
+        <path d="M3 10h18" />
+        <path d="M8 14h.01" />
+        <path d="M12 14h.01" />
+        <path d="M16 14h.01" />
+        <path d="M8 18h.01" />
+        <path d="M12 18h.01" />
+        <path d="M16 18h.01" />
+      </symbol>
+    </svg>
+
+    <div class="paper">
+      <div class="resume-content">
+        <h2 class="name">John Smith</h2>
+        <p class="position">Communications &amp; Marketing Executive</p>
+
+        <div class="contact-row">
+          <p class="text-icons">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            +1 (415) 555-0142
+          </p>
+          <p class="text-icons">
+            <svg class="icon" aria-hidden="true"><use href="#i-at"></use></svg>
+            john.smith@example.com
+          </p>
+          <p class="text-icons">
+            <svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg>
+            linkedin.com/in/johnsmith
+          </p>
+          <p class="text-icons">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+            San Francisco, California
+          </p>
+          <p class="text-icons">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+            johnsmithcomms.com
+          </p>
+        </div>
+
+        <div class="columns">
+          <div class="col-left">
+            <div class="r-pb-5">
+              <h3 class="section-title">Summary</h3>
+              <p class="content-text">
+                Communications and marketing executive with 15+ years leading integrated brand,
+                media and crisis programs for global technology and consumer companies. Builds
+                high-trust press relationships, turns complex products into clear narratives, and
+                develops teams that deliver measurable share-of-voice growth.
+              </p>
+            </div>
+
+            <div class="r-pb-5">
+              <h3 class="section-title">Experience</h3>
+
+              <article class="entry">
+                <h4 class="subsection-title">Account Director</h4>
+                <div class="flex justify-between">
+                  <p class="subsection-subtitle">Edelman</p>
+                  <div class="meta">
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2019 - 2023
+                    </p>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                      San Francisco, California
+                    </p>
+                  </div>
+                </div>
+                <ul class="content-text list-disc flex flex-col r-gap-1 r-mt-1 r-ps-5">
+                  <li>
+                    Led a 12-person cross-office team across an $8M technology portfolio, owning
+                    strategy, budgets and client health.
+                  </li>
+                  <li>
+                    Grew share of voice 34% in twelve months through an integrated launch, analyst
+                    and executive-visibility program.
+                  </li>
+                  <li>
+                    Directed crisis response for three product incidents, containing coverage and
+                    protecting client reputation.
+                  </li>
+                  <li>
+                    Expanded two accounts and renewed the flagship relationship for a fourth
+                    consecutive year.
+                  </li>
+                </ul>
+                <p class="content-text r-mt-1">
+                  Partnered with C-suite clients on positioning, messaging and media strategy
+                  across launches, issues and industry moments.
+                </p>
+              </article>
+
+              <article class="entry">
+                <h4 class="subsection-title">Senior Account Manager</h4>
+                <div class="flex justify-between">
+                  <p class="subsection-subtitle">Weber Shandwick</p>
+                  <div class="meta">
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2014 - 2019
+                    </p>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                      San Francisco, California
+                    </p>
+                  </div>
+                </div>
+                <ul class="content-text list-disc flex flex-col r-gap-1 r-mt-1 r-ps-5">
+                  <li>
+                    Managed B2B SaaS and consumer technology accounts, from annual planning through
+                    execution and reporting.
+                  </li>
+                  <li>
+                    Launched 20+ products and built an analyst relations program that doubled
+                    briefings year over year.
+                  </li>
+                  <li>
+                    Mentored six junior staff and introduced a measurement framework adopted across
+                    the office.
+                  </li>
+                </ul>
+              </article>
+
+              <article class="entry">
+                <h4 class="subsection-title">Communications Manager</h4>
+                <div class="flex justify-between">
+                  <p class="subsection-subtitle">Cisco</p>
+                  <div class="meta">
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2010 - 2014
+                    </p>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                      San Jose, California
+                    </p>
+                  </div>
+                </div>
+                <ul class="content-text list-disc flex flex-col r-gap-1 r-mt-1 r-ps-5">
+                  <li>
+                    Owned internal communications for a 4,000-person organization, including
+                    executive town halls and change programs.
+                  </li>
+                  <li>
+                    Built a channel measurement model that lifted employee engagement scores by 18
+                    points over two years.
+                  </li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="r-pb-5">
+              <h3 class="section-title">Education</h3>
+
+              <div class="edu">
+                <h4 class="subsection-title">M.A. in Communication Management</h4>
+                <div class="flex justify-between">
+                  <p class="subsection-subtitle">University of Southern California</p>
+                  <div class="meta">
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2008 - 2010
+                    </p>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                      Los Angeles, California
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="edu">
+                <h4 class="subsection-title">B.A. in Public Relations</h4>
+                <div class="flex justify-between">
+                  <p class="subsection-subtitle">San Diego State University</p>
+                  <div class="meta">
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2004 - 2008
+                    </p>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                      San Diego, California
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-right">
+            <div class="r-pb-5">
+              <h3 class="section-title">Strengths</h3>
+              <ul class="flex flex-col r-gap-3">
+                <li class="strength flex r-gap-2">
+                  <span class="strength-icon" aria-hidden="true">1</span>
+                  <div>
+                    <h4 class="strength-title">Strategic Communications</h4>
+                    <p class="content-text">
+                      Translates business goals into message architecture, campaign plans and
+                      narratives that hold up across every audience.
+                    </p>
+                  </div>
+                </li>
+                <li class="strength flex r-gap-2">
+                  <span class="strength-icon" aria-hidden="true">2</span>
+                  <div>
+                    <h4 class="strength-title">Media &amp; Analyst Relations</h4>
+                    <p class="content-text">
+                      Long-standing relationships across tier-one business and technology press,
+                      analyst firms and industry events.
+                    </p>
+                  </div>
+                </li>
+                <li class="strength flex r-gap-2">
+                  <span class="strength-icon" aria-hidden="true">3</span>
+                  <div>
+                    <h4 class="strength-title">Crisis &amp; Issues Management</h4>
+                    <p class="content-text">
+                      Calm, fast response planning that protects reputation and keeps leadership
+                      aligned when the story turns.
+                    </p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="r-pb-5">
+              <h3 class="section-title">Certifications</h3>
+              <ul class="flex flex-col r-gap-3">
+                <li class="cert">
+                  <div class="cert-head">
+                    <h4 class="strength-title">Accreditation in Public Relations (APR)</h4>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2016
+                    </p>
+                  </div>
+                  <p class="cert-issuer">Public Relations Society of America</p>
+                </li>
+                <li class="cert">
+                  <div class="cert-head">
+                    <h4 class="strength-title">Crisis Communication Specialist</h4>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2019
+                    </p>
+                  </div>
+                  <p class="cert-issuer">Institute for Crisis Management</p>
+                </li>
+                <li class="cert">
+                  <div class="cert-head">
+                    <h4 class="strength-title">Google Analytics Certification</h4>
+                    <p class="text-icons">
+                      <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      2021
+                    </p>
+                  </div>
+                  <p class="cert-issuer">Google</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="r-pb-5">
+              <h3 class="section-title">Skills</h3>
+              <ul class="skills">
+                <li class="skills-list">Media Relations</li>
+                <li class="skills-list">Crisis Communications</li>
+                <li class="skills-list">Executive Positioning</li>
+                <li class="skills-list">Message Development</li>
+                <li class="skills-list">Analyst Relations</li>
+                <li class="skills-list">Content Strategy</li>
+                <li class="skills-list">Team Leadership</li>
+                <li class="skills-list">Budget Management</li>
+                <li class="skills-list">Stakeholder Engagement</li>
+                <li class="skills-list">Social Media Strategy</li>
+                <li class="skills-list">Measurement &amp; Reporting</li>
+                <li class="skills-list">Event Management</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="section-title">Achievements</h3>
+              <ul class="flex flex-col r-gap-2">
+                <li class="achievement">
+                  <h4 class="strength-title">PRWeek Awards Finalist, 2022</h4>
+                  <p class="content-text">
+                    Recognized for a product launch campaign that reshaped category coverage and
+                    drove a 28% pipeline lift.
+                  </p>
+                </li>
+                <li class="achievement">
+                  <h4 class="strength-title">Account Growth Leader</h4>
+                  <p class="content-text">
+                    Grew a flagship client relationship 45% over two years, expanding scope from
+                    media relations into integrated marketing.
+                  </p>
+                </li>
+                <li class="achievement">
+                  <h4 class="strength-title">Mentor of the Year, Edelman</h4>
+                  <p class="content-text">
+                    Built a mentorship program that supported 20 junior practitioners across three
+                    offices.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paper">
+      <div class="resume-content">
+        <div class="columns">
+          <div class="col-left">
+            <div>
+              <h3 class="section-title">Projects</h3>
+
+              <article class="project">
+                <div class="project-head">
+                  <h4 class="subsection-title">North America Product Launch Campaign</h4>
+                  <p class="text-icons">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    Jan 2022 - Nov 2022
+                  </p>
+                </div>
+                <p class="subsection-subtitle">Campaign Lead</p>
+                <p class="content-text project-description">
+                  Directed the integrated launch of a flagship SaaS platform across paid, earned
+                  and owned channels. Coordinated 40+ press briefings and a nine-city analyst tour,
+                  delivering 62 million impressions and a 28% lift in qualified pipeline.
+                </p>
+              </article>
+
+              <article class="project">
+                <div class="project-head">
+                  <h4 class="subsection-title">Executive Thought Leadership Program</h4>
+                  <p class="text-icons">
+                    <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    Mar 2023 - Present
+                  </p>
+                </div>
+                <p class="subsection-subtitle">Program Director</p>
+                <p class="content-text project-description">
+                  Built a repeatable thought-leadership engine for C-suite clients spanning op-eds,
+                  keynote preparation and LinkedIn cadence. Published 24 bylines in tier-one outlets
+                  and tripled executive follower growth within twelve months.
+                </p>
+              </article>
+            </div>
+          </div>
+          <div class="col-right"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -4,23 +4,24 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 const PersonalInformation = () => {
-  const { personalInfo, setPersonalInfo } = useResumeContext();
+  const { resume, updateSection } = useResumeContext();
+  const { personalInfo } = resume;
   const [hasLinkedIn, setHasLinkedIn] = useState<boolean>(false);
   const [hasWebsite, setHasWebsite] = useState<boolean>(false);
 
   function updatePersonalInfo(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
 
-    setPersonalInfo({ ...personalInfo, [name]: value });
+    updateSection("personalInfo", current => ({ ...current, [name]: value }));
   }
 
   function toggleLinkedIn(show: boolean) {
-    setPersonalInfo({...personalInfo, linkedIn: ""});
+    updateSection("personalInfo", current => ({ ...current, linkedIn: "" }));
     setHasLinkedIn(show);
   }
 
   function toggleWebsite(show: boolean) {
-    setPersonalInfo({...personalInfo, website: ""});
+    updateSection("personalInfo", current => ({ ...current, website: "" }));
     setHasWebsite(show);
   }
 

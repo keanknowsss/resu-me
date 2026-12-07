@@ -1,31 +1,20 @@
-import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { render } from "@testing-library/react";
-import { ResumeContext } from "@/ResumeContext";
-import { makePersonalInfo, makeWorkExperienceEntry } from "./factories";
-import type { PersonalInfo, WorkExperience, WorkExperiences } from "@/types";
+import { ResumeContext, useResumeState } from "@/ResumeContext";
+import { makeResume } from "./factories";
+import type { PartialResume } from "./factories";
 
-export type RenderWithResumeOptions = {
-  personalInfo?: Partial<PersonalInfo>;
-  workExperience?: Array<Partial<WorkExperience>>;
-};
+export type RenderWithResumeOptions = PartialResume;
 
 export function renderWithResume(
   ui: ReactElement,
   options: RenderWithResumeOptions = {}
 ) {
   function Wrapper({ children }: { children: ReactNode }) {
-    const [personalInfo, setPersonalInfo] = useState<PersonalInfo>(() =>
-      makePersonalInfo(options.personalInfo)
-    );
-    const [workExperience, setWorkExperience] = useState<WorkExperiences>(() =>
-      (options.workExperience ?? []).map(entry => makeWorkExperienceEntry(entry))
-    );
+    const resumeState = useResumeState(makeResume(options));
 
     return (
-      <ResumeContext.Provider
-        value={{ personalInfo, setPersonalInfo, workExperience, setWorkExperience }}
-      >
+      <ResumeContext.Provider value={resumeState}>
         {children}
       </ResumeContext.Provider>
     );

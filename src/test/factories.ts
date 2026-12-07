@@ -1,6 +1,11 @@
 import { vi } from "vitest";
 import type { ResumeContextType } from "@/ResumeContext";
-import type { PersonalInfo, WorkExperience } from "@/types";
+import type { PersonalInfo, Resume, WorkExperience } from "@/types";
+
+export type PartialResume = {
+  personalInfo?: Partial<PersonalInfo>;
+  workExperience?: Array<Partial<WorkExperience>>;
+};
 
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
   return {
@@ -34,14 +39,21 @@ export function makeWorkExperienceEntry(
   };
 }
 
+export function makeResume(overrides: PartialResume = {}): Resume {
+  return {
+    personalInfo: makePersonalInfo(overrides.personalInfo),
+    workExperience: (overrides.workExperience ?? []).map(entry =>
+      makeWorkExperienceEntry(entry)
+    ),
+  };
+}
+
 export function makeResumeContext(
   overrides: Partial<ResumeContextType> = {}
 ): ResumeContextType {
   return {
-    personalInfo: makePersonalInfo(),
-    setPersonalInfo: vi.fn(),
-    workExperience: [],
-    setWorkExperience: vi.fn(),
+    resume: makeResume(),
+    updateSection: vi.fn(),
     ...overrides,
   };
 }

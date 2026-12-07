@@ -1,4 +1,4 @@
-import type { PersonalInfo, WorkExperiences } from "@/types";
+import type { PersonalInfo, Resume, WorkExperiences } from "@/types";
 
 export const personalInfo: PersonalInfo = {
   firstName: "John",
@@ -25,3 +25,8 @@ export const workExperience: WorkExperiences = [{
 
   ]
 }];
+
+export const sampleResume: Resume = {
+  personalInfo: { ...personalInfo },
+  workExperience,
+};

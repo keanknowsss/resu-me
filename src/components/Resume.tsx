@@ -15,7 +15,8 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 function Resume() {
-  const { personalInfo, workExperience } = useResumeContext();
+  const { resume } = useResumeContext();
+  const { personalInfo, workExperience } = resume;
 
   const nameIsPresent = hasName(personalInfo);
 

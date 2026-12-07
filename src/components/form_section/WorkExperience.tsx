@@ -3,7 +3,7 @@ import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createWorkExperienceEntry } from "@/lib/experience";
-import type { WorkExperience as WorkExperienceEntry } from "@/types";
+import type { WorkExperience as WorkExperienceEntry, WorkExperiences } from "@/types";
 
 type WorkExperienceTextField = Exclude<
   keyof WorkExperienceEntry,
@@ -11,20 +11,25 @@ type WorkExperienceTextField = Exclude<
 >;
 
 const WorkExperience = () => {
-  const { workExperience, setWorkExperience } = useResumeContext();
+  const { resume, updateSection } = useResumeContext();
+  const { workExperience } = resume;
+
+  function updateWorkExperience(update: (current: WorkExperiences) => WorkExperiences) {
+    updateSection("workExperience", update);
+  }
 
   function handleChange(
     index: number,
     name: WorkExperienceTextField,
     value: string
   ) {
-    setWorkExperience(prev =>
+    updateWorkExperience(prev =>
       prev.map((exp, i) => (i === index ? { ...exp, [name]: value } : exp))
     );
   }
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
-    setWorkExperience(prev =>
+    updateWorkExperience(prev =>
       prev.map((exp, i) =>
         i === index
           ? { ...exp, isCurrent, endDate: isCurrent ? "" : exp.endDate }
@@ -38,7 +43,7 @@ const WorkExperience = () => {
     responsibilityIndex: number,
     value: string
   ) {
-    setWorkExperience(prev =>
+    updateWorkExperience(prev =>
       prev.map((exp, i) => {
         if (i !== index) return exp;
 
@@ -51,7 +56,7 @@ const WorkExperience = () => {
   }
 
   function addResponsibility(index: number) {
-    setWorkExperience(prev =>
+    updateWorkExperience(prev =>
       prev.map((exp, i) =>
         i === index
           ? { ...exp, responsibilities: [...(exp.responsibilities ?? []), ""] }
@@ -61,7 +66,7 @@ const WorkExperience = () => {
   }
 
   function removeResponsibility(index: number, responsibilityIndex: number) {
-    setWorkExperience(prev =>
+    updateWorkExperience(prev =>
       prev.map((exp, i) =>
         i === index
           ? {
@@ -76,11 +81,11 @@ const WorkExperience = () => {
   }
 
   function addWorkExperience() {
-    setWorkExperience(prev => [...prev, createWorkExperienceEntry()]);
+    updateWorkExperience(prev => [...prev, createWorkExperienceEntry()]);
   }
 
   function removeWorkExperience(index: number) {
-    setWorkExperience(prev => prev.filter((_, i) => i !== index));
+    updateWorkExperience(prev => prev.filter((_, i) => i !== index));
   }
 
   return (

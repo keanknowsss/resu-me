@@ -22,8 +22,31 @@ _Avoid_: theme, layout, design, style
 
 **Section**:
 A named part of the resume: Summary, Experience, Education, Strengths, Certifications, Skills,
-Achievements.
+Achievements, Projects.
 _Avoid_: block, panel, pane
+
+**Page**:
+One Letter-sized sheet of the resume. A resume has as many pages as its content needs; content
+flows onto the next page only when the current one is full.
+_Avoid_: paper, sheet
+
+**Export**:
+Producing the resume as a PDF file the user downloads, with selectable text and the same look as
+the Preview.
+_Avoid_: print, download, save
+
+**Autosave**:
+Keeping the resume in the user's browser as they edit, so it is restored when they come back.
+_Avoid_: persistence, storage, cache
+
+**Action**:
+One completed change to the resume: a field edit finished by leaving the field, a toggle, an entry
+or item added or removed, or a Clear. Keystrokes are not actions.
+_Avoid_: change, edit, step
+
+**Undo**:
+Reverting the most recent action, up to the last five, during the current visit.
+_Avoid_: revert, rollback
 
 ### Editing
 
@@ -51,7 +74,8 @@ The organisation a work experience entry was held at.
 _Avoid_: company, workplace
 
 **Current role**:
-A work experience entry the person still holds. It has no end date and displays as "Present".
+An experience, education or project entry the person is still in. It has no end date and displays
+as "Present".
 _Avoid_: present job, current position, ongoing role
 
 **Responsibilities**:
@@ -59,6 +83,43 @@ The scannable list of duties in a work experience entry, one per line.
 _Avoid_: duties, tasks, bullet points
 
 **Highlights**:
-A single prose paragraph in a work experience entry, for context or achievements that do not fit a
-one-line responsibility.
+A single prose paragraph in a work experience or education entry, for context or achievements that
+do not fit elsewhere.
 _Avoid_: summary (that is the personal Summary section)
+
+### Education
+
+**Institution**:
+The school or university an education entry was taken at.
+_Avoid_: school, university
+
+**Program**:
+The degree or course of study in an education entry.
+_Avoid_: degree, course
+
+### Other sections
+
+**Strength**:
+A titled, one-line description of something the person is notably good at. A resume has at most
+three.
+_Avoid_: quality, trait
+
+**Certification**:
+A credential earned from an issuer in a given year.
+_Avoid_: license, seminar, course
+
+**Issuer**:
+The organisation that awarded a certification.
+_Avoid_: issued by, provider
+
+**Skill**:
+A short label for one competency, with no level or category.
+_Avoid_: tag, keyword
+
+**Achievement**:
+A recognition the person received: an award name and a description of it.
+_Avoid_: award, accomplishment
+
+**Project**:
+A piece of work the person had a named role in, with a date range and a one-paragraph description.
+_Avoid_: assignment, engagement

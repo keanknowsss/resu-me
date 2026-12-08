@@ -1,0 +1,371 @@
+import {
+  Circle,
+  Document,
+  Font,
+  G,
+  Page,
+  Path,
+  Rect,
+  StyleSheet,
+  Svg,
+  Text,
+  View,
+} from "@react-pdf/renderer";
+import rubik400 from "@/assets/fonts/Rubik-400.ttf?inline";
+import rubik500 from "@/assets/fonts/Rubik-500.ttf?inline";
+import rubik600 from "@/assets/fonts/Rubik-600.ttf?inline";
+import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
+import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
+import { hasName } from "@/lib/personalInfo";
+import type { PersonalInfo, Resume, WorkExperience } from "@/types";
+
+Font.register({
+  family: "Rubik",
+  fonts: [
+    { src: rubik400, fontWeight: 400 },
+    { src: rubik500, fontWeight: 500 },
+    { src: rubik600, fontWeight: 600 },
+    { src: rubik700, fontWeight: 700 },
+  ],
+});
+
+Font.registerHyphenationCallback(word => [word]);
+
+// The Template follows resume.html, whose base type size is 0.1in (7.2pt).
+const EM = 7.2;
+
+const INK = "#0f172a";
+const BLUE = "#3b82f6";
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 3.5 * EM,
+    backgroundColor: "#ffffff",
+    color: INK,
+    fontFamily: "Rubik",
+    fontSize: EM,
+    lineHeight: 1,
+  },
+  header: {
+    flexDirection: "column",
+  },
+  name: {
+    fontSize: 3.8 * EM,
+    fontWeight: 600,
+    lineHeight: 1,
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
+  position: {
+    color: BLUE,
+    fontSize: 1.8 * EM,
+    lineHeight: 1.5,
+  },
+  contactRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    marginTop: 1.3 * EM,
+    marginBottom: 2.2 * EM,
+  },
+  contactItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginRight: 1.3 * EM,
+    marginBottom: 0.2 * EM,
+  },
+  contactText: {
+    fontSize: 1.15 * EM,
+    lineHeight: 1.2,
+  },
+  icon: {
+    width: 1.15 * EM,
+    height: 1.15 * EM,
+    marginRight: 0.2 * EM,
+    opacity: 0.35,
+  },
+  columns: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  leftColumn: {
+    width: "60%",
+    paddingRight: 2.2 * EM,
+  },
+  rightColumn: {
+    width: "40%",
+    paddingLeft: 2.2 * EM,
+  },
+  section: {
+    marginBottom: 1.6 * EM,
+  },
+  sectionTitle: {
+    marginBottom: 0.9 * EM,
+    borderBottomWidth: 0.1 * EM,
+    borderBottomColor: INK,
+    borderBottomStyle: "solid",
+    fontSize: 1.5 * EM,
+    fontWeight: 700,
+    lineHeight: 1.2,
+    textTransform: "uppercase",
+  },
+  entry: {
+    marginBottom: 1.2 * EM,
+  },
+  entryTitle: {
+    fontSize: 1.6 * EM,
+    fontWeight: 700,
+    lineHeight: 1.5,
+  },
+  entryMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  entrySubtitle: {
+    color: BLUE,
+    fontSize: 1.4 * EM,
+    lineHeight: 1.1,
+  },
+  entryMeta: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+  },
+  metaItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 1.3 * EM,
+  },
+  body: {
+    fontSize: 1.15 * EM,
+    lineHeight: 1.2,
+  },
+  responsibilities: {
+    marginTop: 0.5 * EM,
+    paddingLeft: 2.2 * EM,
+  },
+  responsibility: {
+    flexDirection: "row",
+    marginBottom: 0.4 * EM,
+  },
+  bullet: {
+    width: 1.2 * EM,
+    fontSize: 1.15 * EM,
+    lineHeight: 1.2,
+  },
+  responsibilityText: {
+    flexGrow: 1,
+    fontSize: 1.15 * EM,
+    lineHeight: 1.2,
+  },
+  highlights: {
+    marginTop: 0.5 * EM,
+  },
+});
+
+type IconName = "phone" | "at" | "link" | "pin" | "globe" | "calendar";
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <Svg style={styles.icon} viewBox="0 0 24 24">
+      <G
+        fill="none"
+        stroke={INK}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {name === "phone" && (
+          <Path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        )}
+        {name === "at" && (
+          <>
+            <Circle cx="12" cy="12" r="4" />
+            <Path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+          </>
+        )}
+        {name === "link" && (
+          <>
+            <Path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <Path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </>
+        )}
+        {name === "pin" && (
+          <>
+            <Path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <Circle cx="12" cy="10" r="3" />
+          </>
+        )}
+        {name === "globe" && (
+          <>
+            <Circle cx="12" cy="12" r="10" />
+            <Path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <Path d="M2 12h20" />
+          </>
+        )}
+        {name === "calendar" && (
+          <>
+            <Path d="M8 2v4" />
+            <Path d="M16 2v4" />
+            <Rect x="3" y="4" width="18" height="18" rx="2" />
+            <Path d="M3 10h18" />
+            <Path d="M8 14h.01" />
+            <Path d="M12 14h.01" />
+            <Path d="M16 14h.01" />
+            <Path d="M8 18h.01" />
+            <Path d="M12 18h.01" />
+            <Path d="M16 18h.01" />
+          </>
+        )}
+      </G>
+    </Svg>
+  );
+}
+
+function ContactItem({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <View style={styles.contactItem}>
+      <Icon name={icon} />
+      <Text style={styles.contactText}>{children}</Text>
+    </View>
+  );
+}
+
+function MetaItem({ icon, children }: { icon: IconName; children: string }) {
+  return (
+    <View style={styles.metaItem}>
+      <Icon name={icon} />
+      <Text style={styles.contactText}>{children}</Text>
+    </View>
+  );
+}
+
+function hasContactDetails(personalInfo: PersonalInfo) {
+  return Boolean(
+    personalInfo.contactNumber ||
+      personalInfo.email ||
+      personalInfo.linkedIn ||
+      personalInfo.location ||
+      personalInfo.website
+  );
+}
+
+function hasExperienceContent(entry: WorkExperience) {
+  return Boolean(
+    entry.jobTitle ||
+      entry.employer ||
+      entry.location ||
+      entry.startDate ||
+      entry.endDate ||
+      entry.highlights ||
+      visibleResponsibilities(entry.responsibilities).length > 0
+  );
+}
+
+function ExperienceEntry({ entry }: { entry: WorkExperience }) {
+  const responsibilities = visibleResponsibilities(entry.responsibilities);
+  const dateRange = entry.startDate
+    ? formatDateRange(entry.startDate, entry.endDate, entry.isCurrent)
+    : "";
+
+  return (
+    <View style={styles.entry} wrap={false}>
+      {entry.jobTitle && <Text style={styles.entryTitle}>{entry.jobTitle}</Text>}
+      {(entry.employer || dateRange || entry.location) && (
+        <View style={styles.entryMetaRow}>
+          {entry.employer ? (
+            <Text style={styles.entrySubtitle}>{entry.employer}</Text>
+          ) : (
+            <Text style={styles.entrySubtitle} />
+          )}
+          <View style={styles.entryMeta}>
+            {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
+            {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+          </View>
+        </View>
+      )}
+      {responsibilities.length > 0 && (
+        <View style={styles.responsibilities}>
+          {responsibilities.map((responsibility, index) => (
+            <View key={index} style={styles.responsibility}>
+              <Text style={styles.bullet}>•</Text>
+              <Text style={styles.responsibilityText}>{responsibility}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      {entry.highlights && (
+        <Text style={[styles.body, styles.highlights]}>{entry.highlights}</Text>
+      )}
+    </View>
+  );
+}
+
+export function ResumeDocument({ resume }: { resume: Resume }) {
+  const { personalInfo, workExperience } = resume;
+  const experienceEntries = workExperience.filter(hasExperienceContent);
+
+  return (
+    <Document title="Resume" author="RESU.ME" language="en">
+      <Page size="LETTER" style={styles.page} wrap>
+        <View style={styles.header}>
+          {hasName(personalInfo) && (
+            <Text style={styles.name}>
+              {[personalInfo.firstName, personalInfo.middleName, personalInfo.lastName]
+                .filter(Boolean)
+                .join(" ")}
+            </Text>
+          )}
+          {personalInfo.jobTitle && (
+            <Text style={styles.position}>{personalInfo.jobTitle}</Text>
+          )}
+          {hasContactDetails(personalInfo) && (
+            <View style={styles.contactRow}>
+              {personalInfo.contactNumber && (
+                <ContactItem icon="phone">{personalInfo.contactNumber}</ContactItem>
+              )}
+              {personalInfo.email && (
+                <ContactItem icon="at">{personalInfo.email}</ContactItem>
+              )}
+              {personalInfo.linkedIn && (
+                <ContactItem icon="link">{personalInfo.linkedIn}</ContactItem>
+              )}
+              {personalInfo.location && (
+                <ContactItem icon="pin">{personalInfo.location}</ContactItem>
+              )}
+              {personalInfo.website && (
+                <ContactItem icon="globe">{personalInfo.website}</ContactItem>
+              )}
+            </View>
+          )}
+        </View>
+
+        <View style={styles.columns}>
+          <View style={styles.leftColumn}>
+            {personalInfo.summary && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 3}>
+                  Summary
+                </Text>
+                <Text style={styles.body}>{personalInfo.summary}</Text>
+              </View>
+            )}
+
+            {experienceEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 8}>
+                  Experience
+                </Text>
+                {experienceEntries.map((entry, index) => (
+                  <ExperienceEntry key={index} entry={entry} />
+                ))}
+              </View>
+            )}
+          </View>
+          <View style={styles.rightColumn} />
+        </View>
+      </Page>
+    </Document>
+  );
+}

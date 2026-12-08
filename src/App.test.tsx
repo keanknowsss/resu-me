@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -46,7 +46,7 @@ describe("App integration", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a form edit in the preview", async () => {
+  it("keeps a form edit after switching forms", async () => {
     const user = userEvent.setup();
     renderApp();
 
@@ -54,13 +54,17 @@ describe("App integration", () => {
     await user.clear(firstName);
     await user.type(firstName, "Grace");
 
-    const preview = screen.getByRole("main");
-    expect(
-      within(preview).getByRole("heading", { level: 2 })
-    ).toHaveTextContent("Grace");
+    await user.click(
+      screen.getByRole("button", { name: "Work Experience" })
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Personal Information" })
+    );
+
+    expect(screen.getByLabelText("First Name")).toHaveValue("Grace");
   });
 
-  it("keeps the preview up to date across form switches", async () => {
+  it("keeps edits from two forms across form switches", async () => {
     const user = userEvent.setup();
     renderApp();
 
@@ -76,8 +80,16 @@ describe("App integration", () => {
     await user.clear(employer);
     await user.type(employer, "Acme Corp");
 
-    const preview = screen.getByRole("main");
-    expect(within(preview).getByText("Principal Engineer")).toBeInTheDocument();
-    expect(within(preview).getByText("Acme Corp")).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Personal Information" })
+    );
+
+    expect(screen.getByLabelText("Job Title")).toHaveValue("Principal Engineer");
+
+    await user.click(
+      screen.getByRole("button", { name: "Work Experience" })
+    );
+
+    expect(screen.getAllByLabelText("Employer")[0]).toHaveValue("Acme Corp");
   });
 });

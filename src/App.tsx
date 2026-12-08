@@ -1,7 +1,6 @@
 import "@/assets/App.css";
-import "@/assets/resume.css";
 import FormSection from "@/components/FormSection";
-import Resume from "@/components/Resume";
+import Preview from "@/components/Preview";
 import Sidebar from "@/components/Sidebar";
 import { ResumeContext, useResumeState } from "@/ResumeContext";
 
@@ -19,7 +18,7 @@ function App() {
         <FormSection form={form} />
       </section>
       <main>
-        <Resume />
+        <Preview />
       </main>
     </ResumeContext.Provider>
   );

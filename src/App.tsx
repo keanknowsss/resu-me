@@ -1,4 +1,5 @@
 import "@/assets/App.css";
+import ExportBar from "@/components/ExportBar";
 import FormSection from "@/components/FormSection";
 import Preview from "@/components/Preview";
 import Sidebar from "@/components/Sidebar";
@@ -19,6 +20,7 @@ function App() {
       </section>
       <main>
         <Preview />
+        <ExportBar />
       </main>
     </ResumeContext.Provider>
   );

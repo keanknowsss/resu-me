@@ -1,0 +1,47 @@
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { downloadResumePdf } from "@/document/downloadResumePdf";
+import { useResumeContext } from "@/ResumeContext";
+
+function ExportBar() {
+  const { resume } = useResumeContext();
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleExport() {
+    setExporting(true);
+    setError(null);
+
+    try {
+      await downloadResumePdf(resume);
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "The PDF could not be exported."
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <div className="preview-bar" role="toolbar" aria-label="Resume actions">
+      {error && (
+        <p className="preview-bar-status" role="alert">
+          Export failed: {error}
+        </p>
+      )}
+      <Button
+        className="cursor-pointer"
+        onClick={handleExport}
+        disabled={exporting}
+      >
+        <FontAwesomeIcon icon={faDownload} aria-hidden />
+        {exporting ? "Exporting…" : "Export PDF"}
+      </Button>
+    </div>
+  );
+}
+
+export default ExportBar;

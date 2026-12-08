@@ -1,5 +1,32 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { PersonalInfo, WorkExperience } from "../src/types";
+
+export function previewPane(page: Page) {
+  return page.locator('[aria-label="Resume Preview"]');
+}
+
+export function previewPages(page: Page) {
+  return previewPane(page).locator("canvas");
+}
+
+export async function previewRevision(page: Page) {
+  const revision = await previewPane(page).getAttribute("data-render-revision");
+
+  return Number(revision ?? 0);
+}
+
+export async function waitForPreview(page: Page) {
+  await expect
+    .poll(() => previewRevision(page), { timeout: 15_000 })
+    .toBeGreaterThanOrEqual(1);
+  await expect(previewPages(page).first()).toBeVisible();
+}
+
+export async function expectPreviewToChange(page: Page, previousRevision: number) {
+  await expect
+    .poll(() => previewRevision(page), { timeout: 15_000 })
+    .toBeGreaterThan(previousRevision);
+}
 
 export async function fillPersonalInfo(page: Page, info: PersonalInfo) {
   await page.getByLabel("First Name").fill(info.firstName);

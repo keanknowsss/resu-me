@@ -23,27 +23,26 @@ runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
 
 ## Architecture
 
-**Three-pane shell.** `src/App.tsx` owns all resume state with `useState` and publishes it through `ResumeContext`. Layout is `<section>` (sidebar + active form, 35% width) next to `<main>` (the rendered resume paper, 65%), with widths/overflow set in `src/assets/App.css` — not Tailwind utilities.
+**Three-pane shell.** `src/App.tsx` owns the Resume through `useResumeState` and publishes it through `ResumeContext`. Layout is `<section>` (sidebar + active form, 35% width) next to `<main>` (the PDF Preview, 65%), with widths/overflow set in `src/assets/App.css` — not Tailwind utilities.
 
-**State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. Each resume domain gets a `value` + `setValue` pair in the context type; adding a new section means extending `ResumeContextType`, adding the `useState` in `App.tsx`, and seeding defaults in `src/constants/init.ts`. Types live in `src/types/index.ts`.
+**State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. The context holds one `resume: Resume` value and `updateSection(section, valueOrUpdater)`; adding a section means extending `Resume` in `src/types/index.ts` and seeding defaults in `src/constants/init.ts`.
 
 **Form routing.** `Sidebar` holds a numeric `form` index (0–6) lifted into `App`; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
 
-**Migration in progress.** Only `PersonalInformation` is wired to context; `WorkExperience`, `Education`, `Strength`, `Certification`, `Skill`, `Project` are still static markup with hardcoded `UserInput`s and no `onChange`. Likewise `src/components/Resume.tsx` renders only the personal-info block from context — experience, education, strengths, certifications, skills, achievements are hardcoded placeholder markup. New work generally means replacing one of those placeholder blocks with context-driven rendering.
+**Migration in progress.** Only `PersonalInformation` and `WorkExperience` are wired to context; `Education`, `Strength`, `Certification`, `Skill`, `Project` are still static markup with hardcoded `UserInput`s and no `onChange`. The PDF Template likewise renders only the header, Summary and Experience today. New work generally means wiring one of the remaining Forms and Sections.
 
-`src/Resume.tsx` is a dead stub; the live component is `src/components/Resume.tsx`.
+**Document seam.** `src/document/ResumeDocument.tsx` is the one react-pdf Template; `src/document/renderResumePdf.tsx` turns a `Resume` into PDF bytes. `src/components/Preview.tsx` debounces that generation, draws every Page to a canvas with `pdfjs-dist`, and swaps the canvases in only after they are all ready. The Preview reads from the same document the Export will download (ADR 0002). Fonts are Rubik TTF files in `src/assets/fonts/`, registered with react-pdf; `src/test/pdfText.ts` extracts the PDF text layer for the document-seam tests.
 
 **Inputs.** `src/components/UserInput.tsx` is the single labeled-field wrapper over the shadcn `Input`/`Textarea` (`type="textarea"` switches it). An optional `setShow` prop renders a "Remove" link — the pattern used for optional fields (see LinkedIn/Website toggles in `PersonalInformation`).
 
 ## Styling
 
-Tailwind v4 via `@tailwindcss/vite` — no `tailwind.config.js`; theme lives in CSS. Three stylesheets, each with its own `@import "tailwindcss"`:
+Tailwind v4 via `@tailwindcss/vite` — no `tailwind.config.js`; theme lives in CSS. Two stylesheets, each with its own `@import "tailwindcss"`:
 
 - `src/assets/index.css` — root font, imported by `main.tsx`
-- `src/assets/App.css` — app shell layout + shadcn CSS variables, imported by `App.tsx`
-- `src/assets/resume.css` — the `.paper` document
+- `src/assets/App.css` — app shell layout, Preview canvas styles + shadcn CSS variables, imported by `App.tsx`
 
-The resume uses **em-based custom utilities** (`r-mt-4`, `r-gap-3`, `r-pb-5`, `r-text-xs`, …) rather than Tailwind's rem-based ones, because `.paper` sets `font-size: calc(1vh)` so the whole document scales with viewport height. Inside `.paper`, prefer or extend these `r-*` classes; a plain Tailwind spacing utility there will not scale.
+The Preview is not HTML: it is canvas Pages drawn from the PDF. The Template's look lives in react-pdf style objects (points, not Tailwind), and the canvas is scaled to fit the pane. `resume.html` stays in the repository as the visual reference.
 
 shadcn/ui (new-york, slate, lucide) is configured in `components.json`; generated primitives go to `src/components/ui/`. Icons in app code are FontAwesome, not lucide.
 

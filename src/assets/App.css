@@ -31,16 +31,41 @@ main {
   overflow-y: auto;
 }
 
-main .paper {
+main .preview {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100%;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+main .preview-pages {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+main .preview-page {
   background: white;
-  aspect-ratio: 8.5/11;
-  /*  Word Format  */
-  height: 100%;
-  scale: 0.9;
-  margin: auto;
+  line-height: 0;
   box-shadow: 0px 0px 3em 0.4em rgba(0, 0, 0, 0.64);
   -webkit-box-shadow: 0px 0px 3em 0.4em rgba(0, 0, 0, 0.64);
   -moz-box-shadow: 0px 0px 3em 0.4em rgba(0, 0, 0, 0.64);
+}
+
+main .preview-page canvas {
+  display: block;
+}
+
+main .preview-status {
+  margin: auto;
+  color: white;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
 }
 
 section.config-section {

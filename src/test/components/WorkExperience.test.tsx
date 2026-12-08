@@ -2,14 +2,7 @@ import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { screen, within } from "@testing-library/react";
 import WorkExperience from "@/components/form_section/WorkExperience";
-import Resume from "@/components/Resume";
 import { renderWithResume } from "@/test/render";
-
-function experiencePreview() {
-  const heading = screen.getByRole("heading", { name: "Experience" });
-
-  return within(heading.parentElement as HTMLElement);
-}
 
 describe("WorkExperience", () => {
   it("adds an entry and changes the add button label", async () => {
@@ -66,62 +59,39 @@ describe("WorkExperience", () => {
     ).toBeInTheDocument();
   });
 
-  it("updates the preview when a field changes", async () => {
+  it("updates the Job Title when a field changes", async () => {
     const user = userEvent.setup();
-    renderWithResume(
-      <>
-
-        <WorkExperience />
-        <Resume />
-
-      </>,
-      { workExperience: [{}] }
-    );
+    renderWithResume(<WorkExperience />, { workExperience: [{}] });
 
     const jobTitle = screen.getByRole("textbox", { name: "Job Title" });
 
     await user.clear(jobTitle);
     await user.type(jobTitle, "Staff Engineer");
 
-    expect(
-      screen.getByRole("heading", { name: "Staff Engineer" })
-    ).toBeInTheDocument();
+    expect(jobTitle).toHaveValue("Staff Engineer");
   });
 
-  it("hides the end date and shows Present while the role is current", async () => {
+  it("hides the end date while the role is current", async () => {
     const user = userEvent.setup();
-    renderWithResume(
-      <>
-
-        <WorkExperience />
-        <Resume />
-
-      </>,
-      { workExperience: [{}] }
-    );
+    renderWithResume(<WorkExperience />, { workExperience: [{}] });
 
     expect(screen.getByLabelText("End Date")).toBeInTheDocument();
-    expect(screen.queryByText(/Present/)).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole("checkbox", { name: "I currently work here" })
     );
 
     expect(screen.queryByLabelText("End Date")).not.toBeInTheDocument();
-    expect(screen.getByText("2020 - Present")).toBeInTheDocument();
+    expect(
+      screen.getByRole("checkbox", { name: "I currently work here" })
+    ).toBeChecked();
   });
 
-  it("adds, edits and removes a responsibility, and hides blank ones", async () => {
+  it("adds, edits and removes a responsibility", async () => {
     const user = userEvent.setup();
-    renderWithResume(
-      <>
-
-        <WorkExperience />
-        <Resume />
-
-      </>,
-      { workExperience: [{ responsibilities: [] }] }
-    );
+    renderWithResume(<WorkExperience />, {
+      workExperience: [{ responsibilities: [] }],
+    });
 
     await user.click(
       screen.getByRole("button", { name: "Add Responsibility" })
@@ -132,31 +102,25 @@ describe("WorkExperience", () => {
     });
     await user.type(firstResponsibility, "Led the platform team.");
 
-    expect(
-      experiencePreview().getByText("Led the platform team.")
-    ).toBeInTheDocument();
+    expect(firstResponsibility).toHaveValue("Led the platform team.");
 
     await user.click(
       screen.getByRole("button", { name: "Add Responsibility" })
     );
 
-    const blankResponsibility = screen.getByRole("textbox", {
-      name: "Responsibility 2",
-    });
-    expect(experiencePreview().getAllByRole("listitem")).toHaveLength(1);
+    expect(
+      screen.getByRole("textbox", { name: "Responsibility 2" })
+    ).toHaveValue("");
 
-    await user.type(blankResponsibility, "Mentored engineers.");
-    expect(experiencePreview().getAllByRole("listitem")).toHaveLength(2);
+    await user.type(
+      screen.getByRole("textbox", { name: "Responsibility 2" }),
+      "Mentored engineers."
+    );
 
     await user.clear(firstResponsibility);
     await user.type(firstResponsibility, "Led the compiler team.");
 
-    expect(
-      experiencePreview().queryByText("Led the platform team.")
-    ).not.toBeInTheDocument();
-    expect(
-      experiencePreview().getByText("Led the compiler team.")
-    ).toBeInTheDocument();
+    expect(firstResponsibility).toHaveValue("Led the compiler team.");
 
     await user.click(
       within(firstResponsibility.closest("div") as HTMLElement).getByRole(
@@ -165,12 +129,11 @@ describe("WorkExperience", () => {
       )
     );
 
-    expect(experiencePreview().getAllByRole("listitem")).toHaveLength(1);
     expect(
-      experiencePreview().queryByText("Led the compiler team.")
+      screen.queryByRole("textbox", { name: "Responsibility 2" })
     ).not.toBeInTheDocument();
     expect(
-      experiencePreview().getByText("Mentored engineers.")
-    ).toBeInTheDocument();
+      screen.getByRole("textbox", { name: "Responsibility 1" })
+    ).toHaveValue("Mentored engineers.");
   });
 });

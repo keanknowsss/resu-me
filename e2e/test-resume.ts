@@ -1,4 +1,4 @@
-import type { Educations, PersonalInfo, WorkExperiences } from "../src/types";
+import type { Educations, PersonalInfo, Projects, WorkExperiences } from "../src/types";
 
 // Suite-owned data. It is typed into the Forms by each spec and never seeded
 // into the app, so changing the Sample resume cannot change these values.
@@ -33,6 +33,25 @@ export const testEducation: Educations = [
     endDate: "2018-06-30",
     isCurrent: false,
     highlights: "",
+  },
+];
+
+export const testProjects: Projects = [
+  {
+    title: "Resilient Deploy Pipeline",
+    role: "Technical Lead",
+    startDate: "2022-02-01",
+    endDate: "2022-12-31",
+    isCurrent: false,
+    description: "Rebuilt the release pipeline around immutable artifacts.",
+  },
+  {
+    title: "Developer Portal",
+    role: "Maintainer",
+    startDate: "2024-01-01",
+    endDate: "",
+    isCurrent: true,
+    description: "Consolidated internal tooling into one searchable portal.",
   },
 ];
 

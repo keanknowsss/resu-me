@@ -17,7 +17,14 @@ import rubik600 from "@/assets/fonts/Rubik-600.ttf?inline";
 import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
 import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
-import type { Education, PersonalInfo, Resume, WorkExperience } from "@/types";
+import { formatProjectDateRange } from "@/lib/project";
+import type {
+  Education,
+  PersonalInfo,
+  Project,
+  Resume,
+  WorkExperience,
+} from "@/types";
 
 Font.register({
   family: "Rubik",
@@ -152,6 +159,37 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     alignItems: "flex-end",
     gap: 0.15 * EM,
+  },
+  projectHead: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  projectTitleColumn: {
+    flexGrow: 1,
+    flexShrink: 1,
+    /* A zero basis lets a long Title wrap inside the room the date leaves. */
+    flexBasis: 0,
+    /* 1em of the Title's own 1.6em font size, as in resume.html. */
+    paddingRight: 1.6 * EM,
+  },
+  projectDate: {
+    flexShrink: 0,
+    /*
+     * Centres the date on the Title's first line, so a wrapped Title keeps the
+     * date beside its top line as resume.html does. Half the gap between the
+     * Title line (1.6em at 1.5) and the date line (1.15em at 1.2).
+     */
+    marginTop: ((1.6 * 1.5 - 1.15 * 1.2) / 2) * EM,
+  },
+  projectRole: {
+    marginTop: 0.15 * EM,
+  },
+  projectDescription: {
+    marginTop: 0.5 * EM,
+  },
+  projectEntryGap: {
+    marginTop: 1.2 * EM,
   },
   body: {
     fontSize: 1.15 * EM,
@@ -290,6 +328,16 @@ function hasEducationContent(entry: Education) {
   );
 }
 
+function hasProjectContent(entry: Project) {
+  return Boolean(
+    entry.title ||
+      entry.role ||
+      entry.startDate ||
+      entry.endDate ||
+      entry.description
+  );
+}
+
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   const responsibilities = visibleResponsibilities(entry.responsibilities);
   const dateRange = entry.startDate
@@ -359,10 +407,44 @@ function EducationEntry({ entry, first }: { entry: Education; first: boolean }) 
   );
 }
 
+function ProjectEntry({ entry, first }: { entry: Project; first: boolean }) {
+  const dateRange = entry.startDate
+    ? formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent)
+    : "";
+
+  return (
+    <View style={first ? undefined : styles.projectEntryGap} wrap={false}>
+      {(entry.title || dateRange) && (
+        <View style={styles.projectHead}>
+          <View style={styles.projectTitleColumn}>
+            {entry.title && <Text style={styles.entryTitle}>{entry.title}</Text>}
+          </View>
+          {dateRange && (
+            <View style={styles.projectDate}>
+              <MetaItem icon="calendar">{dateRange}</MetaItem>
+            </View>
+          )}
+        </View>
+      )}
+      {entry.role && (
+        <Text style={[styles.entrySubtitle, styles.projectRole]}>
+          {entry.role}
+        </Text>
+      )}
+      {entry.description && (
+        <Text style={[styles.body, styles.projectDescription]}>
+          {entry.description}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export function ResumeDocument({ resume }: { resume: Resume }) {
-  const { personalInfo, workExperience, education } = resume;
+  const { personalInfo, workExperience, education, projects } = resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
+  const projectEntries = projects.filter(hasProjectContent);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -428,6 +510,17 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
                 </Text>
                 {educationEntries.map((entry, index) => (
                   <EducationEntry key={index} entry={entry} first={index === 0} />
+                ))}
+              </View>
+            )}
+
+            {projectEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 6}>
+                  Projects
+                </Text>
+                {projectEntries.map((entry, index) => (
+                  <ProjectEntry key={index} entry={entry} first={index === 0} />
                 ))}
               </View>
             )}

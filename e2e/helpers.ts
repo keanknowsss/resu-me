@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import type { Education, PersonalInfo, WorkExperience } from "../src/types";
+import type { Education, PersonalInfo, Project, WorkExperience } from "../src/types";
 
 export function previewPane(page: Page) {
   return page.locator('[aria-label="Resume Preview"]');
@@ -74,6 +74,24 @@ export async function fillEducationEntry(
   }
 
   await page.locator(`#education-highlights-${index}`).fill(entry.highlights ?? "");
+}
+
+export async function fillProjectEntry(
+  page: Page,
+  index: number,
+  entry: Project
+) {
+  await page.locator(`#project-title-${index}`).fill(entry.title);
+  await page.locator(`#project-role-${index}`).fill(entry.role);
+  await page.locator(`#project-start-date-${index}`).fill(entry.startDate);
+
+  if (entry.isCurrent) {
+    await page.locator(`#is-current-project-${index}`).check();
+  } else {
+    await page.locator(`#project-end-date-${index}`).fill(entry.endDate);
+  }
+
+  await page.locator(`#project-description-${index}`).fill(entry.description);
 }
 
 export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | "isCurrent">) {

@@ -1,4 +1,10 @@
-import type { Educations, PersonalInfo, Resume, WorkExperiences } from "@/types";
+import type {
+  Educations,
+  PersonalInfo,
+  Projects,
+  Resume,
+  WorkExperiences,
+} from "@/types";
 
 export const personalInfo: PersonalInfo = {
   firstName: "John",
@@ -79,8 +85,28 @@ export const education: Educations = [
   },
 ];
 
+export const projects: Projects = [
+  {
+    title: "North America Product Launch Campaign",
+    role: "Campaign Lead",
+    startDate: "2022-01-01",
+    endDate: "2022-11-01",
+    isCurrent: false,
+    description: `Directed the integrated launch of a flagship SaaS platform across paid, earned and owned channels. Coordinated 40+ press briefings and a nine-city analyst tour, delivering 62 million impressions and a 28% lift in qualified pipeline.`,
+  },
+  {
+    title: "Executive Thought Leadership Program",
+    role: "Program Director",
+    startDate: "2023-03-01",
+    endDate: "",
+    isCurrent: true,
+    description: `Built a repeatable thought-leadership engine for C-suite clients spanning op-eds, keynote preparation and LinkedIn cadence. Published 24 bylines in tier-one outlets and tripled executive follower growth within twelve months.`,
+  },
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
   education,
+  projects,
 };

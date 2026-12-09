@@ -1,10 +1,11 @@
 import { vi } from "vitest";
 import type { ResumeContextType } from "@/ResumeContext";
-import type { PersonalInfo, Resume, WorkExperience } from "@/types";
+import type { Education, PersonalInfo, Resume, WorkExperience } from "@/types";
 
 export type PartialResume = {
   personalInfo?: Partial<PersonalInfo>;
   workExperience?: Array<Partial<WorkExperience>>;
+  education?: Array<Partial<Education>>;
 };
 
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
@@ -39,12 +40,28 @@ export function makeWorkExperienceEntry(
   };
 }
 
+export function makeEducationEntry(
+  overrides: Partial<Education> = {}
+): Education {
+  return {
+    program: "BSc Computer Science",
+    institution: "University of London",
+    location: "London, UK",
+    startDate: "2015-09-01",
+    endDate: "2018-06-01",
+    isCurrent: false,
+    highlights: "",
+    ...overrides,
+  };
+}
+
 export function makeResume(overrides: PartialResume = {}): Resume {
   return {
     personalInfo: makePersonalInfo(overrides.personalInfo),
     workExperience: (overrides.workExperience ?? []).map(entry =>
       makeWorkExperienceEntry(entry)
     ),
+    education: (overrides.education ?? []).map(entry => makeEducationEntry(entry)),
   };
 }
 

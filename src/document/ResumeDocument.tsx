@@ -17,7 +17,7 @@ import rubik600 from "@/assets/fonts/Rubik-600.ttf?inline";
 import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
 import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
-import type { PersonalInfo, Resume, WorkExperience } from "@/types";
+import type { Education, PersonalInfo, Resume, WorkExperience } from "@/types";
 
 Font.register({
   family: "Rubik",
@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
     marginBottom: 1.6 * EM,
   },
   sectionTitle: {
-    marginBottom: 0.9 * EM,
+    /* 0.9em of the title's own 1.5em font size, as in resume.html. */
+    marginBottom: 0.9 * 1.5 * EM,
     borderBottomWidth: 0.1 * EM,
     borderBottomColor: INK,
     borderBottomStyle: "solid",
@@ -111,6 +112,10 @@ const styles = StyleSheet.create({
   },
   entry: {
     marginBottom: 1.2 * EM,
+  },
+  /* resume.html spaces Entries from the second one down, never after the last. */
+  educationEntryGap: {
+    marginTop: 1.2 * EM,
   },
   entryTitle: {
     fontSize: 1.6 * EM,
@@ -136,6 +141,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginLeft: 1.3 * EM,
+  },
+  educationSubtitle: {
+    flexGrow: 1,
+    flexShrink: 1,
+    /* 1em of the Subtitle's own 1.4em font size. */
+    paddingRight: 1.4 * EM,
+  },
+  educationMeta: {
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: 0.15 * EM,
   },
   body: {
     fontSize: 1.15 * EM,
@@ -263,6 +279,17 @@ function hasExperienceContent(entry: WorkExperience) {
   );
 }
 
+function hasEducationContent(entry: Education) {
+  return Boolean(
+    entry.program ||
+      entry.institution ||
+      entry.location ||
+      entry.startDate ||
+      entry.endDate ||
+      entry.highlights
+  );
+}
+
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   const responsibilities = visibleResponsibilities(entry.responsibilities);
   const dateRange = entry.startDate
@@ -302,9 +329,40 @@ function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   );
 }
 
+function EducationEntry({ entry, first }: { entry: Education; first: boolean }) {
+  const dateRange = entry.startDate
+    ? formatDateRange(entry.startDate, entry.endDate, entry.isCurrent)
+    : "";
+
+  return (
+    <View style={first ? undefined : styles.educationEntryGap} wrap={false}>
+      {entry.program && <Text style={styles.entryTitle}>{entry.program}</Text>}
+      {(entry.institution || dateRange || entry.location) && (
+        <View style={styles.entryMetaRow}>
+          {entry.institution ? (
+            <Text style={[styles.entrySubtitle, styles.educationSubtitle]}>
+              {entry.institution}
+            </Text>
+          ) : (
+            <Text style={styles.entrySubtitle} />
+          )}
+          <View style={styles.educationMeta}>
+            {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
+            {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+          </View>
+        </View>
+      )}
+      {entry.highlights && (
+        <Text style={[styles.body, styles.highlights]}>{entry.highlights}</Text>
+      )}
+    </View>
+  );
+}
+
 export function ResumeDocument({ resume }: { resume: Resume }) {
-  const { personalInfo, workExperience } = resume;
+  const { personalInfo, workExperience, education } = resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
+  const educationEntries = education.filter(hasEducationContent);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -359,6 +417,17 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
                 </Text>
                 {experienceEntries.map((entry, index) => (
                   <ExperienceEntry key={index} entry={entry} />
+                ))}
+              </View>
+            )}
+
+            {educationEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 6}>
+                  Education
+                </Text>
+                {educationEntries.map((entry, index) => (
+                  <EducationEntry key={index} entry={entry} first={index === 0} />
                 ))}
               </View>
             )}

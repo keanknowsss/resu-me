@@ -3,11 +3,22 @@ import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
 import { renderResumePdf } from "@/document/renderResumePdf";
 import { makeResume } from "@/test/factories";
-import { extractPdfText } from "@/test/pdfText";
+import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
+import type { PositionedPdfText } from "@/test/pdfText";
 import type { Resume } from "@/types";
 
 async function readPdf(resume: Resume) {
   return extractPdfText(await renderResumePdf(resume));
+}
+
+function findText(items: PositionedPdfText[], text: string) {
+  const item = items.find(candidate => candidate.text === text);
+
+  if (!item) {
+    throw new Error(`"${text}" is missing from the PDF text layer`);
+  }
+
+  return item;
 }
 
 describe("Resume document", () => {
@@ -63,6 +74,16 @@ describe("Resume document", () => {
             startDate: "",
             endDate: "",
             responsibilities: ["", "   "],
+            highlights: "",
+          },
+        ],
+        education: [
+          {
+            program: "",
+            institution: "",
+            location: "",
+            startDate: "",
+            endDate: "",
             highlights: "",
           },
         ],
@@ -137,11 +158,111 @@ describe("Resume document", () => {
     expect(text).not.toContain("2023");
   });
 
+  it("shows Education year ranges and leaves empty fields out", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        education: [
+          {
+            program: "M.A. in Communication Management",
+            institution: "University of Southern California",
+            location: "",
+            startDate: "2008-09-01",
+            endDate: "2010-05-01",
+            highlights: "",
+          },
+        ],
+      })
+    );
+
+    expect(text.toUpperCase()).toContain("EDUCATION");
+    expect(text).toContain("M.A. in Communication Management");
+    expect(text).toContain("University of Southern California");
+    expect(text).toContain("2008 - 2010");
+    expect(text).not.toContain("Present");
+  });
+
+  it("shows Present and no end date while the person is still studying", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        education: [
+          {
+            program: "PhD in Computer Science",
+            institution: "University of Cambridge",
+            startDate: "2020-09-01",
+            endDate: "2024-06-01",
+            isCurrent: true,
+            highlights: "",
+          },
+        ],
+      })
+    );
+
+    expect(text).toContain("2020 - Present");
+    expect(text).not.toContain("2024");
+  });
+
+  it("leaves the Education Section out when there are no Entries", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        workExperience: [
+          {
+            jobTitle: "Staff Engineer",
+            employer: "Northwind Systems",
+            startDate: "2020-05-01",
+            endDate: "2023-01-01",
+            responsibilities: [],
+            highlights: "",
+          },
+        ],
+        education: [],
+      })
+    );
+
+    expect(text).toContain("Staff Engineer");
+    expect(text.toLowerCase()).not.toContain("education");
+  });
+
+  it("stacks the Education date above the location and right-aligns them", async () => {
+    const items = await extractPdfTextItems(
+      await renderResumePdf(
+        makeResume({
+          personalInfo: { summary: "" },
+          education: [
+            {
+              program: "M.A. in Communication Management",
+              institution: "University of Southern California",
+              location: "Los Angeles, California",
+              startDate: "2008-09-01",
+              endDate: "2010-05-01",
+            },
+          ],
+        })
+      )
+    );
+    const date = findText(items, "2008 - 2010");
+    const location = findText(items, "Los Angeles, California");
+
+    // resume.html lays the meta out as a column with the date on top.
+    expect(date.baseline).toBeGreaterThan(location.baseline);
+    // Both lines end flush with the right edge of the column.
+    expect(Math.abs(date.right - location.right)).toBeLessThan(0.5);
+  });
+
   it("extracts the Sample resume in header, left column, right column order", async () => {
     const { text } = await readPdf(sampleResume);
-    const { personalInfo, workExperience } = sampleResume;
+    const { personalInfo, workExperience, education } = sampleResume;
     const [first, second, third] = workExperience;
     const name = `${personalInfo.firstName} ${personalInfo.lastName}`;
+    const educationFields = education.flatMap(entry => [
+      entry.program,
+      entry.institution,
+      `${entry.startDate.substring(0, 4)} - ${entry.endDate.substring(0, 4)}`,
+      entry.location ?? "",
+      entry.highlights ?? "",
+    ]);
     const fields = [
       name.toUpperCase(),
       personalInfo.jobTitle,
@@ -167,6 +288,7 @@ describe("Resume document", () => {
       "2010 - 2014",
       third.location ?? "",
       ...(third.responsibilities ?? []),
+      ...educationFields,
     ];
 
     let previousIndex = -1;

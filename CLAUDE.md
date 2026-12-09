@@ -29,7 +29,11 @@ runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
 
 **Form routing.** `Sidebar` holds a numeric `form` index (0–6) lifted into `App`; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
 
-**Migration in progress.** Only `PersonalInformation` and `WorkExperience` are wired to context; `Education`, `Strength`, `Certification`, `Skill`, `Project` are still static markup with hardcoded `UserInput`s and no `onChange`. The PDF Template likewise renders only the header, Summary and Experience today. New work generally means wiring one of the remaining Forms and Sections.
+**Migration in progress.** Only `PersonalInformation`, `WorkExperience` and `Education` are wired
+to context; `Strength`, `Certification`, `Skill`, `Project` are still static markup with hardcoded
+`UserInput`s and no `onChange`. The PDF Template likewise renders only the header, Summary,
+Experience and Education today. New work generally means wiring one of the remaining Forms and
+Sections.
 
 **Document seam.** `src/document/ResumeDocument.tsx` is the one react-pdf Template; `src/document/renderResumePdf.tsx` turns a `Resume` into PDF bytes. `src/components/Preview.tsx` debounces that generation, draws every Page to a canvas with `pdfjs-dist`, and swaps the canvases in only after they are all ready. The Preview reads from the same document the Export will download (ADR 0002). Fonts are Rubik TTF files in `src/assets/fonts/`, registered with react-pdf; `src/test/pdfText.ts` extracts the PDF text layer for the document-seam tests.
 

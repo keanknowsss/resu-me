@@ -23,8 +23,20 @@ export type WorkExperience = {
 }
 export type WorkExperiences = Array<WorkExperience>
 
+export type Education = {
+  program: string,
+  institution: string,
+  location?: string,
+  startDate: string,
+  endDate: string,
+  isCurrent: boolean,
+  highlights?: string,
+}
+export type Educations = Array<Education>
+
 export type Resume = {
   personalInfo: PersonalInfo,
   workExperience: WorkExperiences,
+  education: Educations,
 }
 

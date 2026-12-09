@@ -4,10 +4,10 @@ const sections = [
   { sidebar: "Personal Information", heading: "Personal Information" },
   { sidebar: "Work Experience", heading: "Work Experience" },
   { sidebar: "Educational Background", heading: "Educational Background" },
+  { sidebar: "Projects", heading: "Projects" },
   { sidebar: "Strengths", heading: "Strengths" },
   { sidebar: "Certifications", heading: "Certification" },
   { sidebar: "Skills", heading: "Skills" },
-  { sidebar: "Projects", heading: "Projects" },
 ];
 
 test.describe("Navigation", () => {
@@ -16,6 +16,12 @@ test.describe("Navigation", () => {
       page.getByRole("heading", { level: 1, name: "Personal Information" })
     ).toBeVisible();
     await expect(page.getByRole("main")).toBeVisible();
+  });
+
+  test("lists the Sections in resume order", async ({ page }) => {
+    await expect(page.getByRole("list").getByRole("button")).toHaveText(
+      sections.map(section => section.sidebar)
+    );
   });
 
   test("switches every Section and keeps the Preview visible", async ({ page }) => {

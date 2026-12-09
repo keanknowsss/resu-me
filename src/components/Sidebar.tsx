@@ -38,26 +38,26 @@ const Sidebar = ({ form, setForm }: SidebarProps) => {
         </li>
         <li className={form === 3 ? "active-sidebar" : ""}>
           <button onClick={() => setForm(3)}>
-            <FontAwesomeIcon icon={faHandFist} />
-            <p>Strengths</p>
+            <FontAwesomeIcon icon={faHelmetSafety} />
+            <p>Projects</p>
           </button>
         </li>
         <li className={form === 4 ? "active-sidebar" : ""}>
           <button onClick={() => setForm(4)}>
-            <FontAwesomeIcon icon={faCertificate} />
-            <p>Certifications</p>
+            <FontAwesomeIcon icon={faHandFist} />
+            <p>Strengths</p>
           </button>
         </li>
         <li className={form === 5 ? "active-sidebar" : ""}>
           <button onClick={() => setForm(5)}>
-            <FontAwesomeIcon icon={faScrewdriverWrench} />
-            <p>Skills</p>
+            <FontAwesomeIcon icon={faCertificate} />
+            <p>Certifications</p>
           </button>
         </li>
         <li className={form === 6 ? "active-sidebar" : ""}>
           <button onClick={() => setForm(6)}>
-            <FontAwesomeIcon icon={faHelmetSafety} />
-            <p>Projects</p>
+            <FontAwesomeIcon icon={faScrewdriverWrench} />
+            <p>Skills</p>
           </button>
         </li>
       </ul>

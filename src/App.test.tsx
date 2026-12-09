@@ -1,9 +1,19 @@
 import { StrictMode } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import App from "@/App";
+
+const sections = [
+  { sidebar: "Personal Information", heading: "Personal Information" },
+  { sidebar: "Work Experience", heading: "Work Experience" },
+  { sidebar: "Educational Background", heading: "Educational Background" },
+  { sidebar: "Projects", heading: "Projects" },
+  { sidebar: "Strengths", heading: "Strengths" },
+  { sidebar: "Certifications", heading: "Certification" },
+  { sidebar: "Skills", heading: "Skills" },
+];
 
 function renderApp() {
   return render(
@@ -22,28 +32,28 @@ describe("App integration", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches the form from the sidebar", async () => {
+  it("lists the sidebar items in resume order", () => {
+    renderApp();
+
+    const sidebar = within(screen.getByRole("list"));
+    const labels = sidebar
+      .getAllByRole("button")
+      .map(button => button.textContent);
+
+    expect(labels).toEqual(sections.map(section => section.sidebar));
+  });
+
+  it("opens each form from its sidebar item", async () => {
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(
-      screen.getByRole("button", { name: "Work Experience" })
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Work Experience" })
-    ).toBeInTheDocument();
+    for (const section of sections) {
+      await user.click(screen.getByRole("button", { name: section.sidebar }));
 
-    await user.click(screen.getByRole("button", { name: "Strengths" }));
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Strengths" })
-    ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", { name: "Personal Information" })
-    );
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Personal Information" })
-    ).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 1, name: section.heading })
+      ).toBeInTheDocument();
+    }
   });
 
   it("keeps a form edit after switching forms", async () => {

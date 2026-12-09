@@ -19,13 +19,13 @@ const FormSection = ({ form }: FormSectionProps) => {
     case 2:
       return <Education />;
     case 3:
-      return <Strength />;
-    case 4:
-      return <Certification />;
-    case 5:
-      return <Skill />;
-    case 6:
       return <Project />;
+    case 4:
+      return <Strength />;
+    case 5:
+      return <Certification />;
+    case 6:
+      return <Skill />;
     default:
       return <></>;
   }

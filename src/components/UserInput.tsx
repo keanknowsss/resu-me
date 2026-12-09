@@ -14,10 +14,11 @@ interface UserInputProps {
   type?: string;
   onChange?: ChangeEventHandler<HTMLTextAreaElement | HTMLInputElement>
   className?: string
+  maxLength?: number
 }
 
 
-function UserInput({ id, name, label, type = "text", value, onChange, setShow, className }: UserInputProps) {
+function UserInput({ id, name, label, type = "text", value, onChange, setShow, className, maxLength }: UserInputProps) {
 
   return (
     <div className={`flex flex-col gap-2 pe-5 ${className || ""}`}>
@@ -40,6 +41,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow, c
           name={name}
           className={`bg-white border-gray-700 h-30 resize-none ${className || ""}`}
           rows={10}
+          maxLength={maxLength}
           placeholder={`Enter ${label} here`}
           value={value}
           onChange={onChange}
@@ -51,6 +53,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow, c
           placeholder={`Enter ${label} here`}
           className={`bg-white border-gray-700 ${className || ""}`}
           type={type}
+          maxLength={maxLength}
           value={value}
           onChange={onChange}
         />

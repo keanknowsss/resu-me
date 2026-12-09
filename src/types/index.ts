@@ -34,9 +34,20 @@ export type Education = {
 }
 export type Educations = Array<Education>
 
+export type Project = {
+  title: string,
+  role: string,
+  startDate: string,
+  endDate: string,
+  isCurrent: boolean,
+  description: string,
+}
+export type Projects = Array<Project>
+
 export type Resume = {
   personalInfo: PersonalInfo,
   workExperience: WorkExperiences,
   education: Educations,
+  projects: Projects,
 }
 

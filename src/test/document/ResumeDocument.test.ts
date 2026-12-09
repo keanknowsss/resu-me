@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
 import { renderResumePdf } from "@/document/renderResumePdf";
+import { formatProjectDateRange } from "@/lib/project";
 import { makeResume } from "@/test/factories";
 import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
 import type { PositionedPdfText } from "@/test/pdfText";
@@ -23,7 +24,7 @@ function findText(items: PositionedPdfText[], text: string) {
 
 describe("Resume document", () => {
   it("puts a short resume on one Page and a long resume on two", async () => {
-    const short = await readPdf(sampleResume);
+    const short = await readPdf(makeResume());
     const long = await readPdf(
       makeResume({
         personalInfo: {
@@ -251,9 +252,134 @@ describe("Resume document", () => {
     expect(Math.abs(date.right - location.right)).toBeLessThan(0.5);
   });
 
+  it("shows Projects with month and year dates, and Present while current", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        workExperience: [],
+        education: [],
+        projects: [
+          {
+            title: "North America Product Launch Campaign",
+            role: "Campaign Lead",
+            startDate: "2022-01-01",
+            endDate: "2022-11-01",
+            description:
+              "Directed the integrated launch of a flagship SaaS platform.",
+          },
+          {
+            title: "Executive Thought Leadership Program",
+            role: "Program Director",
+            startDate: "2023-03-01",
+            endDate: "",
+            isCurrent: true,
+            description:
+              "Built a repeatable thought-leadership engine for C-suite clients.",
+          },
+        ],
+      })
+    );
+
+    expect(text).toContain("PROJECTS");
+    expect(text).toContain("North America Product Launch Campaign");
+    expect(text).toContain("Campaign Lead");
+    expect(text).toContain("Jan 2022 - Nov 2022");
+    expect(text).toContain("Executive Thought Leadership Program");
+    expect(text).toContain("Program Director");
+    expect(text).toContain("Mar 2023 - Present");
+  });
+
+  it("leaves the Projects Section out when there are no Entries", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        workExperience: [
+          {
+            jobTitle: "Staff Engineer",
+            employer: "Northwind Systems",
+            startDate: "2020-05-01",
+            endDate: "2023-01-01",
+            responsibilities: [],
+            highlights: "",
+          },
+        ],
+        education: [],
+        projects: [],
+      })
+    );
+
+    expect(text).toContain("Staff Engineer");
+    expect(text.toLowerCase()).not.toContain("projects");
+  });
+
+  it("right-aligns the Project date beside its title", async () => {
+    const items = await extractPdfTextItems(
+      await renderResumePdf(
+        makeResume({
+          personalInfo: { summary: "" },
+          workExperience: [],
+          education: [],
+          projects: [
+            {
+              title: "Product Launch Campaign",
+              role: "Campaign Lead",
+              startDate: "2022-01-01",
+              endDate: "2022-11-01",
+              description: "",
+            },
+          ],
+        })
+      )
+    );
+    const title = findText(items, "Product Launch Campaign");
+    const date = findText(items, "Jan 2022 - Nov 2022");
+
+    // resume.html puts the title and date on one line, title left, date right.
+    expect(Math.abs(date.baseline - title.baseline)).toBeLessThan(1);
+    expect(date.right).toBeGreaterThan(title.right);
+  });
+
+  it("wraps a long Project title clear of the date", async () => {
+    const items = await extractPdfTextItems(
+      await renderResumePdf(
+        makeResume({
+          personalInfo: { summary: "" },
+          workExperience: [],
+          education: [],
+          projects: [
+            {
+              title:
+                "North America Product Launch Campaign Across Every Single Region And Market Worldwide Forever",
+              role: "Campaign Lead",
+              startDate: "2022-01-01",
+              endDate: "2022-11-01",
+              description: "",
+            },
+          ],
+        })
+      )
+    );
+    const title =
+      "North America Product Launch Campaign Across Every Single Region And Market Worldwide Forever";
+    const date = findText(items, "Jan 2022 - Nov 2022");
+    const titleLines = items.filter(item => title.includes(item.text));
+
+    expect(titleLines.length).toBeGreaterThan(1);
+    for (const line of titleLines) {
+      expect(line.right).toBeLessThan(date.left);
+    }
+
+    // resume.html aligns the date with the first line of the title.
+    const firstLine = titleLines.reduce((top, line) =>
+      line.baseline > top.baseline ? line : top
+    );
+
+    expect(Math.abs(date.baseline - firstLine.baseline)).toBeLessThan(1);
+  });
+
   it("extracts the Sample resume in header, left column, right column order", async () => {
     const { text } = await readPdf(sampleResume);
-    const { personalInfo, workExperience, education } = sampleResume;
+    const { personalInfo, workExperience, education, projects } = sampleResume;
     const [first, second, third] = workExperience;
     const name = `${personalInfo.firstName} ${personalInfo.lastName}`;
     const educationFields = education.flatMap(entry => [
@@ -262,6 +388,12 @@ describe("Resume document", () => {
       `${entry.startDate.substring(0, 4)} - ${entry.endDate.substring(0, 4)}`,
       entry.location ?? "",
       entry.highlights ?? "",
+    ]);
+    const projectFields = projects.flatMap(entry => [
+      entry.title,
+      formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent),
+      entry.role,
+      entry.description,
     ]);
     const fields = [
       name.toUpperCase(),
@@ -289,6 +421,7 @@ describe("Resume document", () => {
       third.location ?? "",
       ...(third.responsibilities ?? []),
       ...educationFields,
+      ...projectFields,
     ];
 
     let previousIndex = -1;

@@ -1,11 +1,12 @@
 import { vi } from "vitest";
 import type { ResumeContextType } from "@/ResumeContext";
-import type { Education, PersonalInfo, Resume, WorkExperience } from "@/types";
+import type { Education, PersonalInfo, Project, Resume, WorkExperience } from "@/types";
 
 export type PartialResume = {
   personalInfo?: Partial<PersonalInfo>;
   workExperience?: Array<Partial<WorkExperience>>;
   education?: Array<Partial<Education>>;
+  projects?: Array<Partial<Project>>;
 };
 
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
@@ -55,6 +56,18 @@ export function makeEducationEntry(
   };
 }
 
+export function makeProjectEntry(overrides: Partial<Project> = {}): Project {
+  return {
+    title: "Difference Engine",
+    role: "Lead Engineer",
+    startDate: "2020-03-01",
+    endDate: "2021-09-01",
+    isCurrent: false,
+    description: "Built a mechanical calculator for polynomial functions.",
+    ...overrides,
+  };
+}
+
 export function makeResume(overrides: PartialResume = {}): Resume {
   return {
     personalInfo: makePersonalInfo(overrides.personalInfo),
@@ -62,6 +75,7 @@ export function makeResume(overrides: PartialResume = {}): Resume {
       makeWorkExperienceEntry(entry)
     ),
     education: (overrides.education ?? []).map(entry => makeEducationEntry(entry)),
+    projects: (overrides.projects ?? []).map(entry => makeProjectEntry(entry)),
   };
 }
 

@@ -39,11 +39,11 @@ test.describe("Preview geometry", () => {
     );
   });
 
-  test("shows one canvas Page for the Sample resume", async ({ page }) => {
+  test("shows two canvas Pages for the Sample resume", async ({ page }) => {
     await waitForPreview(page);
 
-    await expect(previewPages(page)).toHaveCount(1);
-    await expect(previewPane(page)).toHaveAttribute("data-page-count", "1");
+    await expect(previewPages(page)).toHaveCount(2);
+    await expect(previewPane(page)).toHaveAttribute("data-page-count", "2");
   });
 
   test("scales the Page with the pane", async ({ page }) => {

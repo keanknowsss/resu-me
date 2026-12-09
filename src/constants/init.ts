@@ -1,4 +1,4 @@
-import type { PersonalInfo, Resume, WorkExperiences } from "@/types";
+import type { Educations, PersonalInfo, Resume, WorkExperiences } from "@/types";
 
 export const personalInfo: PersonalInfo = {
   firstName: "John",
@@ -58,7 +58,29 @@ export const workExperience: WorkExperiences = [
   },
 ];
 
+export const education: Educations = [
+  {
+    program: "M.A. in Communication Management",
+    institution: "University of Southern California",
+    location: "Los Angeles, California",
+    startDate: "2008-01-01",
+    endDate: "2010-01-01",
+    isCurrent: false,
+    highlights: "",
+  },
+  {
+    program: "B.A. in Public Relations",
+    institution: "San Diego State University",
+    location: "San Diego, California",
+    startDate: "2004-01-01",
+    endDate: "2008-01-01",
+    isCurrent: false,
+    highlights: "",
+  },
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
+  education,
 };

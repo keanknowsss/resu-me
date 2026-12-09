@@ -6,6 +6,13 @@ export type ExtractedPdf = {
   pageCount: number;
 };
 
+export type PositionedPdfText = {
+  text: string;
+  left: number;
+  right: number;
+  baseline: number;
+};
+
 /**
  * Reads back the PDF text layer in content order, the way an ATS parser does.
  */
@@ -39,6 +46,42 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
     text: pages.join("\n\n").replace(/\s+/g, " ").trim(),
     pageCount,
   };
+}
+
+/**
+ * Reads back the PDF text layer with the geometry of every run, so tests can
+ * assert where the Template puts things.
+ */
+export async function extractPdfTextItems(bytes: Uint8Array): Promise<PositionedPdfText[]> {
+  const loadingTask = getDocument({ data: bytes });
+  const document = await loadingTask.promise;
+  const items: PositionedPdfText[] = [];
+
+  try {
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+
+      for (const item of content.items) {
+        if (!isTextItem(item) || !item.str.trim()) continue;
+
+        const left = item.transform[4];
+
+        items.push({
+          text: item.str,
+          left,
+          right: left + item.width,
+          baseline: item.transform[5],
+        });
+      }
+
+      page.cleanup();
+    }
+  } finally {
+    await loadingTask.destroy();
+  }
+
+  return items;
 }
 
 function isTextItem(item: unknown): item is TextItem {

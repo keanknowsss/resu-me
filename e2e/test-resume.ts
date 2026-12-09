@@ -1,4 +1,4 @@
-import type { PersonalInfo, WorkExperiences } from "../src/types";
+import type { Educations, PersonalInfo, WorkExperiences } from "../src/types";
 
 // Suite-owned data. It is typed into the Forms by each spec and never seeded
 // into the app, so changing the Sample resume cannot change these values.
@@ -14,6 +14,27 @@ export const testPersonalInfo: PersonalInfo = {
   website: "alexandria-chen.example.test",
   summary: "Platform engineer focused on resilient systems and developer tooling.",
 };
+
+export const testEducation: Educations = [
+  {
+    program: "BSc Computer Science",
+    institution: "University of Edinburgh",
+    location: "Edinburgh, UK",
+    startDate: "2012-09-01",
+    endDate: "2016-06-30",
+    isCurrent: false,
+    highlights: "Graduated with first-class honours.",
+  },
+  {
+    program: "MSc Software Engineering",
+    institution: "University of Glasgow",
+    location: "Glasgow, UK",
+    startDate: "2016-09-01",
+    endDate: "2018-06-30",
+    isCurrent: false,
+    highlights: "",
+  },
+];
 
 export const testWorkExperience: WorkExperiences = [
   {

@@ -23,6 +23,7 @@ import type {
   PersonalInfo,
   Project,
   Resume,
+  Strength,
   WorkExperience,
 } from "@/types";
 
@@ -191,6 +192,41 @@ const styles = StyleSheet.create({
   projectEntryGap: {
     marginTop: 1.2 * EM,
   },
+  strengthEntry: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 0.8 * EM,
+  },
+  strengthEntryGap: {
+    marginTop: 1.2 * EM,
+  },
+  strengthBadge: {
+    width: 2.7 * EM,
+    height: 2.7 * EM,
+    marginTop: 0.45 * EM,
+    borderRadius: 1.35 * EM,
+    backgroundColor: "#f3f4f6",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+  strengthBadgeText: {
+    color: BLUE,
+    fontSize: 0.9 * EM,
+    fontWeight: 600,
+    lineHeight: 1,
+  },
+  strengthContent: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+  },
+  strengthTitle: {
+    marginTop: 0.35 * EM,
+    fontSize: 1.3 * EM,
+    fontWeight: 500,
+    lineHeight: 1.8,
+  },
   body: {
     fontSize: 1.15 * EM,
     lineHeight: 1.2,
@@ -338,6 +374,10 @@ function hasProjectContent(entry: Project) {
   );
 }
 
+function hasStrengthContent(entry: Strength) {
+  return Boolean(entry.title || entry.description);
+}
+
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   const responsibilities = visibleResponsibilities(entry.responsibilities);
   const dateRange = entry.startDate
@@ -440,11 +480,42 @@ function ProjectEntry({ entry, first }: { entry: Project; first: boolean }) {
   );
 }
 
+function StrengthEntry({
+  entry,
+  index,
+}: {
+  entry: Strength;
+  index: number;
+}) {
+  return (
+    <View
+      style={
+        index === 0
+          ? styles.strengthEntry
+          : [styles.strengthEntry, styles.strengthEntryGap]
+      }
+      wrap={false}
+    >
+      <View style={styles.strengthBadge}>
+        <Text style={styles.strengthBadgeText}>{String(index + 1)}</Text>
+      </View>
+      <View style={styles.strengthContent}>
+        {entry.title && <Text style={styles.strengthTitle}>{entry.title}</Text>}
+        {entry.description && (
+          <Text style={styles.body}>{entry.description}</Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function ResumeDocument({ resume }: { resume: Resume }) {
-  const { personalInfo, workExperience, education, projects } = resume;
+  const { personalInfo, workExperience, education, projects, strengths } =
+    resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
   const projectEntries = projects.filter(hasProjectContent);
+  const strengthEntries = strengths.filter(hasStrengthContent);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -525,7 +596,18 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
               </View>
             )}
           </View>
-          <View style={styles.rightColumn} />
+          <View style={styles.rightColumn}>
+            {strengthEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
+                  Strengths
+                </Text>
+                {strengthEntries.map((entry, index) => (
+                  <StrengthEntry key={index} entry={entry} index={index} />
+                ))}
+              </View>
+            )}
+          </View>
         </View>
       </Page>
     </Document>

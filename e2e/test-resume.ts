@@ -1,4 +1,10 @@
-import type { Educations, PersonalInfo, Projects, WorkExperiences } from "../src/types";
+import type {
+  Educations,
+  PersonalInfo,
+  Projects,
+  Strengths,
+  WorkExperiences,
+} from "../src/types";
 
 // Suite-owned data. It is typed into the Forms by each spec and never seeded
 // into the app, so changing the Sample resume cannot change these values.
@@ -76,5 +82,20 @@ export const testWorkExperience: WorkExperiences = [
     isCurrent: false,
     responsibilities: ["Built the internal deployment pipeline."],
     highlights: "Cut release overhead by half.",
+  },
+];
+
+export const testStrengths: Strengths = [
+  {
+    title: "Distributed Systems",
+    description: "Designs fault-tolerant services with predictable latency.",
+  },
+  {
+    title: "Developer Tooling",
+    description: "Builds fast CI pipelines and ergonomic local workflows.",
+  },
+  {
+    title: "Technical Mentorship",
+    description: "Grows senior engineers through architecture reviews.",
   },
 ];

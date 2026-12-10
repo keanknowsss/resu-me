@@ -1,5 +1,11 @@
 import { expect, type Page } from "@playwright/test";
-import type { Education, PersonalInfo, Project, WorkExperience } from "../src/types";
+import type {
+  Education,
+  PersonalInfo,
+  Project,
+  Strength,
+  WorkExperience,
+} from "../src/types";
 
 export function previewPane(page: Page) {
   return page.locator('[aria-label="Resume Preview"]');
@@ -92,6 +98,15 @@ export async function fillProjectEntry(
   }
 
   await page.locator(`#project-description-${index}`).fill(entry.description);
+}
+
+export async function fillStrengthEntry(
+  page: Page,
+  index: number,
+  entry: Strength
+) {
+  await page.locator(`#strength-title-${index}`).fill(entry.title);
+  await page.locator(`#strength-description-${index}`).fill(entry.description);
 }
 
 export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | "isCurrent">) {

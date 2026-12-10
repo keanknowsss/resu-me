@@ -44,10 +44,17 @@ export type Project = {
 }
 export type Projects = Array<Project>
 
+export type Strength = {
+  title: string,
+  description: string,
+}
+export type Strengths = Array<Strength>
+
 export type Resume = {
   personalInfo: PersonalInfo,
   workExperience: WorkExperiences,
   education: Educations,
   projects: Projects,
+  strengths: Strengths,
 }
 

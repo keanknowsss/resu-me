@@ -3,6 +3,7 @@ import type {
   PersonalInfo,
   Projects,
   Resume,
+  Strengths,
   WorkExperiences,
 } from "@/types";
 
@@ -104,9 +105,28 @@ export const projects: Projects = [
   },
 ];
 
+export const strengths: Strengths = [
+  {
+    title: "Strategic Communications",
+    description:
+      "Translates business goals into message architecture, campaign plans and narratives that hold up across every audience.",
+  },
+  {
+    title: "Media & Analyst Relations",
+    description:
+      "Long-standing relationships across tier-one business and technology press, analyst firms and industry events.",
+  },
+  {
+    title: "Crisis & Issues Management",
+    description:
+      "Calm, fast response planning that protects reputation and keeps leadership aligned when the story turns.",
+  },
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
   education,
   projects,
+  strengths,
 };

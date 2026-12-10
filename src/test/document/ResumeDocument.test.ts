@@ -377,9 +377,63 @@ describe("Resume document", () => {
     expect(Math.abs(date.baseline - firstLine.baseline)).toBeLessThan(1);
   });
 
+  it("renders Strengths with numbered badges 1 to 3", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        strengths: [
+          {
+            title: "Strategic Communications",
+            description: "Turns business goals into clear narratives.",
+          },
+          {
+            title: "Media & Analyst Relations",
+            description: "Builds trust with tier-one press and analysts.",
+          },
+          {
+            title: "Crisis & Issues Management",
+            description: "Protects reputation under pressure.",
+          },
+        ],
+      })
+    );
+
+    expect(text).toContain("STRENGTHS");
+    const items = [
+      "1",
+      "Strategic Communications",
+      "Turns business goals into clear narratives.",
+      "2",
+      "Media & Analyst Relations",
+      "Builds trust with tier-one press and analysts.",
+      "3",
+      "Crisis & Issues Management",
+      "Protects reputation under pressure.",
+    ];
+
+    let previousIndex = text.indexOf("STRENGTHS");
+    for (const item of items) {
+      const index = text.indexOf(item, previousIndex + 1);
+      expect(index, `"${item}" should appear after STRENGTHS`).toBeGreaterThan(
+        previousIndex
+      );
+      previousIndex = index;
+    }
+  });
+
+  it("hides Strengths when there are zero entries or only blank entries", async () => {
+    const empty = await readPdf(makeResume({ strengths: [] }));
+    expect(empty.text).not.toContain("STRENGTHS");
+
+    const blank = await readPdf(
+      makeResume({ strengths: [{ title: "", description: "" }] })
+    );
+    expect(blank.text).not.toContain("STRENGTHS");
+  });
+
   it("extracts the Sample resume in header, left column, right column order", async () => {
     const { text } = await readPdf(sampleResume);
-    const { personalInfo, workExperience, education, projects } = sampleResume;
+    const { personalInfo, workExperience, education, projects, strengths } =
+      sampleResume;
     const [first, second, third] = workExperience;
     const name = `${personalInfo.firstName} ${personalInfo.lastName}`;
     const educationFields = education.flatMap(entry => [
@@ -393,6 +447,11 @@ describe("Resume document", () => {
       entry.title,
       formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent),
       entry.role,
+      entry.description,
+    ]);
+    const strengthFields = strengths.flatMap((entry, index) => [
+      String(index + 1),
+      entry.title,
       entry.description,
     ]);
     const fields = [
@@ -434,6 +493,19 @@ describe("Resume document", () => {
         previousIndex
       );
       previousIndex = index;
+    }
+
+    let strengthIndex = text.indexOf("STRENGTHS");
+    expect(strengthIndex).toBeGreaterThan(text.indexOf(personalInfo.summary));
+
+    for (const field of strengthFields) {
+      const index = text.indexOf(field, strengthIndex + 1);
+
+      expect(index, `"${field}" should be in the text layer`).toBeGreaterThanOrEqual(0);
+      expect(index, `"${field}" should follow the previous strength field`).toBeGreaterThan(
+        strengthIndex
+      );
+      strengthIndex = index;
     }
   });
 });

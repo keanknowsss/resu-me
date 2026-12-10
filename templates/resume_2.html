@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume | Sidebar Template</title>
+    <meta
+      name="description"
+      content="Static, print-ready recreation of resume_2.pdf: a two-column resume with a dark sidebar."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /*
+        Static, print-ready recreation of resume_2.pdf (same folder).
+        Visual reference only: no part of the React app reads this file.
+
+        Every number below was measured from the PDF, in points: page size,
+        sidebar width, band positions, text baselines and colours. The page
+        is A4 (595.32 x 841.92 pt), exported from Word, set in Trebuchet MS.
+
+        Trebuchet MS is not on Google Fonts, so it is the first choice and
+        Istok Web is the loaded fallback. Of 40 Google Fonts measured against
+        four line widths from the PDF, Istok Web came within 1.1% on every
+        one (Open Sans averages 3.6% wider, up to 5.6%, and re-wraps lines).
+
+        Vertical layout: each block is placed with `top` so its first text
+        baseline lands where the PDF's does. With a line box of --lh, the
+        first baseline sits about 8.74pt below the block top at 9pt text.
+      */
+
+      /* ---- Reset ---------------------------------------------------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      h1,
+      h2,
+      p,
+      ul {
+        margin: 0;
+      }
+
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+
+      /* ---- Tokens --------------------------------------------------- */
+
+      :root {
+        --page-w: 595.32pt;
+        --page-h: 841.92pt;
+
+        --sidebar-w: 216.05pt;
+        --sidebar-bg: #34383c;
+        --band-bg: #2f3236;
+        --on-sidebar: #ffffff;
+
+        --ink: #34383c; /* summary, headings, job titles, dates, rules */
+        --text: #000000; /* bullet text and school name */
+
+        --main-left: 246.05pt;
+        --main-w: 319.5pt;
+        --gutter: 30pt;
+
+        --font:
+          "Trebuchet MS", "Istok Web", "Segoe UI", Arial, sans-serif;
+        --fs: 9pt;
+        --lh: 11.02pt;
+        --fs-name: 21.96pt;
+        --lh-name: 24pt;
+        --fs-heading: 15.96pt;
+        --lh-heading: 18.6pt;
+
+        --bullet-indent: 17.85pt;
+        --bullet-gap: 4.95pt; /* space after each bullet */
+        --rule: 0.96pt;
+
+        /* text sits 0.7pt lower than the first-baseline estimate, measured by
+           printing this page and comparing text positions with the PDF's */
+        --nudge: 0.7pt;
+      }
+
+      /* ---- Pages ---------------------------------------------------- */
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        margin: 0;
+        background: #6b7075;
+        font-family: var(--font);
+        font-size: var(--fs);
+        line-height: var(--lh);
+        color: var(--text);
+      }
+
+      .page {
+        position: relative;
+        width: var(--page-w);
+        height: var(--page-h);
+        margin: 24px auto;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+      }
+
+      /* Full-height sidebar, on both pages */
+      .page::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-w);
+        background: var(--sidebar-bg);
+      }
+
+      @page {
+        size: 595.32pt 841.92pt;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+
+        .page {
+          margin: 0;
+          box-shadow: none;
+          break-after: page;
+        }
+
+        .page:last-child {
+          break-after: auto;
+        }
+      }
+
+      /* ---- Sidebar -------------------------------------------------- */
+
+      .sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-w);
+        color: var(--on-sidebar);
+      }
+
+      .sidebar > * {
+        position: absolute;
+        left: 0;
+        width: 100%;
+      }
+
+      .name {
+        top: calc(56.43pt + var(--nudge));
+        padding-left: var(--gutter);
+        font-size: var(--fs-name);
+        line-height: var(--lh-name);
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .name span {
+        display: block;
+      }
+
+      .contact {
+        top: calc(151.37pt + var(--nudge));
+        padding: 0 var(--gutter);
+        line-height: 17pt;
+      }
+
+      /* A heading on its darker full-width band */
+      .band {
+        padding: calc(7.85pt + var(--nudge)) var(--gutter) calc(7.2pt - var(--nudge));
+        background: var(--band-bg);
+        font-size: var(--fs-heading);
+        line-height: var(--lh-heading);
+        font-weight: 700;
+      }
+
+      .side-list {
+        padding: 0 var(--gutter);
+      }
+
+      .side-list li {
+        position: relative;
+        padding-left: 17.1pt;
+      }
+
+      .side-list li::before {
+        content: "\2022";
+        position: absolute;
+        left: 0.8pt;
+      }
+
+      .profiles {
+        top: 230.25pt;
+      }
+
+      .profiles .side-list {
+        margin-top: calc(12.06pt + var(--nudge));
+      }
+
+      .profiles li {
+        margin-bottom: 5.05pt;
+      }
+
+      .skills {
+        top: 373.5pt;
+      }
+
+      .skills .side-list {
+        margin-top: calc(12.11pt + var(--nudge));
+      }
+
+      .skills li {
+        margin-bottom: 8.03pt;
+      }
+
+      .languages {
+        top: 702.75pt;
+      }
+
+      .languages .band {
+        text-transform: none;
+      }
+
+      .languages-list {
+        margin-top: calc(12.16pt + var(--nudge));
+        padding: 0 var(--gutter);
+      }
+
+      .languages-list li {
+        margin-bottom: 8.49pt;
+      }
+
+      /* the PDF's second language has 12pt line spacing, the first 11pt */
+      .languages-list li + li {
+        line-height: 12pt;
+      }
+
+      /* ---- Main column ---------------------------------------------- */
+
+      .main {
+        position: absolute;
+        left: var(--main-left);
+        width: var(--main-w);
+        color: var(--ink);
+      }
+
+      .summary {
+        top: calc(72.26pt + var(--nudge));
+        font-weight: 700;
+      }
+
+      .section {
+        position: absolute;
+        left: var(--main-left);
+        width: var(--main-w);
+      }
+
+      .section h2 {
+        padding-top: var(--nudge);
+        padding-bottom: calc(7.03pt - var(--nudge));
+        border-bottom: var(--rule) solid var(--ink);
+        color: var(--ink);
+        font-size: var(--fs-heading);
+        line-height: var(--lh-heading);
+        font-weight: 700;
+      }
+
+      .experience {
+        top: 165.07pt;
+      }
+
+      .education {
+        top: 594.07pt;
+      }
+
+      .projects {
+        top: 64.97pt;
+      }
+
+      .entry {
+        margin-top: calc(12.25pt + var(--nudge));
+      }
+
+      .entry + .entry {
+        /* collapses with the last bullet's 4.95pt: 4.95 + 7.13 = 12.08 */
+        margin-top: 12.08pt;
+      }
+
+      .projects .entry + .entry {
+        margin-top: 10.98pt;
+      }
+
+      .entry-title {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .entry-meta {
+        display: grid;
+        grid-template-columns: 145pt 1fr;
+        margin-top: 3pt;
+        font-style: italic;
+        color: var(--ink);
+      }
+
+      .entry-meta .dates {
+        padding-right: 1pt;
+        text-align: right;
+      }
+
+      .bullets {
+        margin-top: 6pt;
+      }
+
+      .bullets li {
+        position: relative;
+        margin-bottom: var(--bullet-gap);
+        padding-left: var(--bullet-indent);
+        color: var(--text);
+      }
+
+      .bullets li::before {
+        content: "\2022";
+        position: absolute;
+        left: 0.85pt;
+        color: var(--ink);
+      }
+
+      /* Education */
+      .school {
+        color: var(--text);
+      }
+
+      .degree {
+        margin-top: 3pt;
+        color: var(--text);
+      }
+
+      .degree strong {
+        color: var(--ink);
+      }
+
+      .education .bullets {
+        margin-top: 6pt;
+      }
+
+      /* Projects */
+      .project-name {
+        color: var(--ink);
+      }
+
+      .project-name strong,
+      .tech strong {
+        font-weight: 700;
+      }
+
+      .tech {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Page 1 -->
+    <div class="page">
+      <aside class="sidebar">
+        <h1 class="name">
+          <span>Keanu</span><span>Dwight</span><span>Solomon</span>
+        </h1>
+
+        <p class="contact">
+          Pasig City, Philippines 1600<br />+63 927 141 8624<br />solomonkeanudwight@gmail.com
+        </p>
+
+        <section class="profiles">
+          <h2 class="band">Portfolios and Profiles</h2>
+          <ul class="side-list">
+            <li>linkedin.com/in/keanu-dwight-solomon</li>
+            <li>github.com/keanknowsss</li>
+            <li>dev.theinventr.com</li>
+          </ul>
+        </section>
+
+        <section class="skills">
+          <h2 class="band">Skills</h2>
+          <ul class="side-list">
+            <li>HTML / CSS</li>
+            <li>JavaScript / TypeScript</li>
+            <li>Laravel / PHP</li>
+            <li>Livewire</li>
+            <li>Node.js / Express.js</li>
+            <li>Restful API Development</li>
+            <li>Jquery</li>
+            <li>React.js</li>
+            <li>Nuxt / Vue.js</li>
+            <li>Flutter / Dart</li>
+            <li>MySQL</li>
+            <li>MongoDB</li>
+            <li>Git / Github</li>
+            <li>CI / CD</li>
+          </ul>
+        </section>
+
+        <section class="languages">
+          <h2 class="band">LANGUAGES</h2>
+          <ul class="languages-list">
+            <li>English - Professional Working Proficiency</li>
+            <li>Filipino - Native or Bilingual Proficiency</li>
+          </ul>
+        </section>
+      </aside>
+
+      <p class="main summary">
+        Full-Stack Developer with 2+ years building enterprise web applications
+        using Laravel, PHP, React.js, and MySQL. Manage 3 production systems
+        serving 300+ users with expertise in RESTful API development, database
+        optimization, and legacy system migration. Quick learner who adapts to
+        new technologies and frameworks. Seeking opportunities to contribute
+        technical skills and grow in collaborative development environments.
+      </p>
+
+      <section class="section experience">
+        <h2>Work History</h2>
+
+        <article class="entry">
+          <p class="entry-title">Full Stack Developer</p>
+          <div class="entry-meta">
+            <span>Eternal Plans Inc., Pasig, Metro Manila, Philippines</span>
+            <span class="dates">November 2023 - February 2026</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Develop and maintain 3 Laravel web applications serving 300+ users
+              and processing high-volume transactions for agency partners,
+              internal departments, and public applicants.
+            </li>
+            <li>
+              Built sales tracking portal with payment batching, digital wallet,
+              and automated reporting for 40+ agencies; migrated 6+ legacy HR
+              modules (Time Records, DTR Override, Timesheet) to web-based
+              system serving 100 employees.
+            </li>
+            <li>
+              Architected full-stack Online Application System with form
+              validation, Laravel Queue-based notifications (email/SMS), and
+              REST API integration to internal CRM and sales systems.
+            </li>
+            <li>
+              Collaborate with 4-developer team using Git and Excel-based
+              tracking; conduct code reviews, deliver training to partner
+              agencies, and maintain technical documentation.
+            </li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <p class="entry-title">Web Developer Intern</p>
+          <div class="entry-meta">
+            <span>Xurpas Inc., Makati City, Metro Manila, Philippines (Remote)</span>
+            <span class="dates">August 2022 - September 2022</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Integrated 16+ RESTful API endpoints with React.js and Redux for
+              web-based Purchase Order Management System, implementing full CRUD
+              operations across different modules.
+            </li>
+            <li>
+              Developed responsive UI components using Material-UI, creating
+              interactive forms and action buttons to trigger API calls for
+              create, read, update, and delete operations.
+            </li>
+            <li>
+              Collaborated with 4-person frontend intern team and backend
+              developers through daily Agile standup meetings to deliver
+              features on sprint schedule.
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="section education">
+        <h2>Education</h2>
+
+        <article class="entry">
+          <p class="school">
+            Polytechnic University of The Philippines at Sta. Mesa, Manila
+          </p>
+          <p class="degree">
+            <strong>Bachelor of Science in Computer Engineering</strong>
+            September 2023
+          </p>
+          <ul class="bullets">
+            <li>Consistent President's List for A.Y. 2019 - 2023</li>
+            <li>Appointed Class President for A.Y. 2021 - 2023</li>
+            <li>
+              Appointed Vice President for Research, Extension, and Development
+              in College of Engineering Managers of Information Technology
+              (CEMIT)
+            </li>
+            <li>Active participant in Quiz Bee and Quiz Bowl Competitions</li>
+            <li>1.21 GWA</li>
+          </ul>
+        </article>
+      </section>
+    </div>
+
+    <!-- Page 2: the sidebar band continues, empty -->
+    <div class="page">
+      <section class="section projects">
+        <h2>Projects</h2>
+
+        <article class="entry">
+          <p class="project-name"><strong>CAREVA</strong> (09/2025 - 11/2025)</p>
+          <p class="tech">
+            <strong>Technologies Used:</strong> Laravel, PHP, Flutter, MySQL,
+            Hostinger
+          </p>
+          <ul class="bullets">
+            <li>
+              Developed cross-platform mobile application with backend API
+              integration, implementing user authentication, NFC tag
+              reading/writing functionality, and community feature including
+              social media and messaging system.
+            </li>
+            <li>
+              Architected a full-stack solution with mobile frontend and RESTful
+              backend, designing a database schema to securely store sensitive
+              health records while ensuring seamless data synchronization
+              between mobile app and server.
+            </li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <p class="project-name">
+            <strong>Jokejoke</strong> (02/2025 - <em>Present</em>)
+          </p>
+          <p class="tech">
+            <strong>Technologies Used:</strong> Laravel/Livewire, Alpine.js,
+            MySQL, Tailwind CSS
+          </p>
+          <ul class="bullets">
+            <li>
+              Building real-time social media application with reactive UI
+              components, enabling users to share content, engage with community
+              posts, and interact through dynamic features page refreshes.
+            </li>
+            <li>
+              Currently developing full-stack web platform with modern frontend
+              framework and responsive design, implementing user authentication,
+              content management system, and database-driven interactions for
+              scalable community growth.
+            </li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <p class="project-name">
+            <strong>JustAnotherComputerShop</strong> (11/2022 - 06/2023)
+          </p>
+          <p class="tech">
+            <strong>Technologies Used:</strong> MERN Stack (MongoDB,
+            Express.js, React.js, Node.js)
+          </p>
+          <ul class="bullets">
+            <li>
+              Built full-stack e-commerce platform with product catalog,
+              shopping cart, and checkout functionality, implementing order
+              management system for seamless customer purchasing experience.
+            </li>
+            <li>
+              Designed and deployed complete web application using modern
+              JavaScript stack with NoSQL database, creating RESTful API for
+              frontend-backend communication and implementing responsive UI for
+              optimal user experience across devices.
+            </li>
+          </ul>
+        </article>
+      </section>
+    </div>
+  </body>
+</html>

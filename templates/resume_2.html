@@ -6,7 +6,7 @@
     <title>Resume | Sidebar Template</title>
     <meta
       name="description"
-      content="Static, print-ready recreation of resume_2.pdf: a two-column resume with a dark sidebar."
+      content="Print-ready two-column resume with a dark sidebar, set in Trebuchet MS on A4."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,21 +16,23 @@
     />
     <style>
       /*
-        Static, print-ready recreation of resume_2.pdf (same folder).
-        Visual reference only: no part of the React app reads this file.
+        Print-ready resume, A4, two columns with a dark sidebar. Print it from
+        the browser (margins: none, background graphics on) to get the PDF.
 
-        Every number below was measured from the PDF, in points: page size,
-        sidebar width, band positions, text baselines and colours. The page
-        is A4 (595.32 x 841.92 pt), exported from Word, set in Trebuchet MS.
+        The design was measured from the March 2026 resume (resume_2.pdf,
+        same folder), in points: page size, sidebar width, band positions,
+        text baselines and colours. The content has since been updated; the
+        original pixel-faithful copy is commit 88fd238.
 
         Trebuchet MS is not on Google Fonts, so it is the first choice and
         Istok Web is the loaded fallback. Of 40 Google Fonts measured against
         four line widths from the PDF, Istok Web came within 1.1% on every
         one (Open Sans averages 3.6% wider, up to 5.6%, and re-wraps lines).
 
-        Vertical layout: each block is placed with `top` so its first text
-        baseline lands where the PDF's does. With a line box of --lh, the
-        first baseline sits about 8.74pt below the block top at 9pt text.
+        Layout: the name and contact block are placed with `top` so their
+        first baseline lands where the PDF's did. Everything else flows, so
+        the content can change length. A page break is a new .page element;
+        entries are not split across pages.
       */
 
       /* ---- Reset ---------------------------------------------------- */
@@ -173,8 +175,17 @@
         display: block;
       }
 
+      .profession {
+        top: calc(137pt + var(--nudge));
+        padding: 0 var(--gutter);
+        font-size: 8pt;
+        line-height: 12pt;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
       .contact {
-        top: calc(151.37pt + var(--nudge));
+        top: calc(165.37pt + var(--nudge));
         padding: 0 var(--gutter);
         line-height: 17pt;
       }
@@ -203,8 +214,9 @@
         left: 0.8pt;
       }
 
-      .profiles {
-        top: 230.25pt;
+      /* Profiles, Skills and Languages flow from the first band down */
+      .side-flow {
+        top: 244.25pt;
       }
 
       .profiles .side-list {
@@ -216,19 +228,26 @@
       }
 
       .skills {
-        top: 373.5pt;
+        margin-top: 24.82pt;
       }
 
-      .skills .side-list {
+      /* Skills are grouped: a bold label, then the items as running text */
+      .skill-groups {
         margin-top: calc(12.11pt + var(--nudge));
+        padding: 0 var(--gutter);
       }
 
-      .skills li {
-        margin-bottom: 8.03pt;
+      .skill-group + .skill-group {
+        margin-top: 8.03pt;
+      }
+
+      .skill-group strong {
+        display: block;
+        font-weight: 700;
       }
 
       .languages {
-        top: 702.75pt;
+        margin-top: 24.77pt;
       }
 
       .languages .band {
@@ -251,22 +270,31 @@
 
       /* ---- Main column ---------------------------------------------- */
 
-      .main {
+      .main-col {
         position: absolute;
         left: var(--main-left);
         width: var(--main-w);
         color: var(--ink);
       }
 
-      .summary {
+      .main-col.starts-with-text {
         top: calc(72.26pt + var(--nudge));
-        font-weight: 700;
       }
 
-      .section {
-        position: absolute;
-        left: var(--main-left);
-        width: var(--main-w);
+      .summary {
+        margin-bottom: 12pt;
+        font-weight: 700;
+        text-wrap: pretty; /* avoids a one-word last line */
+      }
+
+      /* collapses with the last bullet's 4.95pt gap above it */
+      .section + .section {
+        margin-top: 14pt;
+      }
+
+      /* the same Section carried onto the next page, without its heading */
+      .section.continued .entry:first-child {
+        margin-top: 0;
       }
 
       .section h2 {
@@ -277,18 +305,6 @@
         font-size: var(--fs-heading);
         line-height: var(--lh-heading);
         font-weight: 700;
-      }
-
-      .experience {
-        top: 165.07pt;
-      }
-
-      .education {
-        top: 594.07pt;
-      }
-
-      .projects {
-        top: 64.97pt;
       }
 
       .entry {
@@ -315,6 +331,15 @@
         margin-top: 3pt;
         font-style: italic;
         color: var(--ink);
+      }
+
+      /* a long company name gets a wider first column */
+      .entry-meta.wide {
+        grid-template-columns: 190pt 1fr;
+      }
+
+      .entry-meta + .tech {
+        margin-top: 3pt;
       }
 
       .entry-meta .dates {
@@ -380,217 +405,258 @@
         <h1 class="name">
           <span>Keanu</span><span>Dwight</span><span>Solomon</span>
         </h1>
+        <p class="profession">Full-Stack Web Developer</p>
 
         <p class="contact">
           Pasig City, Philippines 1600<br />+63 927 141 8624<br />solomonkeanudwight@gmail.com
         </p>
 
-        <section class="profiles">
-          <h2 class="band">Portfolios and Profiles</h2>
-          <ul class="side-list">
-            <li>linkedin.com/in/keanu-dwight-solomon</li>
-            <li>github.com/keanknowsss</li>
-            <li>dev.theinventr.com</li>
-          </ul>
-        </section>
+        <div class="side-flow">
+          <section class="profiles">
+            <h2 class="band">Portfolios and Profiles</h2>
+            <ul class="side-list">
+              <li>linkedin.com/in/keanu-dwight-solomon</li>
+              <li>github.com/keanknowsss</li>
+            </ul>
+          </section>
 
-        <section class="skills">
-          <h2 class="band">Skills</h2>
-          <ul class="side-list">
-            <li>HTML / CSS</li>
-            <li>JavaScript / TypeScript</li>
-            <li>Laravel / PHP</li>
-            <li>Livewire</li>
-            <li>Node.js / Express.js</li>
-            <li>Restful API Development</li>
-            <li>Jquery</li>
-            <li>React.js</li>
-            <li>Nuxt / Vue.js</li>
-            <li>Flutter / Dart</li>
-            <li>MySQL</li>
-            <li>MongoDB</li>
-            <li>Git / Github</li>
-            <li>CI / CD</li>
-          </ul>
-        </section>
+          <section class="skills">
+            <h2 class="band">Skills</h2>
+            <div class="skill-groups">
+              <p class="skill-group">
+                <strong>Backend</strong>PHP, Laravel, Node.js, Express.js, REST
+                API Development
+              </p>
+              <p class="skill-group">
+                <strong>Frontend</strong>JavaScript, TypeScript, Vue.js,
+                Nuxt.js, PrimeVue, Pinia, React.js, Livewire, Alpine.js, jQuery
+              </p>
+              <p class="skill-group">
+                <strong>Mobile</strong>Flutter, Dart
+              </p>
+              <p class="skill-group">
+                <strong>Databases</strong>MySQL, MongoDB
+              </p>
+              <p class="skill-group">
+                <strong>Tools and Integrations</strong>Git, GitHub, Stripe
+                Connect, Google Places API, Bruno, Laravel Telescope, Claude
+                Code, Automated Testing, AWS, CI/CD
+              </p>
+            </div>
+          </section>
 
-        <section class="languages">
-          <h2 class="band">LANGUAGES</h2>
-          <ul class="languages-list">
-            <li>English - Professional Working Proficiency</li>
-            <li>Filipino - Native or Bilingual Proficiency</li>
-          </ul>
-        </section>
+          <section class="languages">
+            <h2 class="band">Languages</h2>
+            <ul class="languages-list">
+              <li>English - Professional Working Proficiency</li>
+              <li>Filipino - Native or Bilingual Proficiency</li>
+            </ul>
+          </section>
+        </div>
       </aside>
 
-      <p class="main summary">
-        Full-Stack Developer with 2+ years building enterprise web applications
-        using Laravel, PHP, React.js, and MySQL. Manage 3 production systems
-        serving 300+ users with expertise in RESTful API development, database
-        optimization, and legacy system migration. Quick learner who adapts to
-        new technologies and frameworks. Seeking opportunities to contribute
-        technical skills and grow in collaborative development environments.
-      </p>
+      <div class="main-col starts-with-text">
+        <p class="summary">
+          Full Stack Web Developer with 3+ years of experience building and
+          maintaining enterprise web applications, including systems serving
+          300+ users. Strong in Laravel/PHP backend development, MySQL database
+          design, REST API development, and Nuxt.js/Vue.js frontend
+          engineering. Experienced in complex business workflows, third-party
+          integrations, automated testing, and AI-assisted software development
+          using Claude Code.
+        </p>
 
-      <section class="section experience">
-        <h2>Work History</h2>
+        <section class="section experience">
+          <h2>Work History</h2>
 
-        <article class="entry">
-          <p class="entry-title">Full Stack Developer</p>
-          <div class="entry-meta">
-            <span>Eternal Plans Inc., Pasig, Metro Manila, Philippines</span>
-            <span class="dates">November 2023 - February 2026</span>
-          </div>
-          <ul class="bullets">
-            <li>
-              Develop and maintain 3 Laravel web applications serving 300+ users
-              and processing high-volume transactions for agency partners,
-              internal departments, and public applicants.
-            </li>
-            <li>
-              Built sales tracking portal with payment batching, digital wallet,
-              and automated reporting for 40+ agencies; migrated 6+ legacy HR
-              modules (Time Records, DTR Override, Timesheet) to web-based
-              system serving 100 employees.
-            </li>
-            <li>
-              Architected full-stack Online Application System with form
-              validation, Laravel Queue-based notifications (email/SMS), and
-              REST API integration to internal CRM and sales systems.
-            </li>
-            <li>
-              Collaborate with 4-developer team using Git and Excel-based
-              tracking; conduct code reviews, deliver training to partner
-              agencies, and maintain technical documentation.
-            </li>
-          </ul>
-        </article>
+          <article class="entry">
+            <p class="entry-title">Full Stack Web Developer</p>
+            <div class="entry-meta wide">
+              <span>ALL X LLC (formerly Appetiser Apps)</span>
+              <span class="dates">May 20, 2026 - Present</span>
+            </div>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, PHP, MySQL, Nuxt.js,
+              Vue.js, PrimeVue, Pinia, AWS, Stripe Connect
+            </p>
+            <ul class="bullets">
+              <li>
+                Develop and maintain backend functionality for a production iOS
+                workout guidance application, independently investigating and
+                resolving QA-reported issues using Laravel Telescope and Bruno,
+                with automated feature and unit tests.
+              </li>
+              <li>
+                Develop full-stack features for an Australian-market ecommerce
+                platform, designing database schemas, Eloquent models, REST API
+                endpoints, authorization middleware, and application workflows
+                using Laravel and Nuxt.js.
+              </li>
+              <li>
+                Implement Stripe Connect seller onboarding and buyer payment
+                workflows, including payment method management, checkout
+                processing, and failed-payment handling.
+              </li>
+              <li>
+                Contribute to complex checkout functionality, including a
+                60-minute cart price-lock mechanism that preserves product
+                prices, coordinates stock reservation during payment attempts,
+                and refreshes pricing when the lock expires.
+              </li>
+              <li>
+                Own frontend feature delivery for the ecommerce platform,
+                developing reusable PrimeVue components, Nuxt.js composables,
+                Pinia-based persistent guest cart functionality, and Google
+                Places integrations while collaborating with product and design
+                teams and leveraging Claude Code for AI-assisted implementation
+                and validation.
+              </li>
+            </ul>
+          </article>
 
-        <article class="entry">
-          <p class="entry-title">Web Developer Intern</p>
-          <div class="entry-meta">
-            <span>Xurpas Inc., Makati City, Metro Manila, Philippines (Remote)</span>
-            <span class="dates">August 2022 - September 2022</span>
-          </div>
-          <ul class="bullets">
-            <li>
-              Integrated 16+ RESTful API endpoints with React.js and Redux for
-              web-based Purchase Order Management System, implementing full CRUD
-              operations across different modules.
-            </li>
-            <li>
-              Developed responsive UI components using Material-UI, creating
-              interactive forms and action buttons to trigger API calls for
-              create, read, update, and delete operations.
-            </li>
-            <li>
-              Collaborated with 4-person frontend intern team and backend
-              developers through daily Agile standup meetings to deliver
-              features on sprint schedule.
-            </li>
-          </ul>
-        </article>
-      </section>
-
-      <section class="section education">
-        <h2>Education</h2>
-
-        <article class="entry">
-          <p class="school">
-            Polytechnic University of The Philippines at Sta. Mesa, Manila
-          </p>
-          <p class="degree">
-            <strong>Bachelor of Science in Computer Engineering</strong>
-            September 2023
-          </p>
-          <ul class="bullets">
-            <li>Consistent President's List for A.Y. 2019 - 2023</li>
-            <li>Appointed Class President for A.Y. 2021 - 2023</li>
-            <li>
-              Appointed Vice President for Research, Extension, and Development
-              in College of Engineering Managers of Information Technology
-              (CEMIT)
-            </li>
-            <li>Active participant in Quiz Bee and Quiz Bowl Competitions</li>
-            <li>1.21 GWA</li>
-          </ul>
-        </article>
-      </section>
+          <article class="entry">
+            <p class="entry-title">Full Stack Developer</p>
+            <div class="entry-meta">
+              <span>Eternal Plans Inc., Pasig, Metro Manila, Philippines</span>
+              <span class="dates">November 2023 - February 2026</span>
+            </div>
+            <ul class="bullets">
+              <li>
+                Developed and maintained 3 Laravel applications serving 300+
+                users and processing high-volume transactions for agency
+                partners, internal departments, and public applicants.
+              </li>
+              <li>
+                Built a sales tracking portal with payment batching, a digital
+                wallet, and automated reporting for 40+ agencies.
+              </li>
+              <li>
+                Migrated 6+ legacy HR modules (Time Records, DTR Override,
+                Timesheet) to a web-based system serving 100 employees.
+              </li>
+              <li>
+                Developed an Online Application System with form validation,
+                Laravel Queue-based email/SMS notifications, and REST API
+                integrations with internal CRM and sales systems.
+              </li>
+              <li>
+                Collaborated with a four-developer team, conducted code reviews,
+                trained partner agencies, and maintained technical
+                documentation.
+              </li>
+            </ul>
+          </article>
+        </section>
+      </div>
     </div>
 
     <!-- Page 2: the sidebar band continues, empty -->
     <div class="page">
-      <section class="section projects">
-        <h2>Projects</h2>
+      <div class="main-col starts-with-text">
+        <section class="section experience continued">
+          <article class="entry">
+            <p class="entry-title">Web Developer Intern</p>
+            <div class="entry-meta">
+              <span>Xurpas Inc., Makati City, Metro Manila, Philippines (Remote)</span>
+              <span class="dates">August 2022 - September 2022</span>
+            </div>
+            <ul class="bullets">
+              <li>
+                Integrated 16+ REST API endpoints with React.js and Redux for a
+                Purchase Order Management System, implementing full CRUD across
+                modules.
+              </li>
+              <li>
+                Built responsive Material-UI components and forms that trigger
+                those API calls; worked in daily Agile standups with a 4-person
+                intern team.
+              </li>
+            </ul>
+          </article>
+        </section>
 
-        <article class="entry">
-          <p class="project-name"><strong>CAREVA</strong> (09/2025 - 11/2025)</p>
-          <p class="tech">
-            <strong>Technologies Used:</strong> Laravel, PHP, Flutter, MySQL,
-            Hostinger
-          </p>
-          <ul class="bullets">
-            <li>
-              Developed cross-platform mobile application with backend API
-              integration, implementing user authentication, NFC tag
-              reading/writing functionality, and community feature including
-              social media and messaging system.
-            </li>
-            <li>
-              Architected a full-stack solution with mobile frontend and RESTful
-              backend, designing a database schema to securely store sensitive
-              health records while ensuring seamless data synchronization
-              between mobile app and server.
-            </li>
-          </ul>
-        </article>
+        <section class="section education">
+          <h2>Education</h2>
 
-        <article class="entry">
-          <p class="project-name">
-            <strong>Jokejoke</strong> (02/2025 - <em>Present</em>)
-          </p>
-          <p class="tech">
-            <strong>Technologies Used:</strong> Laravel/Livewire, Alpine.js,
-            MySQL, Tailwind CSS
-          </p>
-          <ul class="bullets">
-            <li>
-              Building real-time social media application with reactive UI
-              components, enabling users to share content, engage with community
-              posts, and interact through dynamic features page refreshes.
-            </li>
-            <li>
-              Currently developing full-stack web platform with modern frontend
-              framework and responsive design, implementing user authentication,
-              content management system, and database-driven interactions for
-              scalable community growth.
-            </li>
-          </ul>
-        </article>
+          <article class="entry">
+            <p class="school">
+              Polytechnic University of The Philippines at Sta. Mesa, Manila
+            </p>
+            <p class="degree">
+              <strong>Bachelor of Science in Computer Engineering</strong>
+              September 2023
+            </p>
+            <ul class="bullets">
+              <li>Consistent President's List for A.Y. 2019 - 2023</li>
+              <li>1.21 GWA</li>
+            </ul>
+          </article>
+        </section>
 
-        <article class="entry">
-          <p class="project-name">
-            <strong>JustAnotherComputerShop</strong> (11/2022 - 06/2023)
-          </p>
-          <p class="tech">
-            <strong>Technologies Used:</strong> MERN Stack (MongoDB,
-            Express.js, React.js, Node.js)
-          </p>
-          <ul class="bullets">
-            <li>
-              Built full-stack e-commerce platform with product catalog,
-              shopping cart, and checkout functionality, implementing order
-              management system for seamless customer purchasing experience.
-            </li>
-            <li>
-              Designed and deployed complete web application using modern
-              JavaScript stack with NoSQL database, creating RESTful API for
-              frontend-backend communication and implementing responsive UI for
-              optimal user experience across devices.
-            </li>
-          </ul>
-        </article>
-      </section>
+        <section class="section projects">
+          <h2>Projects</h2>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>Resu-me</strong> (11/2026 - Present)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> React.js, shadcn/ui
+            </p>
+            <ul class="bullets">
+              <li>
+                Developing a resume-builder application that allows users to
+                create resumes through structured input fields and preview
+                their documents in real time using an integrated template.
+              </li>
+              <li>
+                Implemented PDF export functionality, enabling users to
+                generate downloadable resumes from their completed entries.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>CAREVA</strong> (09/2025 - 11/2025)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, PHP, Flutter, MySQL
+            </p>
+            <ul class="bullets">
+              <li>
+                Built a cross-platform mobile app on a Laravel REST backend with
+                authentication, NFC tag reading/writing, and a community
+                feature with social posts and messaging.
+              </li>
+              <li>
+                Designed the database schema for sensitive health records and
+                kept mobile and server data in sync.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>Jokejoke</strong> (02/2025 - 05/2026)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, Livewire, Alpine.js,
+              MySQL, Tailwind CSS
+            </p>
+            <ul class="bullets">
+              <li>
+                Developed a full-stack social application with reactive Livewire
+                components for content sharing and community interactions.
+              </li>
+              <li>
+                Implemented user authentication, content management, and
+                database-driven functionality.
+              </li>
+            </ul>
+          </article>
+        </section>
+      </div>
     </div>
   </body>
 </html>

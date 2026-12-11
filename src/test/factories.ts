@@ -17,6 +17,7 @@ export type PartialResume = {
   projects?: Array<Partial<Project>>;
   strengths?: Array<Partial<Strength>>;
   certifications?: Array<Partial<Certification>>;
+  skills?: Array<string>;
 };
 
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
@@ -109,6 +110,7 @@ export function makeResume(overrides: PartialResume = {}): Resume {
     certifications: (overrides.certifications ?? []).map(entry =>
       makeCertificationEntry(entry)
     ),
+    skills: overrides.skills ?? [],
   };
 }
 

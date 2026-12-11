@@ -2,7 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-import type { ChangeEventHandler } from "react";
+import type { ChangeEventHandler, KeyboardEventHandler } from "react";
 import { Button } from "@/components/ui/button";
 
 interface UserInputProps {
@@ -13,12 +13,13 @@ interface UserInputProps {
   setShow?: (show: boolean) => void;
   type?: string;
   onChange?: ChangeEventHandler<HTMLTextAreaElement | HTMLInputElement>
+  onKeyDown?: KeyboardEventHandler<HTMLTextAreaElement | HTMLInputElement>
   className?: string
   maxLength?: number
 }
 
 
-function UserInput({ id, name, label, type = "text", value, onChange, setShow, className, maxLength }: UserInputProps) {
+function UserInput({ id, name, label, type = "text", value, onChange, onKeyDown, setShow, className, maxLength }: UserInputProps) {
 
   return (
     <div className={`flex flex-col gap-2 pe-5 ${className || ""}`}>
@@ -45,6 +46,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow, c
           placeholder={`Enter ${label} here`}
           value={value}
           onChange={onChange}
+          onKeyDown={onKeyDown}
         />
       ) : (
         <Input
@@ -56,6 +58,7 @@ function UserInput({ id, name, label, type = "text", value, onChange, setShow, c
           maxLength={maxLength}
           value={value}
           onChange={onChange}
+          onKeyDown={onKeyDown}
         />
       )}
     </div>

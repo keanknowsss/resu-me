@@ -4,6 +4,7 @@ import type {
   PersonalInfo,
   Projects,
   Resume,
+  Skills,
   Strengths,
   WorkExperiences,
 } from "@/types";
@@ -142,6 +143,21 @@ export const certifications: Certifications = [
   },
 ];
 
+export const skills: Skills = [
+  "Media Relations",
+  "Crisis Communications",
+  "Executive Positioning",
+  "Message Development",
+  "Analyst Relations",
+  "Content Strategy",
+  "Team Leadership",
+  "Budget Management",
+  "Stakeholder Engagement",
+  "Social Media Strategy",
+  "Measurement & Reporting",
+  "Event Management",
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
@@ -149,4 +165,5 @@ export const sampleResume: Resume = {
   projects,
   strengths,
   certifications,
+  skills,
 };

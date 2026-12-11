@@ -526,6 +526,20 @@ describe("Resume document", () => {
       ).toBeGreaterThan(certificationIndex);
       certificationIndex = index;
     }
+
+    const skillsIndex = text.indexOf("SKILLS");
+    expect(skillsIndex).toBeGreaterThan(certificationIndex);
+
+    let previousSkillIndex = skillsIndex;
+    for (const skill of sampleResume.skills) {
+      const index = text.indexOf(skill, previousSkillIndex + 1);
+
+      expect(index, `"${skill}" should be in the text layer`).toBeGreaterThanOrEqual(0);
+      expect(index, `"${skill}" should follow the previous skill`).toBeGreaterThan(
+        previousSkillIndex
+      );
+      previousSkillIndex = index;
+    }
   });
 
   it("renders Certifications with name, year and issuer", async () => {
@@ -574,5 +588,45 @@ describe("Resume document", () => {
       makeResume({ certifications: [{ name: "", issuer: "", year: "" }] })
     );
     expect(blank.text).not.toContain("CERTIFICATIONS");
+  });
+
+  it("renders Skills in order after Certifications", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        certifications: [
+          {
+            name: "Google Analytics Certification",
+            issuer: "Google",
+            year: "2021",
+          },
+        ],
+        skills: ["Media Relations", "Crisis Communications", "Event Management"],
+      })
+    );
+
+    let previousIndex = text.indexOf("CERTIFICATIONS");
+    expect(previousIndex).toBeGreaterThanOrEqual(0);
+
+    for (const item of [
+      "Google Analytics Certification",
+      "SKILLS",
+      "Media Relations",
+      "Crisis Communications",
+      "Event Management",
+    ]) {
+      const index = text.indexOf(item, previousIndex + 1);
+      expect(index, `"${item}" should appear after the previous item`).toBeGreaterThan(
+        previousIndex
+      );
+      previousIndex = index;
+    }
+  });
+
+  it("hides Skills when there are zero entries or only blank entries", async () => {
+    const empty = await readPdf(makeResume({ skills: [] }));
+    expect(empty.text).not.toContain("SKILLS");
+
+    const blank = await readPdf(makeResume({ skills: ["", "   "] }));
+    expect(blank.text).not.toContain("SKILLS");
   });
 });

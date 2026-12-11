@@ -18,6 +18,7 @@ import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
 import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
 import { formatProjectDateRange } from "@/lib/project";
+import { visibleSkills } from "@/lib/skills";
 import type {
   Certification,
   Education,
@@ -252,6 +253,22 @@ const styles = StyleSheet.create({
     color: BLUE,
     fontSize: 1.15 * EM,
     lineHeight: 1.2,
+  },
+  skills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: 1.3 * EM,
+    rowGap: 0.6 * EM,
+  },
+  skill: {
+    fontSize: 1.15 * EM,
+    lineHeight: 1,
+    borderBottomWidth: 0.1 * EM,
+    borderBottomColor: INK,
+    borderBottomStyle: "solid",
+    paddingLeft: 0.5 * 1.15 * EM,
+    paddingRight: 0.5 * 1.15 * EM,
+    paddingBottom: 0.2 * 1.15 * EM,
   },
   body: {
     fontSize: 1.15 * EM,
@@ -574,12 +591,14 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
     projects,
     strengths,
     certifications,
+    skills,
   } = resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
   const projectEntries = projects.filter(hasProjectContent);
   const strengthEntries = strengths.filter(hasStrengthContent);
   const certificationEntries = certifications.filter(hasCertificationContent);
+  const skillEntries = visibleSkills(skills);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -684,6 +703,21 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
                     first={index === 0}
                   />
                 ))}
+              </View>
+            )}
+
+            {skillEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 3}>
+                  Skills
+                </Text>
+                <View style={styles.skills}>
+                  {skillEntries.map((skill, index) => (
+                    <Text key={index} style={styles.skill}>
+                      {skill}
+                    </Text>
+                  ))}
+                </View>
               </View>
             )}
           </View>

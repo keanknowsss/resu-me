@@ -1,4 +1,5 @@
 import type {
+  Certifications,
   Educations,
   PersonalInfo,
   Projects,
@@ -123,10 +124,29 @@ export const strengths: Strengths = [
   },
 ];
 
+export const certifications: Certifications = [
+  {
+    name: "Accreditation in Public Relations (APR)",
+    issuer: "Public Relations Society of America",
+    year: "2016",
+  },
+  {
+    name: "Crisis Communication Specialist",
+    issuer: "Institute for Crisis Management",
+    year: "2019",
+  },
+  {
+    name: "Google Analytics Certification",
+    issuer: "Google",
+    year: "2021",
+  },
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
   education,
   projects,
   strengths,
+  certifications,
 };

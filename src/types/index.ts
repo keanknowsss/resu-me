@@ -50,11 +50,19 @@ export type Strength = {
 }
 export type Strengths = Array<Strength>
 
+export type Certification = {
+  name: string,
+  issuer: string,
+  year: string,
+}
+export type Certifications = Array<Certification>
+
 export type Resume = {
   personalInfo: PersonalInfo,
   workExperience: WorkExperiences,
   education: Educations,
   projects: Projects,
   strengths: Strengths,
+  certifications: Certifications,
 }
 

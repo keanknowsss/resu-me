@@ -1,4 +1,5 @@
 import type {
+  Certifications,
   Educations,
   PersonalInfo,
   Projects,
@@ -97,5 +98,18 @@ export const testStrengths: Strengths = [
   {
     title: "Technical Mentorship",
     description: "Grows senior engineers through architecture reviews.",
+  },
+];
+
+export const testCertifications: Certifications = [
+  {
+    name: "Certified Kubernetes Administrator",
+    issuer: "Cloud Native Computing Foundation",
+    year: "2023",
+  },
+  {
+    name: "AWS Certified Solutions Architect",
+    issuer: "Amazon Web Services",
+    year: "2021",
   },
 ];

@@ -11,7 +11,7 @@ const sections = [
   { sidebar: "Educational Background", heading: "Educational Background" },
   { sidebar: "Projects", heading: "Projects" },
   { sidebar: "Strengths", heading: "Strengths" },
-  { sidebar: "Certifications", heading: "Certification" },
+  { sidebar: "Certifications", heading: "Certifications" },
   { sidebar: "Skills", heading: "Skills" },
 ];
 

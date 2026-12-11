@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type {
+  Certification,
   Education,
   PersonalInfo,
   Project,
@@ -107,6 +108,16 @@ export async function fillStrengthEntry(
 ) {
   await page.locator(`#strength-title-${index}`).fill(entry.title);
   await page.locator(`#strength-description-${index}`).fill(entry.description);
+}
+
+export async function fillCertificationEntry(
+  page: Page,
+  index: number,
+  entry: Certification
+) {
+  await page.locator(`#certification-name-${index}`).fill(entry.name);
+  await page.locator(`#certification-issuer-${index}`).fill(entry.issuer);
+  await page.locator(`#certification-year-${index}`).fill(entry.year);
 }
 
 export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | "isCurrent">) {

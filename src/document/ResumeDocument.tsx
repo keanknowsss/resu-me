@@ -19,6 +19,7 @@ import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
 import { formatProjectDateRange } from "@/lib/project";
 import type {
+  Certification,
   Education,
   PersonalInfo,
   Project,
@@ -227,6 +228,31 @@ const styles = StyleSheet.create({
     fontWeight: 500,
     lineHeight: 1.8,
   },
+  certificationEntryGap: {
+    marginTop: 1.2 * EM,
+  },
+  certificationHead: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: 0.8 * EM,
+  },
+  certificationName: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    fontSize: 1.3 * EM,
+    fontWeight: 500,
+    lineHeight: 1.8,
+  },
+  certificationYear: {
+    flexShrink: 0,
+  },
+  certificationIssuer: {
+    color: BLUE,
+    fontSize: 1.15 * EM,
+    lineHeight: 1.2,
+  },
   body: {
     fontSize: 1.15 * EM,
     lineHeight: 1.2,
@@ -378,6 +404,10 @@ function hasStrengthContent(entry: Strength) {
   return Boolean(entry.title || entry.description);
 }
 
+function hasCertificationContent(entry: Certification) {
+  return Boolean(entry.name || entry.issuer || entry.year);
+}
+
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   const responsibilities = visibleResponsibilities(entry.responsibilities);
   const dateRange = entry.startDate
@@ -509,13 +539,47 @@ function StrengthEntry({
   );
 }
 
+function CertificationItem({
+  entry,
+  first,
+}: {
+  entry: Certification;
+  first: boolean;
+}) {
+  return (
+    <View style={first ? undefined : styles.certificationEntryGap} wrap={false}>
+      {(entry.name || entry.year) && (
+        <View style={styles.certificationHead}>
+          {/* Always render the name Text (empty if blank) so the year stays right-aligned. */}
+          <Text style={styles.certificationName}>{entry.name}</Text>
+          {entry.year && (
+            <View style={styles.certificationYear}>
+              <MetaItem icon="calendar">{entry.year}</MetaItem>
+            </View>
+          )}
+        </View>
+      )}
+      {entry.issuer && (
+        <Text style={styles.certificationIssuer}>{entry.issuer}</Text>
+      )}
+    </View>
+  );
+}
+
 export function ResumeDocument({ resume }: { resume: Resume }) {
-  const { personalInfo, workExperience, education, projects, strengths } =
-    resume;
+  const {
+    personalInfo,
+    workExperience,
+    education,
+    projects,
+    strengths,
+    certifications,
+  } = resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
   const projectEntries = projects.filter(hasProjectContent);
   const strengthEntries = strengths.filter(hasStrengthContent);
+  const certificationEntries = certifications.filter(hasCertificationContent);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -604,6 +668,21 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
                 </Text>
                 {strengthEntries.map((entry, index) => (
                   <StrengthEntry key={index} entry={entry} index={index} />
+                ))}
+              </View>
+            )}
+
+            {certificationEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
+                  Certifications
+                </Text>
+                {certificationEntries.map((entry, index) => (
+                  <CertificationItem
+                    key={index}
+                    entry={entry}
+                    first={index === 0}
+                  />
                 ))}
               </View>
             )}

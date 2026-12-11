@@ -507,5 +507,72 @@ describe("Resume document", () => {
       );
       strengthIndex = index;
     }
+
+    const certificationFields = sampleResume.certifications.flatMap(entry => [
+      entry.name,
+      entry.year,
+      entry.issuer,
+    ]);
+    let certificationIndex = text.indexOf("CERTIFICATIONS");
+    expect(certificationIndex).toBeGreaterThan(strengthIndex);
+
+    for (const field of certificationFields) {
+      const index = text.indexOf(field, certificationIndex + 1);
+
+      expect(index, `"${field}" should be in the text layer`).toBeGreaterThanOrEqual(0);
+      expect(
+        index,
+        `"${field}" should follow the previous certification field`
+      ).toBeGreaterThan(certificationIndex);
+      certificationIndex = index;
+    }
+  });
+
+  it("renders Certifications with name, year and issuer", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        certifications: [
+          {
+            name: "Accreditation in Public Relations (APR)",
+            issuer: "Public Relations Society of America",
+            year: "2016",
+          },
+          {
+            name: "Google Analytics Certification",
+            issuer: "Google",
+            year: "2021",
+          },
+        ],
+      })
+    );
+
+    expect(text).toContain("CERTIFICATIONS");
+    const items = [
+      "Accreditation in Public Relations (APR)",
+      "2016",
+      "Public Relations Society of America",
+      "Google Analytics Certification",
+      "2021",
+      "Google",
+    ];
+
+    let previousIndex = text.indexOf("CERTIFICATIONS");
+    for (const item of items) {
+      const index = text.indexOf(item, previousIndex + 1);
+      expect(index, `"${item}" should appear after CERTIFICATIONS`).toBeGreaterThan(
+        previousIndex
+      );
+      previousIndex = index;
+    }
+  });
+
+  it("hides Certifications when there are zero entries or only blank entries", async () => {
+    const empty = await readPdf(makeResume({ certifications: [] }));
+    expect(empty.text).not.toContain("CERTIFICATIONS");
+
+    const blank = await readPdf(
+      makeResume({ certifications: [{ name: "", issuer: "", year: "" }] })
+    );
+    expect(blank.text).not.toContain("CERTIFICATIONS");
   });
 });

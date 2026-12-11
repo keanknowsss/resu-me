@@ -527,19 +527,7 @@ describe("Resume document", () => {
       certificationIndex = index;
     }
 
-    const skillsIndex = text.indexOf("SKILLS");
-    expect(skillsIndex).toBeGreaterThan(certificationIndex);
-
-    let previousSkillIndex = skillsIndex;
-    for (const skill of sampleResume.skills) {
-      const index = text.indexOf(skill, previousSkillIndex + 1);
-
-      expect(index, `"${skill}" should be in the text layer`).toBeGreaterThanOrEqual(0);
-      expect(index, `"${skill}" should follow the previous skill`).toBeGreaterThan(
-        previousSkillIndex
-      );
-      previousSkillIndex = index;
-    }
+    expect(text.indexOf("SKILLS")).toBeGreaterThan(certificationIndex);
   });
 
   it("renders Certifications with name, year and issuer", async () => {
@@ -600,7 +588,7 @@ describe("Resume document", () => {
             year: "2021",
           },
         ],
-        skills: ["Media Relations", "Crisis Communications", "Event Management"],
+        skills: sampleResume.skills,
       })
     );
 
@@ -610,9 +598,7 @@ describe("Resume document", () => {
     for (const item of [
       "Google Analytics Certification",
       "SKILLS",
-      "Media Relations",
-      "Crisis Communications",
-      "Event Management",
+      ...sampleResume.skills,
     ]) {
       const index = text.indexOf(item, previousIndex + 1);
       expect(index, `"${item}" should appear after the previous item`).toBeGreaterThan(

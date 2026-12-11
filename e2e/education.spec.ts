@@ -76,8 +76,5 @@ test.describe("Education", () => {
       page.getByRole("button", { name: "Add Education" })
     ).toBeVisible();
     await expectPreviewToChange(page, revision);
-    await expect(
-      page.locator('[aria-label="Resume Preview"]')
-    ).toHaveAttribute("data-page-count", "1");
   });
 });

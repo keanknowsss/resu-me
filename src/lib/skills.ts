@@ -1,10 +1,13 @@
 import type { Skill, Skills } from "@/types";
 
-export function createSkillEntry(): Skill {
-  return "";
+export function createSkillEntry(label = ""): Skill {
+  return label.trim();
 }
 
-/** Drops blank entries so the Preview never renders an empty chip. */
+/**
+ * Trims each label and drops blank ones, so the Preview and the Export never
+ * render an empty or padded chip.
+ */
 export function visibleSkills(skills: Skills): Skills {
-  return skills.filter(skill => skill.trim().length > 0);
+  return skills.map(skill => skill.trim()).filter(Boolean);
 }

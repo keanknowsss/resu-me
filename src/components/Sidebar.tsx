@@ -1,6 +1,9 @@
+import { useMenuOverflow } from "@/lib/menuOverflow";
 import {
   faBriefcase,
   faCertificate,
+  faChevronDown,
+  faChevronUp,
   faGraduationCap,
   faHandFist,
   faHelmetSafety,
@@ -16,9 +19,12 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ form, setForm }: SidebarProps) => {
+  const { listRef, moreRef, earlierRef, hidden, showBelow, showAbove } =
+    useMenuOverflow();
+
   return (
     <div className="sidebar">
-      <ul className="sidebar-list">
+      <ul ref={listRef} className="sidebar-list" aria-label="Menu">
         <li className={form === 0 ? "active-sidebar" : ""}>
           <button onClick={() => setForm(0)}>
             <FontAwesomeIcon icon={faUser} />
@@ -68,6 +74,33 @@ const Sidebar = ({ form, setForm }: SidebarProps) => {
           </button>
         </li>
       </ul>
+      {hidden.above ? (
+        <div className="menu-edge menu-edge-top">
+          <button
+            ref={earlierRef}
+            type="button"
+            className="menu-arrow menu-arrow-up"
+            aria-label="Scroll up for earlier sections"
+            onClick={showAbove}
+          >
+            <FontAwesomeIcon icon={faChevronUp} />
+          </button>
+        </div>
+      ) : null}
+      {hidden.below ? (
+        <div className="menu-edge menu-edge-bottom">
+          <button
+            ref={moreRef}
+            type="button"
+            className="menu-arrow menu-arrow-more"
+            aria-label="Scroll down for more sections"
+            onClick={showBelow}
+          >
+            <span>More</span>
+            <FontAwesomeIcon icon={faChevronDown} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 };

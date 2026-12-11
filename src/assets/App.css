@@ -94,6 +94,9 @@ section.config-section {
 }
 
 section .sidebar {
+  --menu-bg: var(--color-gray-700);
+  --menu-arrow-space: 5rem;
+  position: relative;
   height: 100%;
   flex-basis: 20%;
   padding-inline: 1rem;
@@ -101,17 +104,84 @@ section .sidebar {
 }
 
 .sidebar-list {
-  padding-top: 5vh;
+  /* The same space below the last button as above the first. */
+  padding-block: 5vh;
   width: 100%;
   height: 100%;
   display: flex;
   gap: 3rem;
   flex-direction: column;
+  /* Scrolls like any list, with the scrollbar hidden: the Menu's arrows are
+     the cue that more buttons are out of view. */
+  overflow-y: auto;
+  scroll-padding-block: var(--menu-arrow-space);
+  scrollbar-width: none;
+}
+
+.sidebar-list::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-list li {
+  flex-shrink: 0;
   color: whitesmoke;
   text-align: center;
+}
+
+/* The arrows float over the Menu's top and bottom edges on a fade, so showing
+   or hiding one never moves a button. */
+.menu-edge {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--menu-arrow-space);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.menu-edge-top {
+  top: 0;
+  align-items: flex-start;
+  padding-top: 1rem;
+  background: linear-gradient(to bottom, var(--menu-bg) 45%, transparent);
+}
+
+.menu-edge-bottom {
+  bottom: 0;
+  align-items: flex-end;
+  padding-bottom: 1rem;
+  background: linear-gradient(to top, var(--menu-bg) 45%, transparent);
+}
+
+.menu-arrow {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: oklch(0.278 0.033 256.848);
+  background-color: oklch(1 0 0 / 90%);
+  border-radius: 9999px;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.35);
+  transition: background-color 0.1s ease-in;
+}
+
+.menu-arrow:hover {
+  background-color: oklch(1 0 0);
+}
+
+.menu-arrow-more {
+  padding: 0.4rem 0.9rem;
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8pt;
+}
+
+.menu-arrow-up {
+  height: 2rem;
+  width: 2rem;
 }
 
 .sidebar-list button {

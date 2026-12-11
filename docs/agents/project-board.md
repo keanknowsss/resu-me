@@ -98,6 +98,10 @@ is greater than 0). Of what's left, take the highest Priority, then the smallest
 - New issues and PRs in the repo are **added to the board automatically**, and so are sub-issues
   of items already on it. Don't add them by hand; do set the triage fields above.
 - Closing an issue or merging its PR moves the item to `Done`.
+- Merging a PR **closes the issues it names and all their sub-issues**: GitHub closes the named
+  issues, then `.github/workflows/close-sub-issues.yml` closes every open sub-issue beneath them
+  (recursively), and the rule above moves each card to `Done`. A PR must still name its parent
+  with a closing keyword (`Closes #47`). The workflow only runs on PRs merged into `main`.
 - Moving an item to `Done` **closes the issue** ("Auto-close issue") — so never move an open
   issue to `Done`. The one hand-set `Done` allowed: an issue that is already closed but whose card
   the workflow missed.

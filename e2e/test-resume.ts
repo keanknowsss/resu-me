@@ -3,6 +3,7 @@ import type {
   Educations,
   PersonalInfo,
   Projects,
+  Skills,
   Strengths,
   WorkExperiences,
 } from "../src/types";
@@ -112,4 +113,10 @@ export const testCertifications: Certifications = [
     issuer: "Amazon Web Services",
     year: "2021",
   },
+];
+
+export const testSkills: Skills = [
+  "Terraform",
+  "Observability",
+  "Incident Response",
 ];

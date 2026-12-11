@@ -44,6 +44,9 @@ Font.registerHyphenationCallback(word => [word]);
 // The Template follows resume.html, whose base type size is 0.1in (7.2pt).
 const EM = 7.2;
 
+// resume.html's content-text size, 1.15em of the base type.
+const CONTENT_TEXT_SIZE = 1.15 * EM;
+
 const INK = "#0f172a";
 const BLUE = "#3b82f6";
 
@@ -85,7 +88,7 @@ const styles = StyleSheet.create({
     marginBottom: 0.2 * EM,
   },
   contactText: {
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
   icon: {
@@ -251,7 +254,7 @@ const styles = StyleSheet.create({
   },
   certificationIssuer: {
     color: BLUE,
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
   skills: {
@@ -261,17 +264,18 @@ const styles = StyleSheet.create({
     rowGap: 0.6 * EM,
   },
   skill: {
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1,
     borderBottomWidth: 0.1 * EM,
     borderBottomColor: INK,
     borderBottomStyle: "solid",
-    paddingLeft: 0.5 * 1.15 * EM,
-    paddingRight: 0.5 * 1.15 * EM,
-    paddingBottom: 0.2 * 1.15 * EM,
+    /* padding-inline and padding-bottom are ems of the label's own size. */
+    paddingLeft: 0.5 * CONTENT_TEXT_SIZE,
+    paddingRight: 0.5 * CONTENT_TEXT_SIZE,
+    paddingBottom: 0.2 * CONTENT_TEXT_SIZE,
   },
   body: {
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
   responsibilities: {
@@ -284,12 +288,12 @@ const styles = StyleSheet.create({
   },
   bullet: {
     width: 1.2 * EM,
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
   responsibilityText: {
     flexGrow: 1,
-    fontSize: 1.15 * EM,
+    fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
   highlights: {
@@ -708,7 +712,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
 
             {skillEntries.length > 0 && (
               <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 3}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
                   Skills
                 </Text>
                 <View style={styles.skills}>

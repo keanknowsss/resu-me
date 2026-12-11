@@ -15,7 +15,7 @@ const Skill = () => {
   const [draft, setDraft] = useState("");
 
   function addSkill() {
-    const skill = draft.trim();
+    const skill = createSkillEntry(draft);
 
     if (!skill) return;
 
@@ -39,7 +39,7 @@ const Skill = () => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key !== "Enter") return;
+                if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
 
                 e.preventDefault();
                 addSkill();
@@ -59,14 +59,16 @@ const Skill = () => {
                 className="flex items-center gap-2 rounded-full border border-gray-700 bg-white py-1 ps-3 pe-2 text-sm"
               >
                 <span>{skill}</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   aria-label={`Remove ${skill}`}
-                  className="cursor-pointer text-gray-500 hover:text-red-600"
+                  className="size-5 cursor-pointer text-gray-500 hover:bg-transparent hover:text-red-600"
                   onClick={() => removeEntry(index)}
                 >
                   <FontAwesomeIcon icon={faXmark} />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

@@ -27,11 +27,12 @@ runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
 
 **State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. The context holds one `resume: Resume` value and `updateSection(section, valueOrUpdater)`; adding a section means extending `Resume` in `src/types/index.ts` and seeding defaults in `src/constants/init.ts`.
 
-**Form routing.** `Sidebar` holds a numeric `form` index (0–6) lifted into `App`; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
+**Form routing.** `Sidebar` holds a numeric `form` index (0–7) lifted into `App`; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
 
-**Migration in progress.** Every Form except Achievements is wired to context. The PDF Template
-renders the header, Summary, Experience, Education, Projects, Strengths, Certifications and Skills
-today. New work generally means wiring the remaining Achievements Form and Section.
+**Everything is wired.** Every Form reads and writes `ResumeContext`; the PDF Template renders the
+header, Summary, Experience, Education, Projects, Strengths, Certifications, Skills and
+Achievements. New work generally means adding a Section end to end: type, Sample data, Form,
+Preview and the tests around each seam.
 
 **Document seam.** `src/document/ResumeDocument.tsx` is the one react-pdf Template; `src/document/renderResumePdf.tsx` turns a `Resume` into PDF bytes. `src/components/Preview.tsx` debounces that generation, draws every Page to a canvas with `pdfjs-dist`, and swaps the canvases in only after they are all ready. The Preview reads from the same document the Export will download (ADR 0002). Fonts are Rubik TTF files in `src/assets/fonts/`, registered with react-pdf; `src/test/pdfText.ts` extracts the PDF text layer for the document-seam tests.
 

@@ -527,7 +527,26 @@ describe("Resume document", () => {
       certificationIndex = index;
     }
 
-    expect(text.indexOf("SKILLS")).toBeGreaterThan(certificationIndex);
+    const skillsIndex = text.indexOf("SKILLS");
+    expect(skillsIndex).toBeGreaterThan(certificationIndex);
+
+    const achievementFields = sampleResume.achievements.flatMap(entry => [
+      entry.award,
+      entry.description,
+    ]);
+    let achievementIndex = text.indexOf("ACHIEVEMENTS");
+    expect(achievementIndex).toBeGreaterThan(skillsIndex);
+
+    for (const field of achievementFields) {
+      const index = text.indexOf(field, achievementIndex + 1);
+
+      expect(index, `"${field}" should be in the text layer`).toBeGreaterThanOrEqual(0);
+      expect(
+        index,
+        `"${field}" should follow the previous achievement field`
+      ).toBeGreaterThan(achievementIndex);
+      achievementIndex = index;
+    }
   });
 
   it("renders Certifications with name, year and issuer", async () => {
@@ -614,5 +633,47 @@ describe("Resume document", () => {
 
     const blank = await readPdf(makeResume({ skills: ["", "   "] }));
     expect(blank.text).not.toContain("SKILLS");
+  });
+
+  it("puts Achievements in the right column below Skills", async () => {
+    const items = await extractPdfTextItems(
+      await renderResumePdf(
+        makeResume({
+          personalInfo: { summary: "" },
+          workExperience: [],
+          education: [],
+          projects: [],
+          strengths: [],
+          certifications: [],
+          skills: ["Media Relations"],
+          achievements: [
+            {
+              award: "PRWeek Awards Finalist, 2022",
+              description:
+                "Recognized for a product launch campaign that reshaped category coverage.",
+            },
+          ],
+        })
+      )
+    );
+    const skills = findText(items, "SKILLS");
+    const achievements = findText(items, "ACHIEVEMENTS");
+    const award = findText(items, "PRWeek Awards Finalist, 2022");
+
+    // resume.html puts both Sections in the right column, Achievements last.
+    expect(Math.abs(skills.left - achievements.left)).toBeLessThan(0.5);
+    expect(achievements.baseline).toBeLessThan(skills.baseline);
+    expect(award.left).toBeGreaterThanOrEqual(achievements.left);
+    expect(award.baseline).toBeLessThan(achievements.baseline);
+  });
+
+  it("hides Achievements when there are zero entries or only blank entries", async () => {
+    const empty = await readPdf(makeResume({ achievements: [] }));
+    expect(empty.text).not.toContain("ACHIEVEMENTS");
+
+    const blank = await readPdf(
+      makeResume({ achievements: [{ award: "", description: "" }] })
+    );
+    expect(blank.text).not.toContain("ACHIEVEMENTS");
   });
 });

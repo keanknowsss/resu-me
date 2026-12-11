@@ -13,6 +13,7 @@ const sections = [
   { sidebar: "Strengths", heading: "Strengths" },
   { sidebar: "Certifications", heading: "Certifications" },
   { sidebar: "Skills", heading: "Skills" },
+  { sidebar: "Achievements", heading: "Achievements" },
 ];
 
 function renderApp() {

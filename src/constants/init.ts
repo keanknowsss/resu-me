@@ -1,4 +1,5 @@
 import type {
+  Achievements,
   Certifications,
   Educations,
   PersonalInfo,
@@ -158,6 +159,21 @@ export const skills: Skills = [
   "Event Management",
 ];
 
+export const achievements: Achievements = [
+  {
+    award: "PRWeek Awards Finalist, 2022",
+    description: `Recognized for a product launch campaign that reshaped category coverage and drove a 28% pipeline lift.`,
+  },
+  {
+    award: "Account Growth Leader",
+    description: `Grew a flagship client relationship 45% over two years, expanding scope from media relations into integrated marketing.`,
+  },
+  {
+    award: "Mentor of the Year, Edelman",
+    description: `Built a mentorship program that supported 20 junior practitioners across three offices.`,
+  },
+];
+
 export const sampleResume: Resume = {
   personalInfo: { ...personalInfo },
   workExperience,
@@ -166,4 +182,5 @@ export const sampleResume: Resume = {
   strengths,
   certifications,
   skills,
+  achievements,
 };

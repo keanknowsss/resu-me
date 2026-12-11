@@ -20,6 +20,7 @@ import { hasName } from "@/lib/personalInfo";
 import { formatProjectDateRange } from "@/lib/project";
 import { visibleSkills } from "@/lib/skills";
 import type {
+  Achievement,
   Certification,
   Education,
   PersonalInfo,
@@ -257,6 +258,15 @@ const styles = StyleSheet.create({
     fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
+  /* resume.html's Achievements list spaces Entries by 0.8em, never after the last. */
+  achievementEntryGap: {
+    marginTop: 0.8 * EM,
+  },
+  achievementTitle: {
+    fontSize: 1.3 * EM,
+    fontWeight: 500,
+    lineHeight: 1.8,
+  },
   skills: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -429,6 +439,10 @@ function hasCertificationContent(entry: Certification) {
   return Boolean(entry.name || entry.issuer || entry.year);
 }
 
+function hasAchievementContent(entry: Achievement) {
+  return Boolean(entry.award || entry.description);
+}
+
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
   const responsibilities = visibleResponsibilities(entry.responsibilities);
   const dateRange = entry.startDate
@@ -587,6 +601,25 @@ function CertificationItem({
   );
 }
 
+function AchievementEntry({
+  entry,
+  first,
+}: {
+  entry: Achievement;
+  first: boolean;
+}) {
+  return (
+    <View style={first ? undefined : styles.achievementEntryGap} wrap={false}>
+      {entry.award && (
+        <Text style={styles.achievementTitle}>{entry.award}</Text>
+      )}
+      {entry.description && (
+        <Text style={styles.body}>{entry.description}</Text>
+      )}
+    </View>
+  );
+}
+
 export function ResumeDocument({ resume }: { resume: Resume }) {
   const {
     personalInfo,
@@ -596,6 +629,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
     strengths,
     certifications,
     skills,
+    achievements,
   } = resume;
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
@@ -603,6 +637,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
   const strengthEntries = strengths.filter(hasStrengthContent);
   const certificationEntries = certifications.filter(hasCertificationContent);
   const skillEntries = visibleSkills(skills);
+  const achievementEntries = achievements.filter(hasAchievementContent);
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -722,6 +757,21 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
                     </Text>
                   ))}
                 </View>
+              </View>
+            )}
+
+            {achievementEntries.length > 0 && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
+                  Achievements
+                </Text>
+                {achievementEntries.map((entry, index) => (
+                  <AchievementEntry
+                    key={index}
+                    entry={entry}
+                    first={index === 0}
+                  />
+                ))}
               </View>
             )}
           </View>

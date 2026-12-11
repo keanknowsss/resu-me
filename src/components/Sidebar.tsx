@@ -5,6 +5,7 @@ import {
   faHandFist,
   faHelmetSafety,
   faScrewdriverWrench,
+  faTrophy,
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -58,6 +59,12 @@ const Sidebar = ({ form, setForm }: SidebarProps) => {
           <button onClick={() => setForm(6)}>
             <FontAwesomeIcon icon={faScrewdriverWrench} />
             <p>Skills</p>
+          </button>
+        </li>
+        <li className={form === 7 ? "active-sidebar" : ""}>
+          <button onClick={() => setForm(7)}>
+            <FontAwesomeIcon icon={faTrophy} />
+            <p>Achievements</p>
           </button>
         </li>
       </ul>

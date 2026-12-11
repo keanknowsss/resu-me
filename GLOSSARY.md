@@ -54,6 +54,10 @@ _Avoid_: revert, rollback
 The editing surface for one section, shown in the left pane.
 _Avoid_: panel, editor, tab
 
+**Menu**:
+The column of Section buttons beside the Form, used to choose which Section's Form is shown.
+_Avoid_: sidebar, nav, tab bar
+
 **Entry**:
 One item in a repeatable section — one work experience, one degree, one certification.
 _Avoid_: item, record, row

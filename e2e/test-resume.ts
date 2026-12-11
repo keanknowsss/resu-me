@@ -1,4 +1,5 @@
 import type {
+  Achievements,
   Certifications,
   Educations,
   PersonalInfo,
@@ -119,4 +120,15 @@ export const testSkills: Skills = [
   "Terraform",
   "Observability",
   "Incident Response",
+];
+
+export const testAchievements: Achievements = [
+  {
+    award: "Platform Excellence Award",
+    description: "Recognized for cutting deployment failures by 80%.",
+  },
+  {
+    award: "Open Source Maintainer",
+    description: "Stewarded a widely used observability library.",
+  },
 ];

@@ -1,3 +1,4 @@
+import Achievement from "./form_section/Achievement";
 import Certification from "./form_section/Certification";
 import Education from "./form_section/Education";
 import PersonalInformation from "./form_section/PersonalInformation";
@@ -26,6 +27,8 @@ const FormSection = ({ form }: FormSectionProps) => {
       return <Certification />;
     case 6:
       return <Skill />;
+    case 7:
+      return <Achievement />;
     default:
       return <></>;
   }

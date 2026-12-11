@@ -60,6 +60,12 @@ export type Certifications = Array<Certification>
 export type Skill = string
 export type Skills = Array<Skill>
 
+export type Achievement = {
+  award: string,
+  description: string,
+}
+export type Achievements = Array<Achievement>
+
 export type Resume = {
   personalInfo: PersonalInfo,
   workExperience: WorkExperiences,
@@ -68,5 +74,6 @@ export type Resume = {
   strengths: Strengths,
   certifications: Certifications,
   skills: Skills,
+  achievements: Achievements,
 }
 

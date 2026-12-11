@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
+  Achievement,
   Certification,
   Education,
   PersonalInfo,
@@ -18,6 +19,7 @@ export type PartialResume = {
   strengths?: Array<Partial<Strength>>;
   certifications?: Array<Partial<Certification>>;
   skills?: Array<string>;
+  achievements?: Array<Partial<Achievement>>;
 };
 
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
@@ -98,6 +100,16 @@ export function makeCertificationEntry(
   };
 }
 
+export function makeAchievementEntry(
+  overrides: Partial<Achievement> = {}
+): Achievement {
+  return {
+    award: "Engineer of the Year",
+    description: "Recognized for leading the difference engine program.",
+    ...overrides,
+  };
+}
+
 export function makeResume(overrides: PartialResume = {}): Resume {
   return {
     personalInfo: makePersonalInfo(overrides.personalInfo),
@@ -111,6 +123,9 @@ export function makeResume(overrides: PartialResume = {}): Resume {
       makeCertificationEntry(entry)
     ),
     skills: overrides.skills ?? [],
+    achievements: (overrides.achievements ?? []).map(entry =>
+      makeAchievementEntry(entry)
+    ),
   };
 }
 

@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume | Orange Accent Template</title>
+    <meta
+      name="description"
+      content="Print-ready two-column resume with a dark sidebar and orange section markers, set in Trebuchet MS on A4."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /*
+        Print-ready resume, A4, two columns with a dark sidebar. Print it from
+        the browser (margins: none, background graphics on) to get the PDF.
+
+        Same content and page layout as resume_2.html, with a different way of
+        marking sections: a short orange bar beside each uppercase heading and
+        an orange rule under the name block, instead of darker sidebar bands
+        and main-column underlines. The orange (#fc5801) and the bar and rule
+        proportions were sampled from the reference template image.
+
+        Trebuchet MS is not on Google Fonts, so it is the first choice and
+        Istok Web is the loaded fallback. Of 40 Google Fonts measured against
+        four line widths from the PDF, Istok Web came within 1.1% on every
+        one (Open Sans averages 3.6% wider, up to 5.6%, and re-wraps lines).
+
+        Layout: everything flows from the top of the page, so the content can
+        change length. A page break is a new .page element; entries are not
+        split across pages.
+      */
+
+      /* ---- Reset ---------------------------------------------------- */
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      h1,
+      h2,
+      p,
+      ul {
+        margin: 0;
+      }
+
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+
+      /* ---- Tokens --------------------------------------------------- */
+
+      :root {
+        --page-w: 595.32pt;
+        --page-h: 841.92pt;
+
+        --sidebar-w: 216.05pt;
+        --sidebar-bg: #34383c;
+        --band-bg: #2f3236;
+        --on-sidebar: #ffffff;
+
+        --ink: #34383c; /* summary, headings, job titles, dates, rules */
+        --text: #000000; /* bullet text and school name */
+
+        --main-left: 246.05pt;
+        --main-w: 319.5pt;
+        --gutter: 30pt;
+
+        --font:
+          "Trebuchet MS", "Istok Web", "Segoe UI", Arial, sans-serif;
+        --fs: 9pt;
+        --lh: 11.02pt;
+        --fs-name: 21.96pt;
+        --lh-name: 24pt;
+        --fs-heading: 15.96pt;
+        --lh-heading: 18.6pt;
+
+        --bullet-indent: 17.85pt;
+        --bullet-gap: 4.95pt; /* space after each bullet */
+        --rule: 0.96pt;
+
+        /* text sits 0.7pt lower than the first-baseline estimate, measured by
+           printing this page and comparing text positions with the PDF's */
+        --nudge: 0.7pt;
+
+        /* orange section markers */
+        --accent: #fc5801;
+        --bar-w: 2.25pt;
+        --h-gap: 9pt; /* bar to heading text */
+        --h-fs: 11pt;
+        --h-lh: 16pt; /* also the bar's height */
+        --h-track: 0.16em;
+      }
+
+      /* ---- Pages ---------------------------------------------------- */
+
+      html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        margin: 0;
+        background: #6b7075;
+        font-family: var(--font);
+        font-size: var(--fs);
+        line-height: var(--lh);
+        color: var(--text);
+      }
+
+      .page {
+        position: relative;
+        width: var(--page-w);
+        height: var(--page-h);
+        margin: 24px auto;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+      }
+
+      /* Full-height sidebar, on both pages */
+      .page::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-w);
+        background: var(--sidebar-bg);
+      }
+
+      @page {
+        size: 595.32pt 841.92pt;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          background: none;
+        }
+
+        .page {
+          margin: 0;
+          box-shadow: none;
+          break-after: page;
+        }
+
+        .page:last-child {
+          break-after: auto;
+        }
+      }
+
+      /* ---- Sidebar -------------------------------------------------- */
+
+      .sidebar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-w);
+        padding-top: calc(56.43pt + var(--nudge));
+        color: var(--on-sidebar);
+      }
+
+      .name {
+        padding-left: var(--gutter);
+        font-size: var(--fs-name);
+        line-height: var(--lh-name);
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .name span {
+        display: block;
+      }
+
+      .profession {
+        margin-top: 9pt;
+        padding: 0 var(--gutter);
+        font-size: 8pt;
+        line-height: 12pt;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      /* orange rule between the name block and the contact lines */
+      .sidebar-rule {
+        height: 2pt;
+        margin: 15pt var(--gutter) 0;
+        background: var(--accent);
+      }
+
+      .contact {
+        margin-top: 17pt;
+        padding: 0 var(--gutter);
+        line-height: 17pt;
+      }
+
+      /* A heading with the orange bar beside it */
+      .band {
+        margin: 0 var(--gutter);
+        padding-left: var(--h-gap);
+        border-left: var(--bar-w) solid var(--accent);
+        font-size: var(--h-fs);
+        line-height: var(--h-lh);
+        font-weight: 400;
+        letter-spacing: var(--h-track);
+        text-transform: uppercase;
+      }
+
+      .side-list {
+        padding: 0 var(--gutter);
+      }
+
+      .side-list li {
+        position: relative;
+        padding-left: 17.1pt;
+      }
+
+      .side-list li::before {
+        content: "\2022";
+        position: absolute;
+        left: 0.8pt;
+      }
+
+      /* Profiles, Skills and Languages flow under the contact lines */
+      .side-flow {
+        margin-top: 30pt;
+      }
+
+      .profiles .side-list {
+        margin-top: 14pt;
+      }
+
+      .profiles li {
+        margin-bottom: 5.05pt;
+      }
+
+      .skills {
+        margin-top: 26pt;
+      }
+
+      /* Skills are grouped: a bold label, then the items as running text */
+      .skill-groups {
+        margin-top: 14pt;
+        padding: 0 var(--gutter);
+      }
+
+      .skill-group + .skill-group {
+        margin-top: 8.03pt;
+      }
+
+      .skill-group strong {
+        display: block;
+        font-weight: 700;
+      }
+
+      .languages {
+        margin-top: 26pt;
+      }
+
+      .languages-list {
+        margin-top: 14pt;
+        padding: 0 var(--gutter);
+      }
+
+      .languages-list li {
+        margin-bottom: 8.49pt;
+      }
+
+      /* the PDF's second language has 12pt line spacing, the first 11pt */
+      .languages-list li + li {
+        line-height: 12pt;
+      }
+
+      /* ---- Main column ---------------------------------------------- */
+
+      .main-col {
+        position: absolute;
+        left: var(--main-left);
+        width: var(--main-w);
+        color: var(--ink);
+      }
+
+      .main-col.starts-with-text {
+        top: calc(72.26pt + var(--nudge));
+      }
+
+      .summary {
+        margin-bottom: 18pt;
+        font-weight: 700;
+        text-wrap: pretty; /* avoids a one-word last line */
+      }
+
+      /* collapses with the last bullet's 4.95pt gap above it */
+      .section + .section {
+        margin-top: 22pt;
+      }
+
+      /* the same Section carried onto the next page, without its heading */
+      .section.continued .entry:first-child {
+        margin-top: 0;
+      }
+
+      .section h2 {
+        /* 10.6pt keeps the heading-to-entry rhythm of resume_2 */
+        margin-bottom: 10.6pt;
+        padding-left: var(--h-gap);
+        border-left: var(--bar-w) solid var(--accent);
+        color: var(--ink);
+        font-size: var(--h-fs);
+        line-height: var(--h-lh);
+        font-weight: 400;
+        letter-spacing: var(--h-track);
+        text-transform: uppercase;
+      }
+
+      .entry {
+        margin-top: calc(12.25pt + var(--nudge));
+      }
+
+      .entry + .entry {
+        /* collapses with the last bullet's 4.95pt: 4.95 + 7.13 = 12.08 */
+        margin-top: 12.08pt;
+      }
+
+      .projects .entry + .entry {
+        margin-top: 10.98pt;
+      }
+
+      .entry-title {
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .entry-meta {
+        display: grid;
+        grid-template-columns: 145pt 1fr;
+        margin-top: 3pt;
+        font-style: italic;
+        color: var(--ink);
+      }
+
+      /* a long company name gets a wider first column */
+      .entry-meta.wide {
+        grid-template-columns: 190pt 1fr;
+      }
+
+      .entry-meta + .tech {
+        margin-top: 3pt;
+      }
+
+      .entry-meta .dates {
+        padding-right: 1pt;
+        text-align: right;
+      }
+
+      .bullets {
+        margin-top: 6pt;
+      }
+
+      .bullets li {
+        position: relative;
+        margin-bottom: var(--bullet-gap);
+        padding-left: var(--bullet-indent);
+        color: var(--text);
+      }
+
+      .bullets li::before {
+        content: "\2022";
+        position: absolute;
+        left: 0.85pt;
+        color: var(--ink);
+      }
+
+      /* Education */
+      .school {
+        color: var(--text);
+      }
+
+      .degree {
+        margin-top: 3pt;
+        color: var(--text);
+      }
+
+      .degree strong {
+        color: var(--ink);
+      }
+
+      .education .bullets {
+        margin-top: 6pt;
+      }
+
+      /* Projects */
+      .project-name {
+        color: var(--ink);
+      }
+
+      .project-name strong,
+      .tech strong {
+        font-weight: 700;
+      }
+
+      .tech {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Page 1 -->
+    <div class="page">
+      <aside class="sidebar">
+        <h1 class="name">
+          <span>Keanu</span><span>Dwight</span><span>Solomon</span>
+        </h1>
+        <p class="profession">Full-Stack Web Developer</p>
+        <div class="sidebar-rule"></div>
+
+        <p class="contact">
+          Pasig City, Philippines 1600<br />+63 927 141 8624<br />solomonkeanudwight@gmail.com
+        </p>
+
+        <div class="side-flow">
+          <section class="profiles">
+            <h2 class="band">Portfolios and Profiles</h2>
+            <ul class="side-list">
+              <li>linkedin.com/in/keanu-dwight-solomon</li>
+              <li>github.com/keanknowsss</li>
+            </ul>
+          </section>
+
+          <section class="skills">
+            <h2 class="band">Skills</h2>
+            <div class="skill-groups">
+              <p class="skill-group">
+                <strong>Backend</strong>PHP, Laravel, Node.js, Express.js, REST
+                API Development
+              </p>
+              <p class="skill-group">
+                <strong>Frontend</strong>JavaScript, TypeScript, Vue.js,
+                Nuxt.js, PrimeVue, Pinia, React.js, Livewire, Alpine.js, jQuery
+              </p>
+              <p class="skill-group">
+                <strong>Mobile</strong>Flutter, Dart
+              </p>
+              <p class="skill-group">
+                <strong>Databases</strong>MySQL, MongoDB
+              </p>
+              <p class="skill-group">
+                <strong>Tools and Integrations</strong>Git, GitHub, Stripe
+                Connect, Google Places API, Bruno, Laravel Telescope, Claude
+                Code, Automated Testing, AWS, CI/CD
+              </p>
+            </div>
+          </section>
+
+          <section class="languages">
+            <h2 class="band">Languages</h2>
+            <ul class="languages-list">
+              <li>English - Professional Working Proficiency</li>
+              <li>Filipino - Native or Bilingual Proficiency</li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+
+      <div class="main-col starts-with-text">
+        <p class="summary">
+          Full Stack Web Developer with 3+ years of experience building and
+          maintaining enterprise web applications, including systems serving
+          300+ users. Strong in Laravel/PHP backend development, MySQL database
+          design, REST API development, and Nuxt.js/Vue.js frontend
+          engineering. Experienced in complex business workflows, third-party
+          integrations, automated testing, and AI-assisted software development
+          using Claude Code.
+        </p>
+
+        <section class="section experience">
+          <h2>Work History</h2>
+
+          <article class="entry">
+            <p class="entry-title">Full Stack Web Developer</p>
+            <div class="entry-meta wide">
+              <span>ALL X LLC (formerly Appetiser Apps)</span>
+              <span class="dates">May 20, 2026 - Present</span>
+            </div>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, PHP, MySQL, Nuxt.js,
+              Vue.js, PrimeVue, Pinia, AWS, Stripe Connect
+            </p>
+            <ul class="bullets">
+              <li>
+                Develop and maintain backend functionality for a production iOS
+                workout guidance application, independently investigating and
+                resolving QA-reported issues using Laravel Telescope and Bruno,
+                with automated feature and unit tests.
+              </li>
+              <li>
+                Develop full-stack features for an Australian-market ecommerce
+                platform, designing database schemas, Eloquent models, REST API
+                endpoints, authorization middleware, and application workflows
+                using Laravel and Nuxt.js.
+              </li>
+              <li>
+                Implement Stripe Connect seller onboarding and buyer payment
+                workflows, including payment method management, checkout
+                processing, and failed-payment handling.
+              </li>
+              <li>
+                Contribute to complex checkout functionality, including a
+                60-minute cart price-lock mechanism that preserves product
+                prices, coordinates stock reservation during payment attempts,
+                and refreshes pricing when the lock expires.
+              </li>
+              <li>
+                Own frontend feature delivery for the ecommerce platform,
+                developing reusable PrimeVue components, Nuxt.js composables,
+                Pinia-based persistent guest cart functionality, and Google
+                Places integrations while collaborating with product and design
+                teams and leveraging Claude Code for AI-assisted implementation
+                and validation.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <p class="entry-title">Full Stack Developer</p>
+            <div class="entry-meta">
+              <span>Eternal Plans Inc., Pasig, Metro Manila, Philippines</span>
+              <span class="dates">November 2023 - February 2026</span>
+            </div>
+            <ul class="bullets">
+              <li>
+                Developed and maintained 3 Laravel applications serving 300+
+                users and processing high-volume transactions for agency
+                partners, internal departments, and public applicants.
+              </li>
+              <li>
+                Built a sales tracking portal with payment batching, a digital
+                wallet, and automated reporting for 40+ agencies.
+              </li>
+              <li>
+                Migrated 6+ legacy HR modules (Time Records, DTR Override,
+                Timesheet) to a web-based system serving 100 employees.
+              </li>
+              <li>
+                Developed an Online Application System with form validation,
+                Laravel Queue-based email/SMS notifications, and REST API
+                integrations with internal CRM and sales systems.
+              </li>
+              <li>
+                Collaborated with a four-developer team, conducted code reviews,
+                trained partner agencies, and maintained technical
+                documentation.
+              </li>
+            </ul>
+          </article>
+        </section>
+      </div>
+    </div>
+
+    <!-- Page 2: the sidebar band continues, empty -->
+    <div class="page">
+      <div class="main-col starts-with-text">
+        <section class="section experience continued">
+          <article class="entry">
+            <p class="entry-title">Web Developer Intern</p>
+            <div class="entry-meta">
+              <span>Xurpas Inc., Makati City, Metro Manila, Philippines (Remote)</span>
+              <span class="dates">August 2022 - September 2022</span>
+            </div>
+            <ul class="bullets">
+              <li>
+                Integrated 16+ REST API endpoints with React.js and Redux for a
+                Purchase Order Management System, implementing full CRUD across
+                modules.
+              </li>
+              <li>
+                Built responsive Material-UI components and forms that trigger
+                those API calls; worked in daily Agile standups with a 4-person
+                intern team.
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="section education">
+          <h2>Education</h2>
+
+          <article class="entry">
+            <p class="school">
+              Polytechnic University of The Philippines at Sta. Mesa, Manila
+            </p>
+            <p class="degree">
+              <strong>Bachelor of Science in Computer Engineering</strong>
+              September 2023
+            </p>
+            <ul class="bullets">
+              <li>Consistent President's List for A.Y. 2019 - 2023</li>
+              <li>1.21 GWA</li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="section projects">
+          <h2>Projects</h2>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>Resu-me</strong> (11/2026 - Present)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> React.js, shadcn/ui
+            </p>
+            <ul class="bullets">
+              <li>
+                Developing a resume-builder application that allows users to
+                create resumes through structured input fields and preview
+                their documents in real time using an integrated template.
+              </li>
+              <li>
+                Implemented PDF export functionality, enabling users to
+                generate downloadable resumes from their completed entries.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>CAREVA</strong> (09/2025 - 11/2025)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, PHP, Flutter, MySQL
+            </p>
+            <ul class="bullets">
+              <li>
+                Built a cross-platform mobile app on a Laravel REST backend with
+                authentication, NFC tag reading/writing, and a community
+                feature with social posts and messaging.
+              </li>
+              <li>
+                Designed the database schema for sensitive health records and
+                kept mobile and server data in sync.
+              </li>
+            </ul>
+          </article>
+
+          <article class="entry">
+            <p class="project-name">
+              <strong>Jokejoke</strong> (02/2025 - 05/2026)
+            </p>
+            <p class="tech">
+              <strong>Technologies:</strong> Laravel, Livewire, Alpine.js,
+              MySQL, Tailwind CSS
+            </p>
+            <ul class="bullets">
+              <li>
+                Developed a full-stack social application with reactive Livewire
+                components for content sharing and community interactions.
+              </li>
+              <li>
+                Implemented user authentication, content management, and
+                database-driven functionality.
+              </li>
+            </ul>
+          </article>
+        </section>
+      </div>
+    </div>
+  </body>
+</html>

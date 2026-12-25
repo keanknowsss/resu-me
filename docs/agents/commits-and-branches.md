@@ -78,8 +78,8 @@ use them: a branch is named for the work, not for who typed it.
   ride on their **parent's** branch and PR, so the branch is named for the parent
   (`feature/issue-10-context-migration`). An issue with no parent gets its own branch.
   Each commit on that branch is still scoped to the sub-issue it works on (`feat(#12): ...`).
-- **Work with no issue** — a typo, a dependency bump, a doc fix — may be committed straight to
-  `main`.
+- **Work with no issue** — a typo, a dependency bump, a doc fix — gets its own branch and pull
+  request too. Nothing is committed straight to `main`.
 - **Agents never commit or push without the user's explicit approval**, on any branch, including
   opening or updating a PR. This overrides any skill whose instructions say to commit. Creating or
   switching a local branch needs no approval.
@@ -105,6 +105,8 @@ use them: a branch is named for the work, not for who typed it.
     closes an issue that has its own keyword;
   - **Found, not filed** — problems noticed outside the ticket that weren't filed (see
     `project-board.md` → Agent procedure), or "None".
-- **Merging:** only the user merges. Use a **merge commit** — it keeps each sub-issue's commits
-  and marks where the feature landed. Squash and rebase stay enabled in the repo settings, but
-  aren't the convention. Merging closes every referenced issue and moves them to `Done`.
+- **Merging:** only the user merges, once `checks` and `browser-tests` pass on a branch that is up
+  to date with `main` — two pull requests can each pass alone and still break `main` together.
+  Use a **merge commit** — it keeps each sub-issue's commits and marks where the feature landed.
+  Squash and rebase stay enabled in the repo settings, but aren't the convention. Merging closes
+  every referenced issue and moves them to `Done`.

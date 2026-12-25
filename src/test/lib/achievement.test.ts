@@ -11,7 +11,7 @@ function normalize(text: string): string {
 
 function achievementsFromReference(): Achievements {
   const html = readFileSync(
-    new URL("../../../resume.html", import.meta.url),
+    new URL("../../../templates/resume.html", import.meta.url),
     "utf8"
   );
 

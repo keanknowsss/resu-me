@@ -1,7 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { hasName } from "@/lib/personalInfo";
+import { createPersonalInfo, hasName } from "@/lib/personalInfo";
 
 const noName = { firstName: "", middleName: "", lastName: "" };
+
+describe("createPersonalInfo", () => {
+  it("creates blank Personal Information", () => {
+    expect(createPersonalInfo()).toEqual({
+      firstName: "",
+      lastName: "",
+      middleName: "",
+      jobTitle: "",
+      email: "",
+      contactNumber: "",
+      location: "",
+      linkedIn: "",
+      website: "",
+      summary: "",
+    });
+  });
+});
 
 describe("hasName", () => {
   it("is false when every name part is empty", () => {

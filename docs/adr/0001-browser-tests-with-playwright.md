@@ -28,8 +28,9 @@ test and still fail in a real browser.
   pixel baselines.
 - Do **not** add a seeding seam. Every asserted value is typed through the Form first, using
   suite-owned Test resume data. The Sample resume is never edited or asserted.
-- Open each spec's page through one shared fixture that aborts external font requests, clears
-  storage defensively and navigates to the app. The suite runs offline.
+- Open each spec's page through one shared fixture that aborts external font requests and navigates
+  to the app. Playwright gives each test a fresh browser context, so storage starts empty and a
+  reload keeps the Autosave. The suite runs offline.
 - Use the production build over HTTP as the single seam. Components are not mounted or mocked in
   isolation.
 

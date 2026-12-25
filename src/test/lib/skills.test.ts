@@ -6,7 +6,7 @@ import { createSkillEntry, visibleSkills } from "@/lib/skills";
 
 function skillsFromReference(): string[] {
   const html = readFileSync(
-    new URL("../../../resume.html", import.meta.url),
+    new URL("../../../templates/resume.html", import.meta.url),
     "utf8"
   );
 

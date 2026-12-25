@@ -37,6 +37,7 @@ _Avoid_: print, download, save
 
 **Autosave**:
 Keeping the resume in the user's browser as they edit, so it is restored when they come back.
+"Saved" means every change so far is kept.
 _Avoid_: persistence, storage, cache
 
 **Action**:
@@ -63,7 +64,7 @@ One item in a repeatable section — one work experience, one degree, one certif
 _Avoid_: item, record, row
 
 **Sample resume**:
-The pre-filled example resume shown when the app first loads. It is content, not test data.
+The pre-filled example resume shown when there is no saved resume. It is content, not test data.
 _Avoid_: mock data, fixture, seed
 
 **Test resume**:

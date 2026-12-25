@@ -89,6 +89,26 @@ main .preview-status {
   line-height: 1.2;
 }
 
+.saved-indicator {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  color: white;
+  background-color: oklch(0.208 0.042 265.755 / 90%);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* Hidden with opacity, which keeps the status in the accessibility tree. */
+.saved-indicator:empty {
+  opacity: 0;
+}
+
 section.config-section {
   font-family: "Montserrat", sans-serif;
 }

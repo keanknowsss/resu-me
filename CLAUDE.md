@@ -25,7 +25,7 @@ runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
 
 **Three-pane shell.** `src/App.tsx` owns the Resume through `useResumeState` and publishes it through `ResumeContext`. Layout is `<section>` (sidebar + active form, 35% width) next to `<main>` (the PDF Preview, 65%), with widths/overflow set in `src/assets/App.css` — not Tailwind utilities.
 
-**State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. The context holds one `resume: Resume` value and `updateSection(section, valueOrUpdater)`; adding a section means extending `Resume` in `src/types/index.ts` and seeding defaults in `src/constants/init.ts`.
+**State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. The context holds one `resume: Resume` value and `updateSection(section, valueOrUpdater)`; adding a section means extending `Resume` in `src/types/index.ts`, seeding defaults in `src/constants/init.ts` and restoring it in `loadResume`. Autosave (`src/lib/autosave.ts`) keeps the Resume in `localStorage`: `App` loads it once, falling back to the Sample resume, and `useAutosave` saves changes and drives the "Saved" indicator.
 
 **Form routing.** `Sidebar` holds a numeric `form` index (0–7) lifted into `App`; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
 

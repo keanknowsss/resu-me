@@ -4,4 +4,6 @@ import { afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
+  // Some suites run in the node environment, which has no window.
+  if (typeof window !== "undefined") window.localStorage.clear();
 });

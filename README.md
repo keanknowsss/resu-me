@@ -1,16 +1,34 @@
 # RESU.ME
 
-This project provides a tool that generates professional resume to current/future corporate slaves, to help a great impression from their employer.
+A resume builder for current and future corporate slaves who want to make a great first impression
+on their next employer. Fill in the forms, watch your resume take shape beside them, and download it
+as a PDF.
 
 Go get that dream job! 👊🏼
 
-Developed By [**Keanu Dwight Solomon**](https://www.linkedin.com/in/keanu-dwight-solomon/)
+Developed by [**Keanu Dwight Solomon**](https://www.linkedin.com/in/keanu-dwight-solomon/)
 
-## Objectives
+## Features
 
-* Real live updating of resume
-* PDF Exporting
-* Building a great UX
+* **Live preview:** the resume updates as you type, page by page, exactly as it will export.
+* **PDF export:** one click downloads a PDF with selectable text, so applicant tracking systems can
+  read it.
+* **Every section you need:** personal information, work experience, education, projects,
+  strengths, certifications, skills and achievements.
+* **Autosave:** your resume is kept in your browser and is there when you come back.
+* **Undo:** take back your last five changes with the button, a toast or Ctrl/Cmd+Z.
+* **Clear:** start again from a blank resume.
+
+## Getting started
+
+You need Node 24 (see `.nvmrc`).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the address Vite prints, usually <http://localhost:5173>.
 
 ## Testing
 
@@ -58,17 +76,20 @@ CI uses Node 24, recorded in `.nvmrc`.
 
 ## Tools
 
-### Frontend
-
-* Shadcn
-* Tailwind
-* React
-* *--to add--*
+* **App:** React 19, TypeScript, Vite
+* **Styling:** Tailwind CSS 4, shadcn/ui, Font Awesome
+* **PDF:** react-pdf creates it, PDF.js draws the preview
+* **Testing:** Vitest, Testing Library, Playwright
+* **CI:** GitHub Actions
 
 ---
-This is a project that aims to improve my skills as a React Developer. Specifically in these areas:
+This project aims to improve my skills as a React developer, specifically in these areas:
 
-*--to add--*
+* Sharing state across the app with context and custom hooks
+* Modelling undo history and autosave
+* Building accessible, reusable components
+* Generating and previewing PDFs in the browser
+* Testing at every level, from units to real browsers
 
 ---
 **Whether you think you can or think you can’t, you’re right.**

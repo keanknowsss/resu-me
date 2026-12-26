@@ -79,7 +79,11 @@ use them: a branch is named for the work, not for who typed it.
   (`feature/issue-10-context-migration`). An issue with no parent gets its own branch.
   Each commit on that branch is still scoped to the sub-issue it works on (`feat(#12): ...`).
 - **Work with no issue** — a typo, a dependency bump, a doc fix — gets its own branch and pull
-  request too. Nothing is committed straight to `main`.
+  request too.
+- **Exception: a change that can't affect the app** (e.g. `templates/resume_2.html`, a doc; not `templates/resume.html`, which the tests read)
+  may be pushed straight to `main` when the user asks for it. GitHub can't tell which changes
+  qualify: the repo admin can bypass the required checks on any push, so when in doubt, open a
+  pull request.
 - **Agents never commit or push without the user's explicit approval**, on any branch, including
   opening or updating a PR. This overrides any skill whose instructions say to commit. Creating or
   switching a local branch needs no approval.

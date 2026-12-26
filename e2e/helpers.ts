@@ -139,3 +139,11 @@ export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | 
 
   return `${startYear} - ${entry.endDate.slice(0, 4)}`;
 }
+
+export async function confirmClear(page: Page) {
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Clear resume" })
+    .click();
+}

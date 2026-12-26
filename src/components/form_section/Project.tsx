@@ -40,7 +40,8 @@ const Project = () => {
               endDate: isCurrent ? "" : entry.endDate || todayAsDateValue(),
             }
           : entry
-      )
+      ),
+      { field: `is-current-project-${index}` }
     );
   }
 

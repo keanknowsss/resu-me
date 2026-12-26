@@ -137,6 +137,13 @@ export function makeResumeContext(
     updateSection: vi.fn(),
     clearResume: vi.fn(),
     clearCount: 0,
+    form: 0,
+    setForm: vi.fn(),
+    commitEdit: vi.fn(),
+    undo: vi.fn(),
+    canUndo: false,
+    undoneField: null,
+    clearUndoneField: vi.fn(),
     ...overrides,
   };
 }

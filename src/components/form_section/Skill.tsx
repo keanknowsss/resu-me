@@ -19,7 +19,7 @@ const Skill = () => {
 
     if (!skill) return;
 
-    updateSkills(current => [...current, skill]);
+    updateSkills(current => [...current, skill], { field: "skill" });
     setDraft("");
   }
 

@@ -1,19 +1,12 @@
 import { expect, test } from "./fixtures";
 import {
+  confirmClear,
   fillPersonalInfo,
   previewPages,
   waitForPreview,
 } from "./helpers";
 import { testPersonalInfo, testSkills } from "./test-resume";
 import type { Page } from "@playwright/test";
-
-async function confirmClear(page: Page) {
-  await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: "Clear resume" })
-    .click();
-}
 
 /** For each Page of the Preview, whether every pixel is white. */
 function blankPages(page: Page) {

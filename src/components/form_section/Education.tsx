@@ -32,7 +32,8 @@ const Education = () => {
         i === index
           ? { ...entry, isCurrent, endDate: isCurrent ? "" : entry.endDate }
           : entry
-      )
+      ),
+      { field: `is-current-education-${index}` }
     );
   }
 

@@ -1,4 +1,5 @@
 import { useResumeContext } from "@/ResumeContext";
+import type { ActionSource } from "@/ResumeContext";
 import type { Resume } from "@/types";
 
 type ResumeListSection = {
@@ -19,21 +20,24 @@ export function useEntries<K extends ResumeListSection>(
   const entries = resume[section] as ResumeEntry<K>[];
 
   function updateEntries(
-    update: (current: ResumeEntry<K>[]) => ResumeEntry<K>[]
+    update: (current: ResumeEntry<K>[]) => ResumeEntry<K>[],
+    action?: ActionSource
   ) {
     updateSection(
       section,
-      update as unknown as (current: Resume[K]) => Resume[K]
+      update as unknown as (current: Resume[K]) => Resume[K],
+      action
     );
   }
 
   function addEntry() {
-    updateEntries(current => [...current, createEntry()]);
+    updateEntries(current => [...current, createEntry()], { field: null });
   }
 
   function removeEntry(index: number) {
-    updateEntries(current =>
-      current.filter((_, entryIndex) => entryIndex !== index)
+    updateEntries(
+      current => current.filter((_, entryIndex) => entryIndex !== index),
+      { field: null }
     );
   }
 

@@ -424,3 +424,297 @@ describe("Clear", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("Undo", () => {
+  const undoButton = () => screen.getByRole("button", { name: "Undo" });
+
+  const open = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+    formOpener(user)(name);
+
+  const values = (label: string | RegExp) =>
+    screen
+      .queryAllByLabelText(label)
+      .map(input => (input as HTMLInputElement).value);
+
+  const removeButtons = () =>
+    screen.getAllByRole("button", { name: "Remove" });
+
+  it("is disabled with nothing to undo", () => {
+    renderApp();
+
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("reverts a field edit finished by leaving the field, newest first", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const firstName = screen.getByLabelText("First Name");
+    const lastName = screen.getByLabelText("Last Name");
+
+    await user.clear(firstName);
+    await user.type(firstName, "Grace");
+    await user.clear(lastName);
+    await user.type(lastName, "Hopper");
+    await user.tab();
+
+    await user.click(undoButton());
+    expect(lastName).toHaveValue("Smith");
+    expect(firstName).toHaveValue("Grace");
+
+    await user.click(undoButton());
+    expect(firstName).toHaveValue("John");
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it.each([
+    ["Work Experience", "I currently work here", "End Date"],
+    ["Educational Background", "I am currently studying here", "End Date"],
+    ["Projects", "I currently work on this project", "End Date"],
+  ])("reverts a toggle in %s, restoring the end date", async (form, label, endDate) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, form);
+    const before = values(endDate);
+
+    await user.click(screen.getAllByLabelText(label)[0]);
+    expect(values(endDate)).toHaveLength(before.length - 1);
+    await user.click(undoButton());
+
+    expect(screen.getAllByLabelText(label)[0]).not.toBeChecked();
+    expect(values(endDate)).toEqual(before);
+  });
+
+  it.each([
+    ["Work Experience", "Add Another Work Experience", "Employer"],
+    ["Educational Background", "Add Another Education", "Program"],
+    ["Projects", "Add Another Project", "Title"],
+    ["Certifications", "Add Another Certification", "Issuer"],
+    ["Achievements", "Add Another Achievement", "Award"],
+    ["Work Experience", "Add Responsibility", /^Responsibility /],
+  ])("reverts an add in %s (%s)", async (form, button, label) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, form);
+    const before = values(label);
+
+    await user.click(screen.getAllByRole("button", { name: button })[0]);
+    expect(values(label)).toHaveLength(before.length + 1);
+    await user.click(undoButton());
+
+    expect(values(label)).toEqual(before);
+  });
+
+  it.each([
+    ["an Entry", "Work Experience", 0, "Employer"],
+    ["a Responsibility", "Work Experience", 1, /^Responsibility /],
+    ["an Entry", "Strengths", 0, "Title"],
+  ])("reverts the removal of %s in %s", async (_, form, index, label) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, form);
+    const before = values(label);
+
+    await user.click(removeButtons()[index]);
+    expect(values(label)).toHaveLength(before.length - 1);
+    await user.click(undoButton());
+
+    expect(values(label)).toEqual(before);
+  });
+
+  it("reverts adding and removing a Skill", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+
+    await user.type(screen.getByLabelText("Skill"), "Welding{Enter}");
+    await user.click(undoButton());
+    expect(screen.queryByText("Welding")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Skill")).toHaveFocus();
+    expect(undoButton()).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    await user.click(undoButton());
+    expect(screen.getByText("Media Relations")).toBeInTheDocument();
+  });
+
+  it("reverts a Clear", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("First Name")).toHaveValue("John");
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("keeps only the last five Actions", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+
+    for (const skill of ["One", "Two", "Three", "Four", "Five", "Six"]) {
+      await user.type(screen.getByLabelText("Skill"), `${skill}{Enter}`);
+    }
+    for (let count = 0; count < 5; count += 1) {
+      await user.click(undoButton());
+    }
+
+    expect(screen.getByText("One")).toBeInTheDocument();
+    expect(screen.queryByText("Two")).not.toBeInTheDocument();
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("switches to the Action's Form and focuses the field, every time", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const firstName = () => screen.getByLabelText("First Name");
+
+    await user.type(firstName(), "ny");
+    await user.tab();
+    await user.type(firstName(), "!");
+    await open(user, "Skills");
+    await user.click(undoButton());
+
+    expect(firstName()).toHaveValue("Johnny");
+    expect(firstName()).toHaveFocus();
+
+    await user.click(undoButton());
+
+    expect(firstName()).toHaveValue("John");
+    expect(firstName()).toHaveFocus();
+  });
+
+  it("focuses the checkbox a toggle came from", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Projects");
+
+    await user.click(
+      screen.getAllByLabelText("I currently work on this project")[0]
+    );
+    await open(user, "Skills");
+    await user.click(undoButton());
+
+    expect(
+      screen.getAllByLabelText("I currently work on this project")[0]
+    ).toHaveFocus();
+  });
+
+  it("switches to the Form where an Entry was removed", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Strengths");
+
+    await user.click(removeButtons()[0]);
+    await open(user, "Skills");
+    await user.click(undoButton());
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Strengths" })
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["left unchanged", ""],
+    ["typed and then typed back", "x{Backspace}"],
+  ])("records nothing for a field %s", async (_, typed) => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByLabelText("First Name"));
+    if (typed) await user.keyboard(typed);
+    await user.tab();
+
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("reverts the field still being typed in with one click", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const firstName = screen.getByLabelText("First Name");
+
+    await user.type(firstName, "ny");
+    await user.click(undoButton());
+
+    expect(firstName).toHaveValue("John");
+    expect(firstName).toHaveFocus();
+  });
+
+  it("focuses a Responsibility it brings back", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Work Experience");
+
+    await user.click(removeButtons()[1]);
+    await user.click(undoButton());
+
+    expect(screen.getAllByLabelText("Responsibility 1")[0]).toHaveFocus();
+  });
+
+  it("keeps an edit as one Action when the window is left midway", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const firstName = screen.getByLabelText("First Name");
+
+    await user.type(firstName, "n");
+    // The browser blurs the field but keeps it as the active element.
+    fireEvent.focusOut(firstName);
+    await user.type(firstName, "y");
+    await user.click(undoButton());
+
+    expect(firstName).toHaveValue("John");
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("has no history after a remount", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+
+    await user.type(screen.getByLabelText("First Name"), "ny");
+    await user.tab();
+    expect(undoButton()).toBeEnabled();
+    await screen.findByText("Saved");
+    unmount();
+    renderApp();
+
+    expect(screen.getByLabelText("First Name")).toHaveValue("Johnny");
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it.each([
+    ["LinkedIn", "linkedin.com/in/johnsmith"],
+    ["Website", "johnsmithcomms.com"],
+  ])("brings back a removed %s, shown and focused", async (label, value) => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: `Add ${label}` }));
+    await user.click(removeButtons()[0]);
+    await open(user, "Skills");
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText(label)).toHaveValue(value);
+    expect(screen.getByLabelText(label)).toHaveFocus();
+  });
+
+  it("keeps a half-typed Skill, which is no Action by itself", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+
+    await user.type(screen.getByLabelText("Skill"), "Weld");
+    await user.tab();
+    expect(undoButton()).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("Skill")).toHaveValue("Weld");
+  });
+});

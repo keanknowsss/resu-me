@@ -35,7 +35,8 @@ const WorkExperience = () => {
         i === index
           ? { ...exp, isCurrent, endDate: isCurrent ? "" : exp.endDate }
           : exp
-      )
+      ),
+      { field: `is-current-${index}` }
     );
   }
 
@@ -62,7 +63,8 @@ const WorkExperience = () => {
         i === index
           ? { ...exp, responsibilities: [...(exp.responsibilities ?? []), ""] }
           : exp
-      )
+      ),
+      { field: null }
     );
   }
 
@@ -77,7 +79,8 @@ const WorkExperience = () => {
               ),
             }
           : exp
-      )
+      ),
+      { field: `responsibility-${index}-${responsibilityIndex}` }
     );
   }
 

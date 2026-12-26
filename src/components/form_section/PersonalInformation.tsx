@@ -4,10 +4,14 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
 const PersonalInformation = () => {
-  const { resume, updateSection } = useResumeContext();
+  const { resume, updateSection, undoneField } = useResumeContext();
   const { personalInfo } = resume;
   const [hasLinkedIn, setHasLinkedIn] = useState<boolean>(false);
   const [hasWebsite, setHasWebsite] = useState<boolean>(false);
+
+  // An Undo can point at a hidden field, which must be shown to be focused.
+  if (undoneField === "linkedin" && !hasLinkedIn) setHasLinkedIn(true);
+  if (undoneField === "website" && !hasWebsite) setHasWebsite(true);
 
   function updatePersonalInfo(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
@@ -16,12 +20,16 @@ const PersonalInformation = () => {
   }
 
   function toggleLinkedIn(show: boolean) {
-    updateSection("personalInfo", current => ({ ...current, linkedIn: "" }));
+    updateSection("personalInfo", current => ({ ...current, linkedIn: "" }), {
+      field: "linkedin",
+    });
     setHasLinkedIn(show);
   }
 
   function toggleWebsite(show: boolean) {
-    updateSection("personalInfo", current => ({ ...current, website: "" }));
+    updateSection("personalInfo", current => ({ ...current, website: "" }), {
+      field: "website",
+    });
     setHasWebsite(show);
   }
 

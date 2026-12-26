@@ -1,4 +1,4 @@
-import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import { faDownload, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import ClearButton from "@/components/ClearButton";
@@ -7,7 +7,7 @@ import { downloadResumePdf } from "@/document/downloadResumePdf";
 import { useResumeContext } from "@/ResumeContext";
 
 function ExportBar() {
-  const { resume } = useResumeContext();
+  const { resume, undo, canUndo } = useResumeContext();
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +33,15 @@ function ExportBar() {
           Export failed: {error}
         </p>
       )}
+      <Button
+        variant="outline"
+        className="cursor-pointer"
+        onClick={undo}
+        disabled={!canUndo}
+      >
+        <FontAwesomeIcon icon={faRotateLeft} aria-hidden />
+        Undo
+      </Button>
       <ClearButton />
       <Button
         className="cursor-pointer"

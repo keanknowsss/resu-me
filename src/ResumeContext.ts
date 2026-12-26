@@ -6,9 +6,16 @@ export type ResumeSectionUpdate<K extends keyof Resume> =
   | Resume[K]
   | ((current: Resume[K]) => Resume[K]);
 
+/** Marks an update as a complete Action; without it the update is a keystroke. */
+export type ActionSource = {
+  /** The id of the field an Undo focuses, or null when there is none. */
+  field: string | null;
+};
+
 export type UpdateResumeSection = <K extends keyof Resume>(
   section: K,
-  update: ResumeSectionUpdate<K>
+  update: ResumeSectionUpdate<K>,
+  action?: ActionSource
 ) => void;
 
 export type ResumeContextType = {
@@ -16,45 +23,175 @@ export type ResumeContextType = {
   updateSection: UpdateResumeSection;
   clearResume: () => void;
   clearCount: number;
+  form: number;
+  setForm: (form: number) => void;
+  /** Records the field edit in progress, if any, as an Action. */
+  commitEdit: (field?: string) => void;
+  undo: () => void;
+  canUndo: boolean;
+  /** The id of the field to focus after an Undo, until it has been focused. */
+  undoneField: string | null;
+  clearUndoneField: () => void;
 };
 
 export const ResumeContext = createContext<ResumeContextType | undefined>(undefined);
 
+const MAX_UNDOABLE_ACTIONS = 5;
+
+type Action = ActionSource & { resume: Resume; form: number };
+
+type ResumeState = {
+  resume: Resume;
+  form: number;
+  clearCount: number;
+  /** The Resume before the field edit in progress. */
+  edit: Resume | null;
+  history: Action[];
+  undoneField: string | null;
+};
+
+// The factories seed every key, so equal content serialises the same.
+const hasChanged = (before: Resume, after: Resume) =>
+  JSON.stringify(before) !== JSON.stringify(after);
+
+function record(
+  state: ResumeState,
+  before: Resume,
+  field: string | null
+): ResumeState {
+  if (!hasChanged(before, state.resume)) return state;
+
+  const action = { resume: before, form: state.form, field };
+
+  return {
+    ...state,
+    history: [...state.history, action].slice(-MAX_UNDOABLE_ACTIONS),
+  };
+}
+
+function commit(state: ResumeState, field: string | null = null): ResumeState {
+  if (!state.edit) return state;
+
+  return { ...record(state, state.edit, field), edit: null };
+}
+
 export function useResumeState(initialResume: Resume): ResumeContextType {
-  const [resume, setResume] = useState<Resume>(initialResume);
-  // Keys the open Form, so a Clear also drops the state the Form keeps itself.
-  const [clearCount, setClearCount] = useState(0);
+  const [state, setState] = useState<ResumeState>({
+    resume: initialResume,
+    form: 0,
+    clearCount: 0,
+    edit: null,
+    history: [],
+    undoneField: null,
+  });
 
-  const updateSection = useCallback<UpdateResumeSection>((section, update) => {
-    setResume(current => {
-      const nextSection =
-        typeof update === "function"
-          ? (update as (value: Resume[typeof section]) => Resume[typeof section])(
-              current[section]
-            )
-          : update;
+  const updateSection = useCallback<UpdateResumeSection>(
+    (section, update, action) => {
+      setState(current => {
+        const base = action ? commit(current) : current;
+        const nextSection =
+          typeof update === "function"
+            ? (update as (value: Resume[typeof section]) => Resume[typeof section])(
+                base.resume[section]
+              )
+            : update;
+        const next = {
+          ...base,
+          resume: { ...base.resume, [section]: nextSection },
+        };
 
-      return { ...current, [section]: nextSection };
-    });
-  }, []);
+        return action
+          ? record(next, base.resume, action.field)
+          : { ...next, edit: base.edit ?? base.resume };
+      });
+    },
+    []
+  );
 
   const clearResume = useCallback(() => {
-    setResume({
-      personalInfo: createPersonalInfo(),
-      workExperience: [],
-      education: [],
-      projects: [],
-      strengths: [],
-      certifications: [],
-      skills: [],
-      achievements: [],
+    setState(current => {
+      const base = commit(current);
+      const next = {
+        ...base,
+        resume: {
+          personalInfo: createPersonalInfo(),
+          workExperience: [],
+          education: [],
+          projects: [],
+          strengths: [],
+          certifications: [],
+          skills: [],
+          achievements: [],
+        },
+        // Keys the open Form, so a Clear also drops the state the Form keeps itself.
+        clearCount: base.clearCount + 1,
+      };
+
+      return record(next, base.resume, null);
     });
-    setClearCount(count => count + 1);
   }, []);
 
+  const setForm = useCallback((form: number) => {
+    setState(current => ({ ...current, form }));
+  }, []);
+
+  const commitEdit = useCallback((field?: string) => {
+    setState(current => commit(current, field));
+  }, []);
+
+  const undo = useCallback(() => {
+    setState(current => {
+      const base = commit(current);
+      const action = base.history.at(-1);
+
+      if (!action) return base;
+
+      return {
+        ...base,
+        resume: action.resume,
+        form: action.form,
+        history: base.history.slice(0, -1),
+        undoneField: action.field,
+      };
+    });
+  }, []);
+
+  const clearUndoneField = useCallback(() => {
+    setState(current => ({ ...current, undoneField: null }));
+  }, []);
+
+  const { resume, form, clearCount, edit, history, undoneField } = state;
+  // Counts the edit in progress: a disabled button would swallow the first click.
+  const canUndo =
+    history.length > 0 || (edit !== null && hasChanged(edit, resume));
+
   return useMemo(
-    () => ({ resume, updateSection, clearResume, clearCount }),
-    [resume, updateSection, clearResume, clearCount]
+    () => ({
+      resume,
+      updateSection,
+      clearResume,
+      clearCount,
+      form,
+      setForm,
+      commitEdit,
+      undo,
+      canUndo,
+      undoneField,
+      clearUndoneField,
+    }),
+    [
+      resume,
+      updateSection,
+      clearResume,
+      clearCount,
+      form,
+      setForm,
+      commitEdit,
+      undo,
+      canUndo,
+      undoneField,
+      clearUndoneField,
+    ]
   );
 }
 

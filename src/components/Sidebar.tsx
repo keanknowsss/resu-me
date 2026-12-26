@@ -15,7 +15,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface SidebarProps {
   form: number;
-  setForm: React.Dispatch<React.SetStateAction<number>>;
+  setForm: (form: number) => void;
 }
 
 const Sidebar = ({ form, setForm }: SidebarProps) => {

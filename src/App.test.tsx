@@ -31,6 +31,10 @@ function renderApp() {
   );
 }
 
+const formOpener =
+  (user: ReturnType<typeof userEvent.setup>) => (name: string) =>
+    user.click(screen.getByRole("button", { name }));
+
 describe("App integration", () => {
   it("opens on the Personal Information form", () => {
     renderApp();
@@ -195,8 +199,7 @@ describe("Autosave", () => {
     );
     const user = userEvent.setup();
     renderApp();
-    const open = (name: string) =>
-      user.click(screen.getByRole("button", { name }));
+    const open = formOpener(user);
 
     expect(screen.getByRole("status")).toHaveTextContent("Saved");
     expect(screen.getByLabelText("First Name")).toHaveValue("");
@@ -299,5 +302,125 @@ describe("Autosave", () => {
 
     expect(screen.getByLabelText("First Name")).toHaveValue("Johnny");
     expect(screen.getByRole("status")).toHaveTextContent("Saved");
+  });
+});
+
+describe("Clear", () => {
+  const openClearDialog = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    return screen.getByRole("alertdialog", { name: "Clear your resume?" });
+  };
+
+  const confirmClear = async (user: ReturnType<typeof userEvent.setup>) => {
+    const dialog = await openClearDialog(user);
+    await user.click(
+      within(dialog).getByRole("button", { name: "Clear resume" })
+    );
+  };
+
+  it("asks first, and Cancel leaves the Form and the saved copy alone", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.type(screen.getByLabelText("First Name"), "ny");
+    await screen.findByText("Saved");
+    const savedBefore = storedResume();
+
+    const dialog = await openClearDialog(user);
+
+    expect(dialog).toHaveAccessibleDescription(
+      "This clears your current resume, and your progress will be gone. Export it first if you want to keep a copy."
+    );
+    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
+    expect(cancel).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear" })).toHaveFocus();
+    expect(screen.getByLabelText("First Name")).toHaveValue("Johnny");
+    await pastAutosaveDelay();
+    expect(storedResume()).toBe(savedBefore);
+  });
+
+  it("empties every Form and stays on the current Section", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    const open = formOpener(user);
+
+    await open("Projects");
+    await confirmClear(user);
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Projects" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+
+    await open("Personal Information");
+    for (const input of screen.getAllByRole("textbox")) {
+      expect(input).toHaveValue("");
+    }
+
+    for (const name of [
+      "Work Experience",
+      "Educational Background",
+      "Strengths",
+      "Certifications",
+      "Achievements",
+    ]) {
+      await open(name);
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    }
+
+    await open("Skills");
+    expect(screen.getByLabelText("Skill")).toHaveValue("");
+    expect(
+      screen.queryByRole("button", { name: /^Remove / })
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(["LinkedIn", "Website"])(
+    "empties %s and puts its field back to the Add button",
+    async field => {
+      const user = userEvent.setup();
+      renderApp();
+      await user.click(screen.getByRole("button", { name: `Add ${field}` }));
+
+      await confirmClear(user);
+
+      expect(screen.queryByLabelText(field)).not.toBeInTheDocument();
+      // The hidden field could still hold a value, so open it to look.
+      await user.click(screen.getByRole("button", { name: `Add ${field}` }));
+      expect(screen.getByLabelText(field)).toHaveValue("");
+    }
+  );
+
+  it("discards a half-typed Skill", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Skills" }));
+    await user.type(screen.getByLabelText("Skill"), "Weld");
+
+    await confirmClear(user);
+
+    expect(screen.getByLabelText("Skill")).toHaveValue("");
+  });
+
+  it("is still blank after a remount, not the Sample resume", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+
+    await confirmClear(user);
+    expect(await screen.findByText("Saved")).toBeInTheDocument();
+    unmount();
+    renderApp();
+
+    expect(screen.getByLabelText("First Name")).toHaveValue("");
+    expect(screen.getByLabelText("Summary")).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Skills" }));
+    expect(
+      screen.queryByRole("button", { name: /^Remove / })
+    ).not.toBeInTheDocument();
   });
 });

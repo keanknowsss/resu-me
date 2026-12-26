@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Not `localhost`: Vite then listens on only one of its two addresses (IPv4 and
+// IPv6), and Firefox now and then tries the other and is refused.
+const HOST = "127.0.0.1";
 const PORT = 4173;
 const isCI = Boolean(process.env.CI);
 
@@ -10,7 +13,7 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   reporter: [["list"], ["html"]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://${HOST}:${PORT}`,
     viewport: { width: 1440, height: 900 },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
@@ -31,8 +34,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    command: `npm run preview -- --host ${HOST} --port ${PORT} --strictPort`,
+    url: `http://${HOST}:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
   },

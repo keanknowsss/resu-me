@@ -4,87 +4,94 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-RESU.ME — a React resume builder with a live-updating preview. Goals from README: real-time resume updates, PDF export, strong UX. Personal learning project (React skills).
+RESU.ME — a React resume builder with a live-updating Preview, PDF Export and Autosave. It is a
+personal project for learning React. Use the terms in `GLOSSARY.md` in code, tests and docs.
 
 ## Commands
 
 ```bash
 npm run dev      # Vite dev server
-npm run build    # tsc -b (type-check all tsconfig projects) then vite build
+npm run build    # type-check every tsconfig project, then vite build
 npm run lint     # eslint over the repo
 npm test         # Vitest unit, component and app integration tests
 npm run test:e2e # build, then Playwright in Chromium, Firefox and WebKit
 npm run preview  # serve the production build
 ```
 
-CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. The `checks`
-job runs install, lint, typecheck, the Vitest suites and the build; `browser-tests` then builds and
-runs the Playwright suite in all three engines. Node 24 is pinned in `.nvmrc`.
+- Run `npm test` and `npm run test:e2e` one after the other. Together they overload the machine and
+  tests fail with timeouts.
+- CI (`.github/workflows/ci.yml`) runs lint, typecheck, Vitest, the build and Playwright on every
+  pull request and every push to `main`. Node 24 is pinned in `.nvmrc`.
 
 ## Architecture
 
-**Three-pane shell.** `src/App.tsx` owns the Resume through `useResumeState` and publishes it through `ResumeContext`. Layout is `<section>` (sidebar + active form, 35% width) next to `<main>` (the PDF Preview, 65%), with widths/overflow set in `src/assets/App.css` — not Tailwind utilities.
+**Layout.** `src/App.tsx` renders the Menu and the open Form (35% width) beside the Preview (65%).
+`SavedIndicator.tsx` and `ExportBar.tsx` (Undo, Clear, Export) float over the Preview. The shell's
+layout is in `src/assets/App.css`, not Tailwind utilities.
 
-**State flow.** `src/ResumeContext.ts` exports both the context and `useResumeContext()`, which throws if used outside the provider. The context holds the `resume: Resume` value, `updateSection(section, valueOrUpdater, action?)` (without `action` it is a keystroke; `commitEdit`, called on blur, records it as an Action), `undo()` over the last five Actions (in memory only), the latest Action's `notice` (carried by the Action's source; `src/lib/undo.ts` shows it as a Sonner toast and binds Ctrl/Cmd+Z), `clearResume()` (with `clearCount`, which keys the open Form so it remounts) and the open `form`; adding a section means extending `Resume` in `src/types/index.ts`, seeding defaults in `src/constants/init.ts`, restoring it in `loadResume` and emptying it in `clearResume`. Autosave (`src/lib/autosave.ts`) keeps the Resume in `localStorage`: `App` loads it once, falling back to the Sample resume, and `useAutosave` saves changes and drives the "Saved" indicator.
+**State.** `useResumeState` in `src/ResumeContext.ts` owns the Resume; Forms use `useResumeContext()`.
 
-**Form routing.** `Sidebar` sets a numeric `form` index (0–7) held in the context state, so Undo can switch Forms; `FormSection.tsx` is a `switch` on that number mapping to the components in `src/components/form_section/`. Index ↔ component ↔ sidebar label must be kept in sync across those three files.
+- `updateSection(section, valueOrUpdater, action?)`: without `action` it is a keystroke, and
+  `commitEdit`, called on blur, records it as an Action. With `action` it is recorded at once.
+- `undo()` covers the last five Actions, in memory only. It also reopens the Action's Form and
+  focuses its field.
+- An Action can carry a `notice`, which `src/lib/undo.ts` shows as a toast. The same file binds
+  Ctrl/Cmd+Z, except in text fields, where the browser's own undo applies.
+- `clearResume()` bumps `clearCount`, which keys the open Form so it remounts and drops local state.
+- `src/lib/autosave.ts` saves the Resume to `localStorage` and restores it. `App` falls back to the
+  Sample resume when there is no save.
 
-**Everything is wired.** Every Form reads and writes `ResumeContext`; the PDF Template renders the
-header, Summary, Experience, Education, Projects, Strengths, Certifications, Skills and
-Achievements. New work generally means adding a Section end to end: type, Sample data, Form,
-Preview and the tests around each seam.
+**Form index.** The open Form is a number, 0–7. The buttons in `Sidebar.tsx`, the `switch` in
+`FormSection.tsx` and the components in `src/components/form_section/` must stay in sync.
 
-**Document seam.** `src/document/ResumeDocument.tsx` is the one react-pdf Template; `src/document/renderResumePdf.tsx` turns a `Resume` into PDF bytes. `src/components/Preview.tsx` debounces that generation, draws every Page to a canvas with `pdfjs-dist`, and swaps the canvases in only after they are all ready. The Preview reads from the same document the Export will download (ADR 0002). Fonts are Rubik TTF files in `src/assets/fonts/`, registered with react-pdf; `src/test/pdfText.ts` extracts the PDF text layer for the document-seam tests.
+**One Template.** `src/document/ResumeDocument.tsx` is the only Template (ADR 0002).
+`renderResumePdf.tsx` turns it into PDF bytes, which `Preview.tsx` draws to canvas Pages and
+`downloadResumePdf.ts` downloads as the Export.
 
-**Inputs.** `src/components/UserInput.tsx` is the single labeled-field wrapper over the shadcn `Input`/`Textarea` (`type="textarea"` switches it). An optional `setShow` prop renders a "Remove" link — the pattern used for optional fields (see LinkedIn/Website toggles in `PersonalInformation`).
+**Adding a Section** touches all of these:
+
+- `src/types/index.ts`, the Sample resume in `src/constants/init.ts`, and an entry factory in `src/lib/`
+- `loadResume` in `src/lib/autosave.ts`, `clearResume`, and `ENTRY_KINDS` in `src/lib/entries.ts`
+- the Form (`useEntries` handles adding and removing Entries), `FormSection.tsx` and `Sidebar.tsx`
+- `ResumeDocument.tsx`
+- tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/ResumeDocument.test.ts`)
+  and `e2e/`
+
+**Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field. Its optional
+`setShow` prop adds a "Remove" link, for fields the user can take away.
 
 ## Styling
 
-Tailwind v4 via `@tailwindcss/vite` — no `tailwind.config.js`; theme lives in CSS. Two stylesheets, each with its own `@import "tailwindcss"`:
-
-- `src/assets/index.css` — root font, imported by `main.tsx`
-- `src/assets/App.css` — app shell layout, Preview canvas styles + shadcn CSS variables, imported by `App.tsx`
-
-The Preview is not HTML: it is canvas Pages drawn from the PDF. The Template's look lives in react-pdf style objects (points, not Tailwind), and the canvas is scaled to fit the pane. `resume.html` stays in the repository as the visual reference.
-
-shadcn/ui (new-york, slate, lucide) is configured in `components.json`; generated primitives go to `src/components/ui/`. Icons in app code are FontAwesome, not lucide.
-
-`@/*` aliases `./src/*` (set in both `vite.config.ts` and `tsconfig.app.json`).
+- Tailwind v4 has no `tailwind.config.js`; the theme is in `src/assets/App.css` and
+  the root font in `src/assets/index.css`.
+- The Template is styled with react-pdf style objects in points, not Tailwind. Its fonts are the
+  Rubik files in `src/assets/fonts/`.
+- `templates/resume.html` is the Template's visual reference. Tests read it, so don't move it.
+- shadcn/ui primitives go in `src/components/ui/`. Replace the lucide icons they come with:
+  `lucide-react` is not installed, and the app's icons are FontAwesome.
 
 ## TypeScript
 
-`tsconfig.app.json` is strict with `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`, and `verbatimModuleSyntax` — type-only imports must use `import type`.
+`tsconfig.app.json` is strict. Type-only imports must use `import type` (`verbatimModuleSyntax`), and
+enums and parameter properties are not allowed (`erasableSyntaxOnly`). `@/*` aliases `./src/*`, set
+in `vite.config.ts` and the `tsconfig` files.
 
-## Universal rules of engagement
+## Working rules
 
-- NEVER add "Co-Authored-By: Claude" or "Generated with Claude Code" attributions to commits, MR descriptions, or any output
-- Commit messages follow Conventional Commits (`<type>[(scope)]: <description>`) and branch names
-  follow Conventional Branch (`<type>/<description>`, `main` unprefixed). Both are required for
-  every commit and every branch you create. See `docs/agents/commits-and-branches.md` for the
-  types, the breaking-change marker, and the issue-number convention.
-
-## Agent skills
-
-### React best practices
-
-Load the `vercel-react-best-practices` skill (`.agents/skills/vercel-react-best-practices/`)
-before writing or refactoring React code in `src/`. Follow its rules, but skip the
-Next.js/server-only sections (RSC, server actions, route segments) — this project is React 19
-on Vite.
-
-### Issue tracker
-
-Issues live in GitHub Issues at `keanknowsss/resu-me`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Project board
-
-Planning — Status, Priority and Size — lives on the GitHub Project "RESU.ME" (user
-project 4). Starting work on an issue moves its card to `In progress` without asking; finishing
-moves it to `In review`. Work with an issue lands through a branch and a pull request
-(sub-issues share their parent's), and **nothing is committed or pushed without the user's
-explicit approval — this overrides any skill that says to commit**. See
-`docs/agents/project-board.md` and `docs/agents/commits-and-branches.md`.
-
-### Triage labels
-
-The five canonical triage roles, used verbatim as label strings. See `docs/agents/triage-labels.md`.
+- Commit and push only with the user's explicit approval. This overrides any skill that says to
+  commit.
+- Do not add Claude attribution, such as "Co-Authored-By: Claude" or "Generated with Claude Code",
+  to commits, pull requests or any other output.
+- Every commit message follows Conventional Commits and every branch name follows Conventional
+  Branch. `docs/agents/commits-and-branches.md` has the types, the breaking-change marker and the
+  issue-number convention.
+- Work with an issue lands through a branch and a pull request. Sub-issues share their parent's.
+- Issues live in GitHub Issues at `keanknowsss/resu-me`; use the `gh` CLI
+  (`docs/agents/issue-tracker.md`).
+- Status, Priority and Size live on the GitHub Project "RESU.ME" (user project 4). Move an issue's
+  card to `In progress` when you start, without asking, and to `In review` once every acceptance
+  criterion is met (`docs/agents/project-board.md`).
+- Use the five triage labels exactly as `docs/agents/triage-labels.md` spells them.
+- Before writing or refactoring React code in `src/`, load the `vercel-react-best-practices` skill
+  (`.agents/skills/vercel-react-best-practices/`). Skip its Next.js and server-only sections (RSC,
+  server actions, route segments): this project is React 19 on Vite.

@@ -1,7 +1,7 @@
 import { test as base } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-// The app loads Montserrat and Rubik from Google Fonts. Blocking those
+// The app loads Montserrat from Google Fonts. Blocking those
 // requests keeps the suite offline and removes font downloads as a source of
 // flakiness.
 const FONT_HOSTS = /^https?:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

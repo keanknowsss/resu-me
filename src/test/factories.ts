@@ -135,6 +135,8 @@ export function makeResumeContext(
   return {
     resume: makeResume(),
     updateSection: vi.fn(),
+    clearResume: vi.fn(),
+    clearCount: 0,
     ...overrides,
   };
 }

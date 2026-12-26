@@ -40,6 +40,11 @@ Keeping the resume in the user's browser as they edit, so it is restored when th
 "Saved" means every change so far is kept.
 _Avoid_: persistence, storage, cache
 
+**Clear**:
+Emptying every section of the resume at once, after the user confirms. The result is a blank
+resume, not the Sample resume.
+_Avoid_: reset, delete, erase
+
 **Action**:
 One completed change to the resume: a field edit finished by leaving the field, a toggle, an entry
 or item added or removed, or a Clear. Keystrokes are not actions.

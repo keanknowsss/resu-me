@@ -1,6 +1,7 @@
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
+import ClearButton from "@/components/ClearButton";
 import { Button } from "@/components/ui/button";
 import { downloadResumePdf } from "@/document/downloadResumePdf";
 import { useResumeContext } from "@/ResumeContext";
@@ -32,6 +33,7 @@ function ExportBar() {
           Export failed: {error}
         </p>
       )}
+      <ClearButton />
       <Button
         className="cursor-pointer"
         onClick={handleExport}

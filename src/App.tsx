@@ -20,7 +20,7 @@ function App() {
     <ResumeContext.Provider value={resumeState}>
       <section className="config-section">
         <Sidebar form={form} setForm={setForm} />
-        <FormSection form={form} />
+        <FormSection key={resumeState.clearCount} form={form} />
       </section>
       <main>
         <Preview />

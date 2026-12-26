@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -425,12 +425,16 @@ describe("Clear", () => {
   });
 });
 
+const open = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  formOpener(user)(name);
+
+const undoButton = () =>
+  within(screen.getByRole("toolbar", { name: "Resume actions" })).getByRole(
+    "button",
+    { name: "Undo" }
+  );
+
 describe("Undo", () => {
-  const undoButton = () => screen.getByRole("button", { name: "Undo" });
-
-  const open = (user: ReturnType<typeof userEvent.setup>, name: string) =>
-    formOpener(user)(name);
-
   const values = (label: string | RegExp) =>
     screen
       .queryAllByLabelText(label)
@@ -716,5 +720,309 @@ describe("Undo", () => {
     await user.click(undoButton());
 
     expect(screen.getByLabelText("Skill")).toHaveValue("Weld");
+  });
+});
+
+const toasts = () =>
+  within(screen.getByRole("region", { name: /Notifications/ }));
+
+// Longer than a toast takes to appear or to leave.
+const pastToastAnimation = () =>
+  new Promise(resolve => setTimeout(resolve, 400));
+
+describe("Toasts", () => {
+  const removeFirst = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+
+  it.each([
+    ["Work Experience", "Add Another Work Experience", "Added work experience"],
+    ["Educational Background", "Add Another Education", "Added education"],
+    ["Projects", "Add Another Project", "Added project"],
+    ["Certifications", "Add Another Certification", "Added certification"],
+    ["Achievements", "Add Another Achievement", "Added achievement"],
+    ["Work Experience", "Add Responsibility", "Added responsibility"],
+  ])("announces an add in %s (%s), with no Undo", async (form, button, text) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, form);
+
+    await user.click(screen.getAllByRole("button", { name: button })[0]);
+
+    expect(await toasts().findByText(text)).toBeInTheDocument();
+    expect(
+      toasts().queryByRole("button", { name: "Undo" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("announces an added Strength and Skill", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await open(user, "Strengths");
+    await removeFirst(user);
+    await user.click(
+      screen.getByRole("button", { name: "Add Another Strength" })
+    );
+    expect(await toasts().findByText("Added strength")).toBeInTheDocument();
+
+    await open(user, "Skills");
+    await user.type(screen.getByLabelText("Skill"), "Welding{Enter}");
+    expect(await toasts().findByText("Added skill")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Work Experience", 0, "Work experience removed", "Employer"],
+    ["Work Experience", 1, "Responsibility removed", /^Responsibility /],
+    ["Educational Background", 0, "Education removed", "Program"],
+    ["Projects", 0, "Project removed", "Title"],
+    ["Strengths", 0, "Strength removed", "Title"],
+    ["Certifications", 0, "Certification removed", "Issuer"],
+    ["Achievements", 0, "Achievement removed", "Award"],
+  ])("offers Undo for a removal in %s (button %i)", async (form, index, text, label) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, form);
+    const values = () =>
+      screen.getAllByLabelText(label).map(el => (el as HTMLInputElement).value);
+    const before = values();
+
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[index]);
+    expect(await toasts().findByText(text)).toBeInTheDocument();
+    await user.click(toasts().getByRole("button", { name: "Undo" }));
+
+    expect(values()).toEqual(before);
+  });
+
+  it("offers Undo for a removed Skill", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    expect(await toasts().findByText("Skill removed")).toBeInTheDocument();
+    await user.click(toasts().getByRole("button", { name: "Undo" }));
+
+    expect(screen.getByText("Media Relations")).toBeInTheDocument();
+  });
+
+  it("offers Undo for a Clear", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    expect(await toasts().findByText("Resume cleared")).toBeInTheDocument();
+    await user.click(toasts().getByRole("button", { name: "Undo" }));
+
+    expect(screen.getByLabelText("First Name")).toHaveValue("John");
+  });
+
+  it("shows none for field edits and toggles", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.type(screen.getByLabelText("First Name"), "ny");
+    await user.tab();
+    await user.click(screen.getByRole("button", { name: "Add LinkedIn" }));
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await open(user, "Projects");
+    await user.click(
+      screen.getAllByLabelText("I currently work on this project")[0]
+    );
+    await pastToastAnimation();
+
+    expect(toasts().queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  it("shows none for a Clear of a blank resume", async () => {
+    window.localStorage.setItem(STORAGE_KEY, "{}");
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    await pastToastAnimation();
+
+    expect(toasts().queryByRole("listitem")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "typing in a field",
+      async (user: ReturnType<typeof userEvent.setup>) =>
+        user.type(screen.getAllByLabelText("Title")[0], "!"),
+    ],
+    [
+      "the toolbar's Undo",
+      async (user: ReturnType<typeof userEvent.setup>) =>
+        user.click(undoButton()),
+    ],
+  ])("drops a removal's Undo after %s", async (_, interact) => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Strengths");
+    await removeFirst(user);
+    await toasts().findByText("Strength removed");
+
+    await interact(user);
+
+    await waitFor(() =>
+      expect(toasts().queryByRole("listitem")).not.toBeInTheDocument()
+    );
+  });
+
+  it("replaces a removal's toast with the next Action's", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    await toasts().findByText("Skill removed");
+
+    await user.type(screen.getByLabelText("Skill"), "Welding{Enter}");
+
+    expect(await toasts().findByText("Added skill")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(toasts().getAllByRole("listitem")).toHaveLength(1)
+    );
+    expect(
+      toasts().queryByRole("button", { name: "Undo" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("undoes only its own Action when its Undo is double-clicked", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Skills");
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    await open(user, "Strengths");
+    await removeFirst(user);
+    await toasts().findByText("Strength removed");
+    // The Skill's toast may still be leaving.
+    await waitFor(() =>
+      expect(toasts().getAllByRole("listitem")).toHaveLength(1)
+    );
+
+    await user.dblClick(toasts().getByRole("button", { name: "Undo" }));
+
+    await open(user, "Skills");
+    expect(screen.queryByText("Media Relations")).not.toBeInTheDocument();
+  });
+
+  it("shows the next toast when it follows a dismissal at once", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await open(user, "Strengths");
+    await removeFirst(user);
+    await toasts().findByText("Strength removed");
+
+    await user.type(screen.getByLabelText("Title", { selector: "#strength-title-0" }), "!");
+    await new Promise(resolve => setTimeout(resolve, 50));
+    await user.click(
+      screen.getByRole("button", { name: "Add Another Strength" })
+    );
+    await pastToastAnimation();
+
+    expect(toasts().getByText("Added strength")).toBeInTheDocument();
+  });
+});
+
+describe("Undo shortcut", () => {
+  const firstName = () => screen.getByLabelText("First Name");
+
+  const editThenLeave = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(firstName(), "ny");
+    await user.tab();
+    act(() => (document.activeElement as HTMLElement).blur());
+  };
+
+  it.each([
+    ["Ctrl+Z", "{Control>}z{/Control}"],
+    ["Cmd+Z", "{Meta>}z{/Meta}"],
+    ["Ctrl+Z with caps lock", "{Control>}Z{/Control}"],
+  ])("undoes on %s outside a text field", async (_, keys) => {
+    const user = userEvent.setup();
+    renderApp();
+    await editThenLeave(user);
+
+    await user.keyboard(keys);
+
+    expect(firstName()).toHaveValue("John");
+  });
+
+  it.each([
+    ["Shift", "{Control>}{Shift>}z{/Shift}{/Control}"],
+    ["Alt", "{Control>}{Alt>}z{/Alt}{/Control}"],
+    ["no modifier", "z"],
+  ])("does nothing with %s", async (_, keys) => {
+    const user = userEvent.setup();
+    renderApp();
+    await editThenLeave(user);
+
+    await user.keyboard(keys);
+
+    expect(firstName()).toHaveValue("Johnny");
+  });
+
+  it.each(["First Name", "Summary"])(
+    "leaves Ctrl+Z to the browser inside %s",
+    async label => {
+      const user = userEvent.setup();
+      renderApp();
+      await editThenLeave(user);
+      await user.click(screen.getByLabelText(label));
+
+      const unhandled = fireEvent.keyDown(screen.getByLabelText(label), {
+        key: "z",
+        ctrlKey: true,
+      });
+
+      expect(unhandled).toBe(true);
+      expect(firstName()).toHaveValue("Johnny");
+    }
+  );
+
+  it("leaves Ctrl+Z alone inside a date field", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await editThenLeave(user);
+    await formOpener(user)("Projects");
+
+    await user.click(screen.getAllByLabelText("Start Date")[0]);
+    await user.keyboard("{Control>}z{/Control}");
+    await formOpener(user)("Personal Information");
+
+    expect(firstName()).toHaveValue("Johnny");
+  });
+
+  it("undoes while a checkbox has focus", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Projects");
+    const checkbox = () =>
+      screen.getAllByLabelText("I currently work on this project")[0];
+
+    await user.click(checkbox());
+    expect(checkbox()).toHaveFocus();
+    await user.keyboard("{Control>}z{/Control}");
+
+    expect(checkbox()).not.toBeChecked();
+  });
+
+  it("does nothing while the Clear dialog is open", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await editThenLeave(user);
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.keyboard("{Control>}z{/Control}");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(firstName()).toHaveValue("Johnny");
   });
 });

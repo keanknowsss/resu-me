@@ -4,7 +4,12 @@ import { testPersonalInfo } from "./test-resume";
 import type { Page } from "@playwright/test";
 
 const undoButton = (page: Page) =>
-  page.getByRole("button", { name: "Undo", exact: true });
+  page
+    .getByRole("toolbar", { name: "Resume actions" })
+    .getByRole("button", { name: "Undo", exact: true });
+
+const toasts = (page: Page) =>
+  page.getByRole("region", { name: /Notifications/ });
 
 test.describe("Undo", () => {
   test.beforeEach(async ({ page }) => {
@@ -56,5 +61,63 @@ test.describe("Undo", () => {
     await page.reload();
 
     await expect(undoButton(page)).toBeDisabled();
+  });
+
+  test("leaves Ctrl/Cmd+Z to the browser inside a field", async ({ page }) => {
+    const firstName = page.getByLabel("First Name");
+    const lastName = page.getByLabel("Last Name");
+    await firstName.press("End");
+    await firstName.pressSequentially("ny");
+    await lastName.press("End");
+    await lastName.pressSequentially("x");
+
+    await lastName.press("ControlOrMeta+z");
+
+    // The browser took back the typing; the app left the earlier Action alone.
+    await expect(lastName).toHaveValue(testPersonalInfo.lastName);
+    await expect(firstName).toHaveValue(`${testPersonalInfo.firstName}ny`);
+  });
+
+  test("undoes on Ctrl/Cmd+Z outside a field", async ({ page }) => {
+    await confirmClear(page);
+    await expect(toasts(page).getByText("Resume cleared")).toBeVisible();
+
+    await page.keyboard.press("ControlOrMeta+z");
+
+    await expect(page.getByLabel("First Name")).toHaveValue(
+      testPersonalInfo.firstName
+    );
+    await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
+  });
+
+  test("undoes a removal from its toast and keeps the focus on it", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Work Experience" }).click();
+    const responsibility = page.locator("#responsibility-0-0");
+    const text = await responsibility.inputValue();
+    await page.getByRole("button", { name: "Remove" }).nth(1).click();
+
+    await toasts(page).getByRole("button", { name: "Undo" }).click();
+
+    await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
+    await expect(responsibility).toHaveValue(text);
+    await expect(responsibility).toBeFocused();
+  });
+
+  test("shows the toast clear of the floating bar", async ({ page }) => {
+    await confirmClear(page);
+    const toast = toasts(page).getByRole("listitem");
+    const bar = page.getByRole("toolbar", { name: "Resume actions" });
+
+    // Polled: the toast slides into place.
+    await expect
+      .poll(async () => {
+        const toastBox = (await toast.boundingBox())!;
+        const barBox = (await bar.boundingBox())!;
+
+        return barBox.y - (toastBox.y + toastBox.height);
+      })
+      .toBeGreaterThan(0);
   });
 });

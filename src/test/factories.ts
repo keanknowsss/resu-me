@@ -142,6 +142,7 @@ export function makeResumeContext(
     commitEdit: vi.fn(),
     undo: vi.fn(),
     canUndo: false,
+    notice: null,
     undoneField: null,
     clearUndoneField: vi.fn(),
     ...overrides,

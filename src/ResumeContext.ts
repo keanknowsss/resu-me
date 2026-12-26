@@ -6,10 +6,14 @@ export type ResumeSectionUpdate<K extends keyof Resume> =
   | Resume[K]
   | ((current: Resume[K]) => Resume[K]);
 
+/** What the toast says about an Action. */
+export type Notice = { message: string; undoable: boolean };
+
 /** Marks an update as a complete Action; without it the update is a keystroke. */
 export type ActionSource = {
   /** The id of the field an Undo focuses, or null when there is none. */
   field: string | null;
+  notice?: Notice;
 };
 
 export type UpdateResumeSection = <K extends keyof Resume>(
@@ -29,6 +33,8 @@ export type ResumeContextType = {
   commitEdit: (field?: string) => void;
   undo: () => void;
   canUndo: boolean;
+  /** The latest Action's, until a keystroke or an Undo makes it stale. */
+  notice: Notice | null;
   /** The id of the field to focus after an Undo, until it has been focused. */
   undoneField: string | null;
   clearUndoneField: () => void;
@@ -48,6 +54,7 @@ type ResumeState = {
   edit: Resume | null;
   history: Action[];
   undoneField: string | null;
+  notice: Notice | null;
 };
 
 // The factories seed every key, so equal content serialises the same.
@@ -57,7 +64,7 @@ const hasChanged = (before: Resume, after: Resume) =>
 function record(
   state: ResumeState,
   before: Resume,
-  field: string | null
+  { field, notice }: ActionSource
 ): ResumeState {
   if (!hasChanged(before, state.resume)) return state;
 
@@ -65,6 +72,7 @@ function record(
 
   return {
     ...state,
+    notice: notice ?? null,
     history: [...state.history, action].slice(-MAX_UNDOABLE_ACTIONS),
   };
 }
@@ -72,7 +80,7 @@ function record(
 function commit(state: ResumeState, field: string | null = null): ResumeState {
   if (!state.edit) return state;
 
-  return { ...record(state, state.edit, field), edit: null };
+  return { ...record(state, state.edit, { field }), edit: null };
 }
 
 export function useResumeState(initialResume: Resume): ResumeContextType {
@@ -83,6 +91,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     edit: null,
     history: [],
     undoneField: null,
+    notice: null,
   });
 
   const updateSection = useCallback<UpdateResumeSection>(
@@ -101,8 +110,8 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
         };
 
         return action
-          ? record(next, base.resume, action.field)
-          : { ...next, edit: base.edit ?? base.resume };
+          ? record(next, base.resume, action)
+          : { ...next, edit: base.edit ?? base.resume, notice: null };
       });
     },
     []
@@ -127,7 +136,10 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
         clearCount: base.clearCount + 1,
       };
 
-      return record(next, base.resume, null);
+      return record(next, base.resume, {
+        field: null,
+        notice: { message: "Resume cleared", undoable: true },
+      });
     });
   }, []);
 
@@ -152,6 +164,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
         form: action.form,
         history: base.history.slice(0, -1),
         undoneField: action.field,
+        notice: null,
       };
     });
   }, []);
@@ -160,7 +173,8 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     setState(current => ({ ...current, undoneField: null }));
   }, []);
 
-  const { resume, form, clearCount, edit, history, undoneField } = state;
+  const { resume, form, clearCount, edit, history, undoneField, notice } =
+    state;
   // Counts the edit in progress: a disabled button would swallow the first click.
   const canUndo =
     history.length > 0 || (edit !== null && hasChanged(edit, resume));
@@ -176,6 +190,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
       commitEdit,
       undo,
       canUndo,
+      notice,
       undoneField,
       clearUndoneField,
     }),
@@ -189,6 +204,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
       commitEdit,
       undo,
       canUndo,
+      notice,
       undoneField,
       clearUndoneField,
     ]

@@ -4,7 +4,7 @@ import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createWorkExperienceEntry } from "@/lib/experience";
-import { useEntries } from "@/lib/entries";
+import { addedNotice, removedNotice, useEntries } from "@/lib/entries";
 
 type WorkExperienceTextField = Exclude<
   keyof WorkExperienceEntry,
@@ -64,7 +64,7 @@ const WorkExperience = () => {
           ? { ...exp, responsibilities: [...(exp.responsibilities ?? []), ""] }
           : exp
       ),
-      { field: null }
+      { field: null, notice: addedNotice("responsibility") }
     );
   }
 
@@ -80,7 +80,10 @@ const WorkExperience = () => {
             }
           : exp
       ),
-      { field: `responsibility-${index}-${responsibilityIndex}` }
+      {
+        field: `responsibility-${index}-${responsibilityIndex}`,
+        notice: removedNotice("responsibility"),
+      }
     );
   }
 

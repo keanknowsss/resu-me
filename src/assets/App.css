@@ -14,7 +14,8 @@ body {
 
 }
 
-section {
+/* Not every `section`: the toaster renders one too. */
+section.config-section {
   height: 100%;
   flex-basis: 35%;
   display: flex;

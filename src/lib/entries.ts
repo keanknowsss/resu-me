@@ -9,6 +9,26 @@ type ResumeListSection = {
 type ResumeEntry<K extends ResumeListSection> =
   Resume[K] extends Array<infer Entry> ? Entry : never;
 
+export const addedNotice = (kind: string) => ({
+  message: `Added ${kind}`,
+  undoable: false,
+});
+
+export const removedNotice = (kind: string) => ({
+  message: `${kind[0].toUpperCase()}${kind.slice(1)} removed`,
+  undoable: true,
+});
+
+const ENTRY_KINDS: Record<ResumeListSection, string> = {
+  workExperience: "work experience",
+  education: "education",
+  projects: "project",
+  strengths: "strength",
+  certifications: "certification",
+  skills: "skill",
+  achievements: "achievement",
+};
+
 /**
  * The add/remove-Entry pattern shared by every repeatable Section in a Form.
  */
@@ -31,13 +51,16 @@ export function useEntries<K extends ResumeListSection>(
   }
 
   function addEntry() {
-    updateEntries(current => [...current, createEntry()], { field: null });
+    updateEntries(current => [...current, createEntry()], {
+      field: null,
+      notice: addedNotice(ENTRY_KINDS[section]),
+    });
   }
 
   function removeEntry(index: number) {
     updateEntries(
       current => current.filter((_, entryIndex) => entryIndex !== index),
-      { field: null }
+      { field: null, notice: removedNotice(ENTRY_KINDS[section]) }
     );
   }
 

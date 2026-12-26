@@ -3,7 +3,7 @@ import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
-import { useEntries } from "@/lib/entries";
+import { addedNotice, useEntries } from "@/lib/entries";
 import { createSkillEntry } from "@/lib/skills";
 
 const Skill = () => {
@@ -19,7 +19,10 @@ const Skill = () => {
 
     if (!skill) return;
 
-    updateSkills(current => [...current, skill], { field: "skill" });
+    updateSkills(current => [...current, skill], {
+      field: "skill",
+      notice: addedNotice("skill"),
+    });
     setDraft("");
   }
 

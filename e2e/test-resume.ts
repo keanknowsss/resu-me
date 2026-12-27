@@ -3,7 +3,7 @@ import type {
   Certifications,
   Educations,
   PersonalInfo,
-  Projects,
+  Project,
   Skills,
   Strengths,
   WorkExperiences,
@@ -45,7 +45,10 @@ export const testEducation: Educations = [
   },
 ];
 
-export const testProjects: Projects = [
+/** A Project whose Description is typed as plain text. */
+export type TypedProject = Omit<Project, "description"> & { description: string };
+
+export const testProjects: TypedProject[] = [
   {
     title: "Resilient Deploy Pipeline",
     role: "Technical Lead",

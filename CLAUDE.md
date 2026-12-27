@@ -38,7 +38,7 @@ Forms keep their local state.
 - `undo()` covers the last five Actions, in memory only. It also reopens the Action's Form and
   focuses its field.
 - An Action can carry a `notice`, which `src/lib/undo.ts` shows as a toast. The same file binds
-  Ctrl/Cmd+Z, except in text fields, where the browser's own undo applies.
+  Ctrl/Cmd+Z, except in text fields and the Description editor, which have their own undo.
 - `clearResume()` bumps `clearCount`, which keys the open Form so it remounts and drops local state.
 - `src/lib/autosave.ts` saves the Resume to `localStorage` and restores it. `App` falls back to the
   Sample resume when there is no save.
@@ -76,8 +76,19 @@ use as `template`.
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/ResumeDocument.test.ts`)
   and `e2e/`
 
-**Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field. Its optional
-`setShow` prop adds a "Remove" link, for fields the user can take away.
+**Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field, except a
+Description (below). Its optional `setShow` prop adds a "Remove" link, for fields the user can take
+away.
+
+**Descriptions.** A Project's Description is a `Description`: the part of Tiptap's JSON for paragraphs,
+bullets, bold and italic. Edit it with `src/components/DescriptionInput.tsx`, which loads Tiptap
+(`DescriptionEditor.tsx`) on demand; a static import would put it in the main bundle.
+
+- A value from outside, such as an Undo, gets a new editor, so the editor's own undo history starts over.
+- `restoreDescription` in `src/lib/description.ts` drops what the editor can't show and turns older plain
+  text into paragraphs. In the same file, `createDescription` makes one from plain text.
+- `descriptionHasText`, also there, decides whether one is empty.
+- `src/lib/pastedHtml.ts` turns lists pasted from Word into bullets.
 
 ## Styling
 

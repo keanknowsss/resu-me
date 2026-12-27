@@ -36,13 +36,32 @@ export type Education = {
 }
 export type Educations = Array<Education>
 
+export type DescriptionText = {
+  type: "text",
+  marks?: Array<{ type: "bold" | "italic" }>,
+  text: string,
+}
+
+export type DescriptionParagraph = { type: "paragraph", content?: Array<DescriptionText> }
+
+export type DescriptionBullets = {
+  type: "bulletList",
+  content: Array<{ type: "listItem", content: Array<DescriptionParagraph> }>,
+}
+
+/** The part of Tiptap's JSON the editor can produce. */
+export type Description = {
+  type: "doc",
+  content: Array<DescriptionParagraph | DescriptionBullets>,
+}
+
 export type Project = {
   title: string,
   role: string,
   startDate: string,
   endDate: string,
   isCurrent: boolean,
-  description: string,
+  description: Description,
 }
 export type Projects = Array<Project>
 

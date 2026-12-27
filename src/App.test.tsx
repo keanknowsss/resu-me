@@ -240,6 +240,68 @@ describe("Autosave", () => {
     expect(screen.queryByLabelText("Award")).not.toBeInTheDocument();
   });
 
+  const openSavedDescriptions = async (...descriptions: unknown[]) => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ projects: descriptions.map(description => ({ description })) })
+    );
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Projects");
+
+    return screen.findAllByRole("textbox", { name: "Description" });
+  };
+
+  it("opens a plain-text Description with one paragraph per line", async () => {
+    const [description] = await openSavedDescriptions("First line\nSecond\r\n\n  <b>Last</b>");
+
+    expect([...description.querySelectorAll("p")].map(p => p.textContent)).toEqual([
+      "First line",
+      "Second",
+      "",
+      "  <b>Last</b>",
+    ]);
+  });
+
+  it("restores the parts of a Description it can read, and blank for the rest", async () => {
+    const paragraph = (...content: unknown[]) => ({ type: "paragraph", content });
+    const unreadable = [
+      undefined,
+      null,
+      7,
+      [],
+      {},
+      { type: "doc" },
+      { type: "doc", content: "text" },
+      { type: "doc", content: [null, 5, { type: "table" }, { type: "bulletList", content: [] }] },
+      { type: "doc", content: [{ type: "bulletList", content: [null, { type: "listItem" }] }] },
+      { type: "doc", content: [paragraph({ type: "text", text: "" }, { type: "text" }, null)] },
+    ];
+    const [damaged, ...blanks] = await openSavedDescriptions(
+      {
+        type: "doc",
+        content: [
+          paragraph({ type: "text", text: "Kept", marks: [{ type: "bold" }, { type: "link" }, 3] }),
+          { type: "image" },
+          {
+            type: "bulletList",
+            content: [
+              { type: "listItem", content: [paragraph({ type: "text", text: "Bullet", marks: 1 })] },
+              "nope",
+            ],
+          },
+        ],
+      },
+      ...unreadable
+    );
+
+    expect(damaged.querySelector("p > strong")).toHaveTextContent("Kept");
+    expect(damaged.querySelectorAll("li")).toHaveLength(1);
+    expect(damaged.querySelector("li")).toHaveTextContent("Bullet");
+    expect(blanks).toHaveLength(unreadable.length);
+    for (const blank of blanks) expect(blank.textContent).toBe("");
+  });
+
   it("starts on the Sample resume when reading storage fails", async () => {
     window.localStorage.setItem(STORAGE_KEY, "{}");
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {

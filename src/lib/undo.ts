@@ -30,8 +30,8 @@ export function useUndoToast(notice: Notice | null, undo: () => void) {
   }, [notice, undo]);
 }
 
-// The browser has its own undo in these. A date input counts: it is typed into.
-const TEXT_FIELD = "textarea, input:not([type=checkbox])";
+// These have their own undo: the browser's, or the Description editor's. A date input counts: it is typed into.
+const TEXT_FIELD = "textarea, input:not([type=checkbox]), [contenteditable=true]";
 
 const isTextField = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.matches(TEXT_FIELD);

@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
 import { classic } from "@/document/classic";
 import { renderResumePdf } from "@/document/renderResumePdf";
+import { createDescription } from "@/lib/description";
 import { formatProjectDateRange } from "@/lib/project";
 import { makeResume } from "@/test/factories";
 import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
 import type { PositionedPdfText } from "@/test/pdfText";
-import type { Resume, Template } from "@/types";
+import type { Description, Project, Resume, Template } from "@/types";
 
 async function readPdf(resume: Resume, template: Template = classic) {
   return extractPdfText(await renderResumePdf(resume, template));
@@ -22,6 +23,24 @@ function findText(items: PositionedPdfText[], text: string) {
 
   return item;
 }
+
+/** The text of a Description that is one unformatted paragraph. */
+const plainText = ({ content: [paragraph] }: Description) =>
+  paragraph.type === "paragraph" ? (paragraph.content?.[0].text ?? "") : "";
+
+const text = (text: string, ...marks: Array<"bold" | "italic">) => ({
+  type: "text" as const,
+  marks: marks.map(type => ({ type })),
+  text,
+});
+
+const readProjectItems = async (project: Partial<Project>) =>
+  extractPdfTextItems(
+    await renderResumePdf(
+      makeResume({ personalInfo: { summary: "" }, projects: [project] }),
+      classic
+    )
+  );
 
 describe("Resume document", () => {
   it("draws Classic on Letter Pages", async () => {
@@ -282,8 +301,9 @@ describe("Resume document", () => {
             role: "Campaign Lead",
             startDate: "2022-01-01",
             endDate: "2022-11-01",
-            description:
-              "Directed the integrated launch of a flagship SaaS platform.",
+            description: createDescription(
+              "Directed the integrated launch of a flagship SaaS platform."
+            ),
           },
           {
             title: "Executive Thought Leadership Program",
@@ -291,8 +311,9 @@ describe("Resume document", () => {
             startDate: "2023-03-01",
             endDate: "",
             isCurrent: true,
-            description:
-              "Built a repeatable thought-leadership engine for C-suite clients.",
+            description: createDescription(
+              "Built a repeatable thought-leadership engine for C-suite clients."
+            ),
           },
         ],
       })
@@ -343,7 +364,7 @@ describe("Resume document", () => {
               role: "Campaign Lead",
               startDate: "2022-01-01",
               endDate: "2022-11-01",
-              description: "",
+              description: createDescription(),
             },
           ],
         }),
@@ -372,7 +393,7 @@ describe("Resume document", () => {
               role: "Campaign Lead",
               startDate: "2022-01-01",
               endDate: "2022-11-01",
-              description: "",
+              description: createDescription(),
             },
           ],
         }),
@@ -395,6 +416,89 @@ describe("Resume document", () => {
     );
 
     expect(Math.abs(date.baseline - firstLine.baseline)).toBeLessThan(1);
+  });
+
+  it("draws a Project Description's bold, italic and bullets in reading order", async () => {
+    const items = await readProjectItems({
+      description: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              text("Plain words, "),
+              text("bold words, ", "bold"),
+              text("italic words, ", "italic"),
+              text("both at once.", "bold", "italic"),
+            ],
+          },
+          {
+            type: "bulletList",
+            content: [
+              { type: "listItem", content: [{ type: "paragraph", content: [text("First bullet")] }] },
+              { type: "listItem", content: [{ type: "paragraph", content: [text("Second bullet", "bold")] }] },
+            ],
+          },
+          { type: "paragraph", content: [text("After the bullets")] },
+        ],
+      },
+    });
+    const start = items.findIndex(item => item.text.startsWith("Plain words"));
+    const regular = findText(items, "Lead Engineer").font;
+    const bold = findText(items, "Difference Engine").font;
+
+    expect(bold).not.toBe(regular);
+    expect(
+      items.slice(start).map(item => [item.text.trim(), item.font])
+    ).toEqual([
+      ["Plain words,", regular],
+      ["bold words,", bold],
+      ["italic words,", expect.stringMatching(/Rubik-Italic$/)],
+      ["both at once.", expect.stringMatching(/Rubik-BoldItalic$/)],
+      ["•", regular],
+      ["First bullet", regular],
+      ["•", regular],
+      ["Second bullet", bold],
+      ["After the bullets", regular],
+    ]);
+  });
+
+  it("counts a Description with no visible text as empty", async () => {
+    const invisible: Description = {
+      type: "doc",
+      content: [
+        { type: "paragraph", content: [text("  \u00a0", "bold")] },
+        { type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph" }] }] },
+      ],
+    };
+    const { text: pdfText } = await readPdf(
+      makeResume({
+        personalInfo: { summary: "" },
+        projects: [{ title: "", role: "", startDate: "", endDate: "", description: invisible }],
+      })
+    );
+
+    expect(pdfText).not.toContain("PROJECTS");
+    expect(pdfText).not.toContain("•");
+  });
+
+  it("leaves empty bullets out and keeps a blank line between paragraphs", async () => {
+    const { content: lines } = createDescription("Above\n\nBelow");
+    const bullet = (...content: ReturnType<typeof text>[]) => ({
+      type: "listItem" as const,
+      content: [{ type: "paragraph" as const, content }],
+    });
+    const items = await readProjectItems({
+      description: {
+        type: "doc",
+        content: [...lines, { type: "bulletList", content: [bullet(), bullet(text("Filled"))] }],
+      },
+    });
+    const gap = findText(items, "Above").baseline - findText(items, "Below").baseline;
+
+    // Two lines of 1.15em text at 1.2, as in resume.html.
+    expect(gap).toBeCloseTo(2 * 1.2 * 1.15 * 7.2, 0);
+    expect(items.filter(item => item.text === "•")).toHaveLength(1);
   });
 
   it("renders Strengths with numbered badges 1 to 3", async () => {
@@ -467,7 +571,7 @@ describe("Resume document", () => {
       entry.title,
       formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent),
       entry.role,
-      entry.description,
+      plainText(entry.description),
     ]);
     const strengthFields = strengths.flatMap((entry, index) => [
       String(index + 1),

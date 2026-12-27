@@ -14,6 +14,9 @@ export type PositionedPdfText = {
   left: number;
   right: number;
   baseline: number;
+  /** The embedded font's name, such as "AAAAAA+Rubik-Italic". The prefix tells
+   * the upright weights apart, whose files all have the same name. */
+  font: string;
 };
 
 /**
@@ -60,7 +63,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
  * assert where the Template puts things.
  */
 export async function extractPdfTextItems(bytes: Uint8Array): Promise<PositionedPdfText[]> {
-  const loadingTask = getDocument({ data: bytes });
+  const loadingTask = getDocument({ data: bytes, fontExtraProperties: true });
   const document = await loadingTask.promise;
   const items: PositionedPdfText[] = [];
 
@@ -68,6 +71,8 @@ export async function extractPdfTextItems(bytes: Uint8Array): Promise<Positioned
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent();
+      // Reading the operators is what loads the fonts.
+      await page.getOperatorList();
 
       for (const item of content.items) {
         if (!isTextItem(item) || !item.str.trim()) continue;
@@ -79,6 +84,7 @@ export async function extractPdfTextItems(bytes: Uint8Array): Promise<Positioned
           left,
           right: left + item.width,
           baseline: item.transform[5],
+          font: page.commonObjs.get(item.fontName).name,
         });
       }
 

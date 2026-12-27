@@ -1,3 +1,4 @@
+import { createDescription } from "@/lib/description";
 import type {
   Achievements,
   Certifications,
@@ -96,7 +97,7 @@ export const projects: Projects = [
     startDate: "2022-01-01",
     endDate: "2022-11-01",
     isCurrent: false,
-    description: `Directed the integrated launch of a flagship SaaS platform across paid, earned and owned channels. Coordinated 40+ press briefings and a nine-city analyst tour, delivering 62 million impressions and a 28% lift in qualified pipeline.`,
+    description: createDescription(`Directed the integrated launch of a flagship SaaS platform across paid, earned and owned channels. Coordinated 40+ press briefings and a nine-city analyst tour, delivering 62 million impressions and a 28% lift in qualified pipeline.`),
   },
   {
     title: "Executive Thought Leadership Program",
@@ -104,7 +105,7 @@ export const projects: Projects = [
     startDate: "2023-03-01",
     endDate: "",
     isCurrent: true,
-    description: `Built a repeatable thought-leadership engine for C-suite clients spanning op-eds, keynote preparation and LinkedIn cadence. Published 24 bylines in tier-one outlets and tripled executive follower growth within twelve months.`,
+    description: createDescription(`Built a repeatable thought-leadership engine for C-suite clients spanning op-eds, keynote preparation and LinkedIn cadence. Published 24 bylines in tier-one outlets and tripled executive follower growth within twelve months.`),
   },
 ];
 

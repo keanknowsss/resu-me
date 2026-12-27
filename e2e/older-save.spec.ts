@@ -112,11 +112,7 @@ test("keeps all the text of an older save, in the Forms and the Export", async (
   await page.reload();
 
   const { personalInfo, workExperience, education, projects } = olderSave;
-  // #50: the Form hides a filled LinkedIn or Website, so only the Export shows them.
-  const shownInForm = Object.entries(personalInfo)
-    .filter(([key]) => key !== "linkedIn" && key !== "website")
-    .map(([, value]) => value);
-  await expectValues(page, "Personal Information", shownInForm);
+  await expectValues(page, "Personal Information", Object.values(personalInfo));
   // Work Experience has no Location input, so only the Export can show it.
   await expectValues(
     page,

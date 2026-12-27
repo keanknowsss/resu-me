@@ -108,6 +108,8 @@ test.describe("Undo", () => {
 
   // Removing a LinkedIn shows no toast, so the floating bar undoes it.
   test("brings back a removed LinkedIn and focuses it", async ({ page }) => {
+    // Cleared, so only the LinkedIn added here has a Remove button.
+    await confirmClear(page);
     await page.getByRole("button", { name: "Add LinkedIn" }).click();
     const linkedIn = page.getByLabel("LinkedIn");
     await linkedIn.fill(testPersonalInfo.linkedIn);

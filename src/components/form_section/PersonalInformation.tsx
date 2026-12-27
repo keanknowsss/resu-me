@@ -11,9 +11,9 @@ const PersonalInformation = () => {
   const [hasLinkedIn, setHasLinkedIn] = useState<boolean>(false);
   const [hasWebsite, setHasWebsite] = useState<boolean>(false);
 
-  // An Undo can point at a hidden field, which must be shown to be focused.
-  if (undoneField === "linkedin" && !hasLinkedIn) setHasLinkedIn(true);
-  if (undoneField === "website" && !hasWebsite) setHasWebsite(true);
+  // A field with a value is shown, as is one an Undo points at, to be focused.
+  if ((personalInfo.linkedIn || undoneField === "linkedin") && !hasLinkedIn) setHasLinkedIn(true);
+  if ((personalInfo.website || undoneField === "website") && !hasWebsite) setHasWebsite(true);
 
   function updatePersonalInfo(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;

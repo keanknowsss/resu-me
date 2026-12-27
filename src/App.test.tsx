@@ -595,7 +595,6 @@ describe("Clear", () => {
     async field => {
       const user = userEvent.setup();
       renderApp();
-      await user.click(screen.getByRole("button", { name: `Add ${field}` }));
 
       await confirmClear(user);
 
@@ -910,14 +909,13 @@ describe("Undo", () => {
   });
 
   it.each([
-    ["LinkedIn", "linkedin.com/in/johnsmith"],
-    ["Website", "johnsmithcomms.com"],
-  ])("brings back a removed %s, shown and focused", async (label, value) => {
+    ["LinkedIn", "linkedin.com/in/johnsmith", 0],
+    ["Website", "johnsmithcomms.com", 1],
+  ])("brings back a removed %s, shown and focused", async (label, value, index) => {
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole("button", { name: `Add ${label}` }));
-    await user.click(removeButtons()[0]);
+    await user.click(removeButtons()[index]);
     await open(user, "Skills");
     await user.click(undoButton());
 
@@ -1043,8 +1041,8 @@ describe("Toasts", () => {
 
     await user.type(screen.getByLabelText("First Name"), "ny");
     await user.tab();
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
     await user.click(screen.getByRole("button", { name: "Add LinkedIn" }));
-    await user.click(screen.getByRole("button", { name: "Remove" }));
     await open(user, "Projects");
     await user.click(
       screen.getAllByLabelText("I currently work on this project")[0]

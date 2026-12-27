@@ -49,7 +49,7 @@ Menu button, and `FormSection.tsx` to its component.
 
 **Templates.** Each Template is one declaration of the `Template` type in `src/types/index.ts`: id,
 name, Page size in points, the Sections (in Menu order) and fields it uses, and its document (ADR
-0003). Classic is in `src/document/classic.ts` and Slate in `src/document/slate.ts`. `TEMPLATES` in
+0003). They are `classic.ts`, `slate.ts` and `accent.ts` in `src/document/`. `TEMPLATES` in
 `src/lib/template.ts` lists them for the Template picker. `useResumeContext()` gives the Template in
 use as `template`.
 
@@ -69,10 +69,35 @@ use as `template`.
   bundle.
 - Classic's document is `src/document/ResumeDocument.tsx` and Slate's is `SlateDocument.tsx`. What
   they share is in `DescriptionContent.tsx` and `content.ts`.
+- Accent is Slate's layout with other styles. `AccentDocument.tsx` draws `SlateDocument` with
+  `overrides`, which replace whole styles of Slate's and add the rule under the name. So a change to
+  Slate's document or declaration changes Accent too.
 - react-pdf counts a node's bottom margin, and mistakes flexbox `gap`, when it breaks Pages. In
   Slate, space Sections from above.
 - react-pdf loses lines when a node with `wrap={false}` is taller than a Page, and when it splits a
   View holding a Text with a `minHeight`. Slate lets only an Entry that may not fit wrap.
+
+**Adding a Template** needs no change to the Menu, Forms, Preview, Export or picker:
+
+- its declaration, `src/document/<id>.ts`
+- its document, or, on a layout there already is, style overrides like Accent's
+- an entry in `TEMPLATES`
+- a name in `FIELD_NAMES` for each field it leaves out that another uses
+- tests: the PDF (`src/test/document/`), `e2e/`, and its name in `TemplateName` in `e2e/helpers.ts`
+
+**Adding a field** touches these:
+
+- `src/types/index.ts`, and the Sample resume in `src/constants/init.ts`
+- its Section's entry factory in `src/lib/`, or `createPersonalInfo`. `loadResume` restores only the
+  fields the factory's blank has.
+- `src/lib/autosave.ts`, to convert older saves if a field changes type. `restoreFields` there takes
+  a list to hold strings and an object to be a Description, so any other list or object needs its
+  own code.
+- the Form, which shows the field only if `useTemplateFields` says so
+- the declaration and the document of each Template that uses it, and `content.ts` if the field
+  alone should make an Entry show
+- `FIELD_NAMES`, if a Template leaves it out
+- tests: `src/test/factories.ts`, the Form, the PDF text and `e2e/`
 
 **Adding a Section** touches all of these:
 
@@ -107,10 +132,10 @@ import would put it in the main bundle.
 - Tailwind v4 has no `tailwind.config.js`; the theme is in `src/assets/App.css` and
   the root font in `src/assets/index.css`.
 - Template documents are styled with react-pdf style objects in points, not Tailwind. The fonts in
-  `src/assets/fonts/` are Rubik for Classic (licence `OFL.txt`) and Istok Web for Slate
+  `src/assets/fonts/` are Rubik for Classic (licence `OFL.txt`) and Istok Web for Slate and Accent
   (`OFL-IstokWeb.txt`).
-- `templates/resume.html` is Classic's visual reference and `resume_2.html` Slate's. Tests read
-  `resume.html`, so don't move it.
+- `templates/resume.html` is Classic's visual reference, `resume_2.html` Slate's and
+  `resume_3.html` Accent's. Tests read `resume.html`, so don't move it.
 - shadcn/ui primitives go in `src/components/ui/`. Replace the lucide icons they come with:
   `lucide-react` is not installed, and the app's icons are FontAwesome.
 

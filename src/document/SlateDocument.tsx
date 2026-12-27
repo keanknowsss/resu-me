@@ -255,6 +255,26 @@ const styles = StyleSheet.create({
   },
 });
 
+type ReplaceableStyle =
+  | "nameBlock"
+  | "professionBlock"
+  | "profession"
+  | "contact"
+  | "band"
+  | "columnSectionGap"
+  | "links"
+  | "columnBody"
+  | "summary"
+  | "sectionGap"
+  | "sectionTitle";
+
+/**
+ * The styles another Template on this layout may replace, each as a whole, and a
+ * rule under the name block, which Slate has none of. The others are read from
+ * `styles` directly, so read one from `look` before adding it here.
+ */
+export type SlateStyles = Partial<Record<ReplaceableStyle | "rule", Styles[string]>>;
+
 /**
  * Lets a word too long for its line, such as an email address, wrap after
  * punctuation or every `length` letters. No hyphen is added, so it reads as typed.
@@ -347,17 +367,19 @@ function Section({
   entries,
   entryStyle,
   spaced,
+  look,
 }: {
   title: string;
   entries: EntryParts[];
   entryStyle: Styles[string];
   spaced: boolean;
+  look: SlateStyles;
 }) {
   return entries.map(({ head, body, tall }, index) => {
     const first = index === 0;
-    const above = first && spaced ? styles.sectionGap : {};
+    const above = first && spaced ? look.sectionGap : {};
     const below = index === entries.length - 1 ? {} : entryStyle;
-    const heading = first && <Text style={styles.sectionTitle}>{title}</Text>;
+    const heading = first && <Text style={look.sectionTitle}>{title}</Text>;
 
     return tall ? (
       <Fragment key={index}>
@@ -470,7 +492,13 @@ function projectParts(entry: Project, pageHeight: number): EntryParts {
   };
 }
 
-export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
+export function SlateDocument({
+  resume,
+  pageSize,
+  overrides,
+}: TemplateDocumentProps & { overrides?: SlateStyles }) {
+  // Slate's styles, with those of a Template that shares its layout.
+  const look = { ...styles, ...overrides };
   const { personalInfo, workExperience, education, projects, skills, languages } = resume;
   const nameParts = [personalInfo.firstName, personalInfo.middleName, personalInfo.lastName];
   const contact = [
@@ -521,21 +549,23 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
         <View style={styles.columnBackground} fixed />
 
         <View style={styles.column}>
-          <View style={styles.nameBlock}>
+          <View style={look.nameBlock}>
             {hasName(personalInfo) && (
               <Text style={styles.name} hyphenationCallback={wrapName}>
                 {nameParts.filter(Boolean).join("\n")}
               </Text>
             )}
           </View>
-          <View style={styles.professionBlock}>
+          <View style={look.professionBlock}>
             {personalInfo.jobTitle && (
-              <Text style={styles.profession} hyphenationCallback={wrapText}>
+              <Text style={look.profession} hyphenationCallback={wrapText}>
                 {personalInfo.jobTitle}
               </Text>
             )}
           </View>
-          <View style={styles.contact}>
+          {/* Not an empty View in Slate, which would still be written to its PDF. */}
+          {overrides?.rule && <View style={overrides.rule} />}
+          <View style={look.contact}>
             {contact.map((line, index) => (
               <Text
                 key={index}
@@ -549,10 +579,10 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
 
           {links.length > 0 && (
             <View>
-              <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
+              <Text style={look.band} minPresenceAhead={HEADING_PRESENCE}>
                 Portfolios and Profiles
               </Text>
-              <View style={styles.links}>
+              <View style={look.links}>
                 {links.map((link, index) => (
                   <View key={index} style={styles.link} wrap={false}>
                     <Text style={styles.linkBullet}>•</Text>
@@ -566,11 +596,11 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
           )}
 
           {skillGroups.length > 0 && (
-            <View style={links.length > 0 ? styles.columnSectionGap : {}}>
-              <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
+            <View style={links.length > 0 ? look.columnSectionGap : {}}>
+              <Text style={look.band} minPresenceAhead={HEADING_PRESENCE}>
                 Skills
               </Text>
-              <View style={styles.columnBody}>
+              <View style={look.columnBody}>
                 {skillGroups.map(({ category, labels }, index) => (
                   <Text
                     key={category}
@@ -587,12 +617,12 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
 
           {languageLines.length > 0 && (
             <View
-              style={links.length > 0 || skillGroups.length > 0 ? styles.columnSectionGap : {}}
+              style={links.length > 0 || skillGroups.length > 0 ? look.columnSectionGap : {}}
             >
-              <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
+              <Text style={look.band} minPresenceAhead={HEADING_PRESENCE}>
                 Languages
               </Text>
-              <View style={styles.columnBody}>
+              <View style={look.columnBody}>
                 {languageLines.map((line, index) => (
                   <Text
                     key={index}
@@ -609,13 +639,18 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
 
         <View style={[styles.main, { width: pageSize.width - COLUMN_WIDTH }]}>
           {personalInfo.summary && (
-            <Text style={styles.summary} hyphenationCallback={wrapMain}>
+            <Text style={look.summary} hyphenationCallback={wrapMain}>
               {personalInfo.summary}
             </Text>
           )}
 
           {sections.map((section, index) => (
-            <Section key={section.title} {...section} spaced={index > 0} />
+            <Section
+              key={section.title}
+              {...section}
+              spaced={index > 0}
+              look={look}
+            />
           ))}
         </View>
       </Page>

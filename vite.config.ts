@@ -16,6 +16,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
+    // Longer than the wait for the Description editor in src/test/setup.ts.
+    testTimeout: 30000,
     server: {
       deps: {
         // react-fontawesome imports its core package.json without an import

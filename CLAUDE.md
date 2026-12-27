@@ -49,14 +49,14 @@ Menu button, and `FormSection.tsx` to its component.
 
 **Templates.** Each Template is one declaration of the `Template` type in `src/types/index.ts`: id,
 name, Page size in points, the Sections (in Menu order) and fields it uses, and its document (ADR
-0003). Classic, in `src/document/classic.ts`, is the only one so far. `TEMPLATES` in
+0003). Classic is in `src/document/classic.ts` and Slate in `src/document/slate.ts`. `TEMPLATES` in
 `src/lib/template.ts` lists them for the Template picker. `useResumeContext()` gives the Template in
 use as `template`.
 
 - `src/lib/template.ts` saves the choice to `localStorage` at once, apart from the Resume. The picker
   opens first only when neither is saved; a saved Resume without a choice opens in Classic.
 - `useChooseTemplate`, in the same file, saves the choice and closes the picker. A different Template clears the Undo history, and `undo()` does
-  nothing while the picker is open.
+  nothing while the picker is open. Personal Information opens if the Template lacks the open Form.
 - The Menu lists only the Template's Sections. Forms ask `useTemplateFields` in `src/lib/template.ts`
   whether to show a field.
 - `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes. `drawResumePages.ts` draws them
@@ -64,7 +64,12 @@ use as `template`.
   as the Export (ADR 0002). All use the Template's Page size.
 - `loadDocument` imports the document on demand. A static import would put react-pdf in the main
   bundle.
-- Classic's document is `src/document/ResumeDocument.tsx`.
+- Classic's document is `src/document/ResumeDocument.tsx` and Slate's is `SlateDocument.tsx`. What
+  they share is in `DescriptionContent.tsx` and `content.ts`.
+- react-pdf counts a node's bottom margin, and mistakes flexbox `gap`, when it breaks Pages. In
+  Slate, space Sections from above.
+- react-pdf loses lines when a node with `wrap={false}` is taller than a Page, and when it splits a
+  View holding a Text with a `minHeight`. Slate lets only an Entry that may not fit wrap.
 
 **Adding a Section** touches all of these:
 
@@ -73,8 +78,7 @@ use as `template`.
 - `loadResume` in `src/lib/autosave.ts`, `clearResume`, and `ENTRY_KINDS` in `src/lib/entries.ts`
 - the Form (`useEntries` handles adding, editing and removing Entries, and `useTemplateFields` hides fields),
   `FormSection.tsx` and `Sidebar.tsx`
-- tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/ResumeDocument.test.ts`)
-  and `e2e/`
+- tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/`) and `e2e/`
 
 **Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field, except a
 Description (below). Its optional `setShow` prop adds a "Remove" link, for fields the user can take
@@ -98,9 +102,11 @@ import would put it in the main bundle.
 
 - Tailwind v4 has no `tailwind.config.js`; the theme is in `src/assets/App.css` and
   the root font in `src/assets/index.css`.
-- Template documents are styled with react-pdf style objects in points, not Tailwind. Classic's
-  fonts are the Rubik files in `src/assets/fonts/`.
-- `templates/resume.html` is Classic's visual reference. Tests read it, so don't move it.
+- Template documents are styled with react-pdf style objects in points, not Tailwind. The fonts in
+  `src/assets/fonts/` are Rubik for Classic (licence `OFL.txt`) and Istok Web for Slate
+  (`OFL-IstokWeb.txt`).
+- `templates/resume.html` is Classic's visual reference and `resume_2.html` Slate's. Tests read
+  `resume.html`, so don't move it.
 - shadcn/ui primitives go in `src/components/ui/`. Replace the lucide icons they come with:
   `lucide-react` is not installed, and the app's icons are FontAwesome.
 

@@ -176,6 +176,7 @@ export function useResumeState(
     setState(current => ({
       ...current,
       ...(template !== current.template && { template, edit: null, history: [] }),
+      form: current.form in template.sections ? current.form : "personalInfo",
       picking: false,
     }));
   }, []);

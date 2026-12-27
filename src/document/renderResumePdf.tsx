@@ -8,10 +8,12 @@ export async function renderResumePdf(
   resume: Resume,
   template: Template
 ): Promise<Uint8Array> {
-  const [{ pdf }, TemplateDocument] = await Promise.all([
+  const [{ pdf, Font }, TemplateDocument] = await Promise.all([
     import("@react-pdf/renderer"),
     template.loadDocument(),
   ]);
+  // Words are never hyphenated, in any Template.
+  Font.registerHyphenationCallback(word => [word]);
   const blob = await pdf(
     <TemplateDocument resume={resume} pageSize={template.pageSize} />
   ).toBlob();

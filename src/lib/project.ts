@@ -1,20 +1,6 @@
 import { createDescription } from "@/lib/description";
+import { formatMonthYear, formatRange } from "@/lib/date";
 import type { Project } from "@/types";
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
 
 /** Keeps a Title to a few lines beside the dates in Classic. */
 export const PROJECT_TITLE_MAX_LENGTH = 80;
@@ -41,23 +27,12 @@ export function todayAsDateValue(now: Date = new Date()): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-function formatMonthYear(date: string): string {
-  const year = date.substring(0, 4);
-  const month = MONTHS[Number(date.substring(5, 7)) - 1];
-
-  return month ? `${month} ${year}` : year;
-}
-
 export function formatProjectDateRange(
   startDate: string,
   endDate: string,
   isCurrent: boolean
 ): string {
-  const start = formatMonthYear(startDate);
-
-  if (isCurrent) return `${start} - Present`;
-
-  const end = formatMonthYear(endDate);
-
-  return end ? `${start} - ${end}` : start;
+  return formatRange(startDate, endDate, isCurrent, date =>
+    formatMonthYear(date, month => month.slice(0, 3))
+  );
 }

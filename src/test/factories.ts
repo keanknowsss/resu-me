@@ -24,6 +24,13 @@ export type PartialResume = {
   achievements?: Array<Partial<Achievement>>;
 };
 
+/** One run of a Description's text. */
+export const textRun = (text: string, ...marks: Array<"bold" | "italic">) => ({
+  type: "text" as const,
+  marks: marks.map(type => ({ type })),
+  text,
+});
+
 export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): PersonalInfo {
   return {
     firstName: "Ada",

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
+import { createBulletedDescription } from "@/lib/description";
 
 // The picker's own tests cover its pictures, which jsdom can't draw.
 vi.mock("@/document/renderResumePdf", () => ({ renderResumePdf: vi.fn() }));
@@ -222,8 +223,8 @@ describe("Autosave", () => {
     await open("Work Experience");
     expect(screen.getAllByLabelText("Job Title").map(el => (el as HTMLInputElement).value))
       .toEqual(["", "Developer", ""]);
-    expect(screen.getByLabelText("Responsibility 1")).toHaveValue("Shipped it");
-    expect(screen.queryByLabelText("Responsibility 2")).not.toBeInTheDocument();
+    const descriptions = await screen.findAllByRole("textbox", { name: "Description" });
+    expect(descriptions.map(el => el.textContent)).toEqual(["", "", "Shipped it"]);
 
     await open("Educational Background");
     expect(screen.queryByLabelText("Program")).not.toBeInTheDocument();
@@ -238,6 +239,74 @@ describe("Autosave", () => {
     expect(screen.getByText("Welding")).toBeInTheDocument();
     await open("Achievements");
     expect(screen.queryByLabelText("Award")).not.toBeInTheDocument();
+  });
+
+  const openSaved = async (saved: object, form: string) => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)(form);
+
+    return screen.findAllByRole("textbox", { name: "Description" });
+  };
+
+  /** Each paragraph's text, marked when it sits in a bullet. */
+  const lines = (description: HTMLElement) =>
+    [...description.querySelectorAll("p")].map(p =>
+      p.closest("li") ? `- ${p.textContent}` : p.textContent
+    );
+
+  it("turns older Responsibilities into bullets, with Highlights below them", async () => {
+    const [first, onlyBullets, onlyText] = await openSaved(
+      {
+        workExperience: [
+          { responsibilities: ["Led a team", "  ", "", "Shipped"], highlights: "Grew\n\nfast" },
+          { responsibilities: ["Mentored"], highlights: "" },
+          { highlights: "Only this" },
+        ],
+      },
+      "Work Experience"
+    );
+
+    expect(lines(first)).toEqual(["- Led a team", "- Shipped", "Grew", "", "fast"]);
+    expect(lines(onlyBullets)).toEqual(["- Mentored"]);
+    expect(lines(onlyText)).toEqual(["Only this"]);
+  });
+
+  it("turns an Education's older Highlights into paragraphs", async () => {
+    const [first, malformed] = await openSaved(
+      { education: [{ highlights: "Honours\nDean's list" }, { highlights: 7 }] },
+      "Educational Background"
+    );
+
+    expect(lines(first)).toEqual(["Honours", "Dean's list"]);
+    expect(lines(malformed)).toEqual([""]);
+  });
+
+  it("turns the older fields into the Description when the saved one is malformed", async () => {
+    const [description] = await openSaved(
+      {
+        workExperience: [
+          { description: 7, responsibilities: ["Led a team"], highlights: "Grew fast" },
+        ],
+      },
+      "Work Experience"
+    );
+
+    expect(lines(description)).toEqual(["- Led a team", "Grew fast"]);
+  });
+
+  it("leaves a saved Description as it is", async () => {
+    const [description] = await openSaved(
+      {
+        workExperience: [
+          { description: createBulletedDescription(["Kept"], "Also kept"), highlights: "Stale" },
+        ],
+      },
+      "Work Experience"
+    );
+
+    expect(lines(description)).toEqual(["- Kept", "Also kept"]);
   });
 
   const openSavedDescriptions = async (...descriptions: unknown[]) => {
@@ -571,7 +640,6 @@ describe("Undo", () => {
     ["Projects", "Add Another Project", "Title"],
     ["Certifications", "Add Another Certification", "Issuer"],
     ["Achievements", "Add Another Achievement", "Award"],
-    ["Work Experience", "Add Responsibility", /^Responsibility /],
   ])("reverts an add in %s (%s)", async (form, button, label) => {
     const user = userEvent.setup();
     renderApp();
@@ -586,10 +654,9 @@ describe("Undo", () => {
   });
 
   it.each([
-    ["an Entry", "Work Experience", 0, "Employer"],
-    ["a Responsibility", "Work Experience", 1, /^Responsibility /],
-    ["an Entry", "Strengths", 0, "Title"],
-  ])("reverts the removal of %s in %s", async (_, form, index, label) => {
+    ["Work Experience", 0, "Employer"],
+    ["Strengths", 0, "Title"],
+  ])("reverts the removal of an Entry in %s", async (form, index, label) => {
     const user = userEvent.setup();
     renderApp();
     await open(user, form);
@@ -725,17 +792,6 @@ describe("Undo", () => {
     expect(firstName).toHaveFocus();
   });
 
-  it("focuses a Responsibility it brings back", async () => {
-    const user = userEvent.setup();
-    renderApp();
-    await open(user, "Work Experience");
-
-    await user.click(removeButtons()[1]);
-    await user.click(undoButton());
-
-    expect(screen.getAllByLabelText("Responsibility 1")[0]).toHaveFocus();
-  });
-
   it("keeps an edit as one Action when the window is left midway", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -817,7 +873,6 @@ describe("Toasts", () => {
     ["Projects", "Add Another Project", "Added project"],
     ["Certifications", "Add Another Certification", "Added certification"],
     ["Achievements", "Add Another Achievement", "Added achievement"],
-    ["Work Experience", "Add Responsibility", "Added responsibility"],
   ])("announces an add in %s (%s), with no Undo", async (form, button, text) => {
     const user = userEvent.setup();
     renderApp();
@@ -849,7 +904,6 @@ describe("Toasts", () => {
 
   it.each([
     ["Work Experience", 0, "Work experience removed", "Employer"],
-    ["Work Experience", 1, "Responsibility removed", /^Responsibility /],
     ["Educational Background", 0, "Education removed", "Program"],
     ["Projects", 0, "Project removed", "Title"],
     ["Strengths", 0, "Strength removed", "Title"],

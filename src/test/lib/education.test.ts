@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createDescription } from "@/lib/description";
 import { createEducationEntry } from "@/lib/education";
 
 describe("createEducationEntry", () => {
@@ -10,7 +11,7 @@ describe("createEducationEntry", () => {
       startDate: "",
       endDate: "",
       isCurrent: false,
-      highlights: "",
+      description: createDescription(),
     });
   });
 

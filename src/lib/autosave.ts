@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createAchievementEntry } from "@/lib/achievement";
 import { createCertificationEntry } from "@/lib/certification";
-import { restoreDescription } from "@/lib/description";
+import { createBulletedDescription, restoreDescription } from "@/lib/description";
 import { createEducationEntry } from "@/lib/education";
 import { createWorkExperienceEntry } from "@/lib/experience";
 import { createPersonalInfo } from "@/lib/personalInfo";
@@ -16,6 +16,13 @@ const SAVE_DELAY_MS = 500;
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
 
+// Older saves have Responsibilities and Highlights where the Description now is.
+const fromOlderFields = ({ responsibilities, highlights }: Record<string, unknown>) =>
+  createBulletedDescription(
+    strings(responsibilities),
+    typeof highlights === "string" ? highlights : ""
+  );
+
 // Keeps the saved fields that have the blank value's type, so the factory fills
 // the rest and no Form meets a value it can't show.
 function restoreFields<T extends object>(
@@ -27,9 +34,12 @@ function restoreFields<T extends object>(
   const fields = Object.entries(blank).flatMap(([key, fallback]) => {
     const value = source[key];
 
-    if (Array.isArray(fallback)) return [[key, strings(value)]];
     // The only field that holds an object is a Description.
-    if (typeof fallback === "object") return [[key, restoreDescription(value)]];
+    if (typeof fallback === "object") {
+      const readable = isRecord(value) || typeof value === "string";
+
+      return [[key, restoreDescription(readable ? value : fromOlderFields(source))]];
+    }
 
     return typeof value === typeof fallback ? [[key, value]] : [];
   });

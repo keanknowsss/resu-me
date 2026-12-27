@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  exportPdfBytes,
   fillPersonalInfo,
   fillWorkExperienceEntry,
   previewPane,
@@ -18,15 +18,6 @@ async function exportResume(page: Page) {
   await page.getByRole("button", { name: EXPORT_BUTTON }).click();
 
   return download;
-}
-
-async function readDownloadedPdf(page: Page) {
-  const download = await exportResume(page);
-  const path = await download.path();
-
-  if (!path) throw new Error("Playwright did not save the downloaded PDF.");
-
-  return extractPdfText(new Uint8Array(await readFile(path)));
 }
 
 test.describe("Export", () => {
@@ -100,7 +91,6 @@ test.describe("Export", () => {
     page,
   }) => {
     const entry = testWorkExperience[0];
-    const responsibility = entry.responsibilities?.[0] ?? "";
 
     await waitForPreview(page);
     await fillPersonalInfo(page, testPersonalInfo);
@@ -108,10 +98,7 @@ test.describe("Export", () => {
     await page.getByRole("button", { name: "Work Experience" }).click();
     await fillWorkExperienceEntry(page, 0, entry);
 
-    await page.getByRole("button", { name: "Add Responsibility" }).first().click();
-    await page.locator("#responsibility-0-4").fill(responsibility);
-
-    const { text } = await readDownloadedPdf(page);
+    const { text } = await extractPdfText(await exportPdfBytes(page));
 
     expect(text).toContain("ALEXANDRIA RUTH CHEN");
     expect(text).toContain(testPersonalInfo.jobTitle);
@@ -122,7 +109,6 @@ test.describe("Export", () => {
     expect(text).toContain(entry.jobTitle);
     expect(text).toContain(entry.employer);
     expect(text).toContain("2021 - 2024");
-    expect(text).toContain(responsibility);
-    expect(text).toContain(entry.highlights ?? "");
+    expect(text).toContain(entry.description);
   });
 });

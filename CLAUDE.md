@@ -71,7 +71,7 @@ use as `template`.
 - `src/types/index.ts`, the Sample resume in `src/constants/init.ts`, and an entry factory in `src/lib/`
 - the declaration and the document of each Template that uses it
 - `loadResume` in `src/lib/autosave.ts`, `clearResume`, and `ENTRY_KINDS` in `src/lib/entries.ts`
-- the Form (`useEntries` handles adding and removing Entries, and `useTemplateFields` hides fields),
+- the Form (`useEntries` handles adding, editing and removing Entries, and `useTemplateFields` hides fields),
   `FormSection.tsx` and `Sidebar.tsx`
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/ResumeDocument.test.ts`)
   and `e2e/`
@@ -80,14 +80,18 @@ use as `template`.
 Description (below). Its optional `setShow` prop adds a "Remove" link, for fields the user can take
 away.
 
-**Descriptions.** A Project's Description is a `Description`: the part of Tiptap's JSON for paragraphs,
-bullets, bold and italic. Edit it with `src/components/DescriptionInput.tsx`, which loads Tiptap
-(`DescriptionEditor.tsx`) on demand; a static import would put it in the main bundle.
+**Descriptions.** A work experience, Education or Project Entry has a `Description`: the part of
+Tiptap's JSON for paragraphs, bullets, bold and italic. Edit it with
+`src/components/DescriptionInput.tsx`, which loads Tiptap (`DescriptionEditor.tsx`) on demand; a static
+import would put it in the main bundle.
 
 - A value from outside, such as an Undo, gets a new editor, so the editor's own undo history starts over.
 - `restoreDescription` in `src/lib/description.ts` drops what the editor can't show and turns older plain
-  text into paragraphs. In the same file, `createDescription` makes one from plain text.
+  text into paragraphs. In the same file, `createDescription` makes one from plain text and
+  `createBulletedDescription` one with bullets above that text.
 - `descriptionHasText`, also there, decides whether one is empty.
+- `loadResume` in `src/lib/autosave.ts` converts an older save's Responsibilities and Highlights into a
+  Description.
 - `src/lib/pastedHtml.ts` turns lists pasted from Word into bullets.
 
 ## Styling

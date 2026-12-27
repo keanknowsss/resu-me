@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import WorkExperience from "@/components/form_section/WorkExperience";
+import { createDescription } from "@/lib/description";
 import { renderWithResume } from "@/test/render";
 
 describe("WorkExperience", () => {
@@ -29,8 +30,8 @@ describe("WorkExperience", () => {
     const user = userEvent.setup();
     renderWithResume(<WorkExperience />, {
       workExperience: [
-        { employer: "First Co", responsibilities: [] },
-        { employer: "Second Co", responsibilities: [] },
+        { employer: "First Co" },
+        { employer: "Second Co" },
       ],
     });
 
@@ -46,7 +47,7 @@ describe("WorkExperience", () => {
   it("returns the add button label after removing the last entry", async () => {
     const user = userEvent.setup();
     renderWithResume(<WorkExperience />, {
-      workExperience: [{ responsibilities: [] }],
+      workExperience: [{}],
     });
 
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -87,53 +88,14 @@ describe("WorkExperience", () => {
     ).toBeChecked();
   });
 
-  it("adds, edits and removes a responsibility", async () => {
-    const user = userEvent.setup();
+  // jsdom has no layout, which the editor needs, so using it is tested in e2e.
+  it("shows the Description in the editor", async () => {
     renderWithResume(<WorkExperience />, {
-      workExperience: [{ responsibilities: [] }],
+      workExperience: [{ description: createDescription("Ship it") }],
     });
 
-    await user.click(
-      screen.getByRole("button", { name: "Add Responsibility" })
+    expect(await screen.findByRole("textbox", { name: "Description" })).toHaveTextContent(
+      "Ship it"
     );
-
-    const firstResponsibility = screen.getByRole("textbox", {
-      name: "Responsibility 1",
-    });
-    await user.type(firstResponsibility, "Led the platform team.");
-
-    expect(firstResponsibility).toHaveValue("Led the platform team.");
-
-    await user.click(
-      screen.getByRole("button", { name: "Add Responsibility" })
-    );
-
-    expect(
-      screen.getByRole("textbox", { name: "Responsibility 2" })
-    ).toHaveValue("");
-
-    await user.type(
-      screen.getByRole("textbox", { name: "Responsibility 2" }),
-      "Mentored engineers."
-    );
-
-    await user.clear(firstResponsibility);
-    await user.type(firstResponsibility, "Led the compiler team.");
-
-    expect(firstResponsibility).toHaveValue("Led the compiler team.");
-
-    await user.click(
-      within(firstResponsibility.closest("div") as HTMLElement).getByRole(
-        "button",
-        { name: "Remove" }
-      )
-    );
-
-    expect(
-      screen.queryByRole("textbox", { name: "Responsibility 2" })
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("textbox", { name: "Responsibility 1" })
-    ).toHaveValue("Mentored engineers.");
   });
 });

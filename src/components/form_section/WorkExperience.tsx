@@ -1,35 +1,21 @@
-import type { WorkExperience as WorkExperienceEntry } from "@/types";
+import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createWorkExperienceEntry } from "@/lib/experience";
-import { addedNotice, removedNotice, useEntries } from "@/lib/entries";
+import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
-
-type WorkExperienceTextField = Exclude<
-  keyof WorkExperienceEntry,
-  "location" | "isCurrent" | "responsibilities"
->;
 
 const WorkExperience = () => {
   const shows = useTemplateFields("workExperience");
   const {
     entries: workExperience,
     updateEntries: updateWorkExperience,
+    updateEntry,
     addEntry,
     removeEntry,
   } = useEntries("workExperience", createWorkExperienceEntry);
-
-  function handleChange(
-    index: number,
-    name: WorkExperienceTextField,
-    value: string
-  ) {
-    updateWorkExperience(prev =>
-      prev.map((exp, i) => (i === index ? { ...exp, [name]: value } : exp))
-    );
-  }
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
     updateWorkExperience(prev =>
@@ -39,53 +25,6 @@ const WorkExperience = () => {
           : exp
       ),
       { field: `is-current-${index}` }
-    );
-  }
-
-  function handleResponsibilityChange(
-    index: number,
-    responsibilityIndex: number,
-    value: string
-  ) {
-    updateWorkExperience(prev =>
-      prev.map((exp, i) => {
-        if (i !== index) return exp;
-
-        const responsibilities = [...(exp.responsibilities ?? [])];
-        responsibilities[responsibilityIndex] = value;
-
-        return { ...exp, responsibilities };
-      })
-    );
-  }
-
-  function addResponsibility(index: number) {
-    updateWorkExperience(prev =>
-      prev.map((exp, i) =>
-        i === index
-          ? { ...exp, responsibilities: [...(exp.responsibilities ?? []), ""] }
-          : exp
-      ),
-      { field: null, notice: addedNotice("responsibility") }
-    );
-  }
-
-  function removeResponsibility(index: number, responsibilityIndex: number) {
-    updateWorkExperience(prev =>
-      prev.map((exp, i) =>
-        i === index
-          ? {
-              ...exp,
-              responsibilities: (exp.responsibilities ?? []).filter(
-                (_, r) => r !== responsibilityIndex
-              ),
-            }
-          : exp
-      ),
-      {
-        field: `responsibility-${index}-${responsibilityIndex}`,
-        notice: removedNotice("responsibility"),
-      }
     );
   }
 
@@ -106,7 +45,7 @@ const WorkExperience = () => {
                 name="jobTitle"
                 label="Job Title"
                 value={exp.jobTitle}
-                onChange={(e) => handleChange(index, "jobTitle", e.target.value)}
+                onChange={(e) => updateEntry(index, "jobTitle", e.target.value)}
               />
             )}
             {shows("employer") && (
@@ -115,7 +54,7 @@ const WorkExperience = () => {
                 name="employer"
                 label="Employer"
                 value={exp.employer}
-                onChange={(e) => handleChange(index, "employer", e.target.value)}
+                onChange={(e) => updateEntry(index, "employer", e.target.value)}
               />
             )}
             <div className="flex flex-col gap-2">
@@ -127,7 +66,7 @@ const WorkExperience = () => {
                     label="Start Date"
                     type="date"
                     value={exp.startDate}
-                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -138,7 +77,7 @@ const WorkExperience = () => {
                     label="End Date"
                     type="date"
                     value={exp.endDate}
-                    onChange={(e) => handleChange(index, "endDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -159,44 +98,11 @@ const WorkExperience = () => {
                 </div>
               )}
             </div>
-            {shows("responsibilities") && (
-              <div className="flex flex-col gap-4">
-                {(exp.responsibilities ?? []).map((responsibility, responsibilityIndex) => (
-                  <UserInput
-                    key={responsibilityIndex}
-                    id={`responsibility-${index}-${responsibilityIndex}`}
-                    name="responsibilities"
-                    label={`Responsibility ${responsibilityIndex + 1}`}
-                    value={responsibility}
-                    onChange={(e) =>
-                      handleResponsibilityChange(
-                        index,
-                        responsibilityIndex,
-                        e.target.value
-                      )
-                    }
-                    setShow={() => removeResponsibility(index, responsibilityIndex)}
-                  />
-                ))}
-                <div className="pe-5">
-                  <Button
-                    variant="outline"
-                    className="w-full cursor-pointer"
-                    onClick={() => addResponsibility(index)}
-                  >
-                    Add Responsibility
-                  </Button>
-                </div>
-              </div>
-            )}
-            {shows("highlights") && (
-              <UserInput
-                id={`highlights-${index}`}
-                name="highlights"
-                label="Highlights"
-                type="textarea"
-                value={exp.highlights}
-                onChange={(e) => handleChange(index, "highlights", e.target.value)}
+            {shows("description") && (
+              <DescriptionInput
+                id={`work-experience-description-${index}`}
+                value={exp.description}
+                onChange={(value) => updateEntry(index, "description", value)}
               />
             )}
           </EntryCard>

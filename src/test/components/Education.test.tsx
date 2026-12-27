@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import Education from "@/components/form_section/Education";
+import { createDescription } from "@/lib/description";
 import { renderWithResume } from "@/test/render";
 
 describe("Education", () => {
@@ -85,5 +86,15 @@ describe("Education", () => {
     expect(
       screen.getByRole("checkbox", { name: "I am currently studying here" })
     ).toBeChecked();
+  });
+
+  it("shows the Description in the editor", async () => {
+    renderWithResume(<Education />, {
+      education: [{ description: createDescription("First-class honours") }],
+    });
+
+    expect(await screen.findByRole("textbox", { name: "Description" })).toHaveTextContent(
+      "First-class honours"
+    );
   });
 });

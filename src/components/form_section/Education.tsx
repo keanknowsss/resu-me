@@ -1,4 +1,4 @@
-import type { Education as EducationEntry } from "@/types";
+import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
@@ -7,26 +7,15 @@ import { createEducationEntry } from "@/lib/education";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
-type EducationTextField = Exclude<keyof EducationEntry, "isCurrent">;
-
 const Education = () => {
   const shows = useTemplateFields("education");
   const {
     entries: education,
     updateEntries: updateEducation,
+    updateEntry,
     addEntry,
     removeEntry,
   } = useEntries("education", createEducationEntry);
-
-  function handleChange(
-    index: number,
-    name: EducationTextField,
-    value: string
-  ) {
-    updateEducation(prev =>
-      prev.map((entry, i) => (i === index ? { ...entry, [name]: value } : entry))
-    );
-  }
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
     updateEducation(prev =>
@@ -58,7 +47,7 @@ const Education = () => {
                 name="program"
                 label="Program"
                 value={entry.program}
-                onChange={(e) => handleChange(index, "program", e.target.value)}
+                onChange={(e) => updateEntry(index, "program", e.target.value)}
               />
             )}
             {shows("institution") && (
@@ -67,7 +56,7 @@ const Education = () => {
                 name="institution"
                 label="Institution"
                 value={entry.institution}
-                onChange={(e) => handleChange(index, "institution", e.target.value)}
+                onChange={(e) => updateEntry(index, "institution", e.target.value)}
               />
             )}
             {shows("location") && (
@@ -76,7 +65,7 @@ const Education = () => {
                 name="location"
                 label="Location"
                 value={entry.location}
-                onChange={(e) => handleChange(index, "location", e.target.value)}
+                onChange={(e) => updateEntry(index, "location", e.target.value)}
               />
             )}
             <div className="flex flex-col gap-2">
@@ -88,7 +77,7 @@ const Education = () => {
                     label="Start Date"
                     type="date"
                     value={entry.startDate}
-                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -99,7 +88,7 @@ const Education = () => {
                     label="End Date"
                     type="date"
                     value={entry.endDate}
-                    onChange={(e) => handleChange(index, "endDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -123,14 +112,11 @@ const Education = () => {
                 </div>
               )}
             </div>
-            {shows("highlights") && (
-              <UserInput
-                id={`education-highlights-${index}`}
-                name="highlights"
-                label="Highlights"
-                type="textarea"
-                value={entry.highlights}
-                onChange={(e) => handleChange(index, "highlights", e.target.value)}
+            {shows("description") && (
+              <DescriptionInput
+                id={`education-description-${index}`}
+                value={entry.description}
+                onChange={(value) => updateEntry(index, "description", value)}
               />
             )}
           </EntryCard>

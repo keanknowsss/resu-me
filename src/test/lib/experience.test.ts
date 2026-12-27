@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { createDescription } from "@/lib/description";
 import {
   createWorkExperienceEntry,
   formatDateRange,
-  visibleResponsibilities,
 } from "@/lib/experience";
 
 describe("formatDateRange", () => {
@@ -19,26 +19,6 @@ describe("formatDateRange", () => {
   });
 });
 
-describe("visibleResponsibilities", () => {
-  it("drops blank responsibilities and keeps the rest in order", () => {
-    expect(
-      visibleResponsibilities(["Led a team.", "   ", "", "Shipped a product."])
-    ).toEqual(["Led a team.", "Shipped a product."]);
-  });
-
-  it("returns an empty list when there are no responsibilities", () => {
-    expect(visibleResponsibilities()).toEqual([]);
-  });
-
-  it("does not change the original list", () => {
-    const responsibilities = ["", "Led a team."];
-
-    visibleResponsibilities(responsibilities);
-
-    expect(responsibilities).toEqual(["", "Led a team."]);
-  });
-});
-
 describe("createWorkExperienceEntry", () => {
   it("creates a blank entry", () => {
     expect(createWorkExperienceEntry()).toEqual({
@@ -48,8 +28,7 @@ describe("createWorkExperienceEntry", () => {
       startDate: "",
       endDate: "",
       isCurrent: false,
-      highlights: "",
-      responsibilities: [],
+      description: createDescription(),
     });
   });
 
@@ -61,14 +40,5 @@ describe("createWorkExperienceEntry", () => {
       isCurrent: true,
       employer: "",
     });
-  });
-
-  it("gives every entry its own responsibilities list", () => {
-    const first = createWorkExperienceEntry();
-    const second = createWorkExperienceEntry();
-
-    first.responsibilities?.push("Led a team.");
-
-    expect(second.responsibilities).toEqual([]);
   });
 });

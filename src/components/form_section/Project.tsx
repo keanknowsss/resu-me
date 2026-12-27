@@ -1,4 +1,3 @@
-import type { Project as ProjectEntry } from "@/types";
 import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
@@ -17,19 +16,10 @@ const Project = () => {
   const {
     entries: projects,
     updateEntries: updateProjects,
+    updateEntry,
     addEntry,
     removeEntry,
   } = useEntries("projects", createProjectEntry);
-
-  function handleChange<K extends Exclude<keyof ProjectEntry, "isCurrent">>(
-    index: number,
-    name: K,
-    value: ProjectEntry[K]
-  ) {
-    updateProjects(prev =>
-      prev.map((entry, i) => (i === index ? { ...entry, [name]: value } : entry))
-    );
-  }
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
     updateProjects(prev =>
@@ -66,7 +56,7 @@ const Project = () => {
                 label="Title"
                 value={entry.title}
                 maxLength={PROJECT_TITLE_MAX_LENGTH}
-                onChange={(e) => handleChange(index, "title", e.target.value)}
+                onChange={(e) => updateEntry(index, "title", e.target.value)}
               />
             )}
             {shows("role") && (
@@ -75,7 +65,7 @@ const Project = () => {
                 name="role"
                 label="Role"
                 value={entry.role}
-                onChange={(e) => handleChange(index, "role", e.target.value)}
+                onChange={(e) => updateEntry(index, "role", e.target.value)}
               />
             )}
             <div className="flex flex-col gap-2">
@@ -87,7 +77,7 @@ const Project = () => {
                     label="Start Date"
                     type="date"
                     value={entry.startDate}
-                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -98,7 +88,7 @@ const Project = () => {
                     label="End Date"
                     type="date"
                     value={entry.endDate}
-                    onChange={(e) => handleChange(index, "endDate", e.target.value)}
+                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
                     className="flex-1"
                   />
                 )}
@@ -126,7 +116,7 @@ const Project = () => {
               <DescriptionInput
                 id={`project-description-${index}`}
                 value={entry.description}
-                onChange={(value) => handleChange(index, "description", value)}
+                onChange={(value) => updateEntry(index, "description", value)}
               />
             )}
           </EntryCard>

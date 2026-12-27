@@ -15,25 +15,13 @@ test.describe("Work Experience", () => {
     ).toBeVisible();
   });
 
-  test("redraws the Preview for an Entry's title, Employer, dates and Highlights", async ({
+  test("redraws the Preview for an Entry's title, Employer, dates and Description", async ({
     page,
   }) => {
     await waitForPreview(page);
     const revision = await previewRevision(page);
 
     await fillWorkExperienceEntry(page, 0, testWorkExperience[0]);
-
-    await expectPreviewToChange(page, revision);
-  });
-
-  test("adds a Responsibility and redraws the Preview", async ({ page }) => {
-    const responsibility = testWorkExperience[0].responsibilities?.[0] ?? "";
-
-    await waitForPreview(page);
-    const revision = await previewRevision(page);
-
-    await page.getByRole("button", { name: "Add Responsibility" }).first().click();
-    await page.locator("#responsibility-0-4").fill(responsibility);
 
     await expectPreviewToChange(page, revision);
   });

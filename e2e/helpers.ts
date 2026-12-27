@@ -1,10 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import type { TypedProject } from "./test-resume";
 import type {
   Achievement,
   Certification,
   Education,
   PersonalInfo,
-  Project,
   Strength,
   WorkExperience,
 } from "../src/types";
@@ -15,6 +15,18 @@ export function previewPane(page: Page) {
 
 export function previewPages(page: Page) {
   return previewPane(page).locator("canvas");
+}
+
+/** For each Page of the Preview, whether every pixel is white. */
+export function blankPages(page: Page) {
+  return previewPages(page).evaluateAll(canvases =>
+    (canvases as HTMLCanvasElement[]).map(canvas =>
+      canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height)
+        .data.every(channel => channel === 255)
+    )
+  );
 }
 
 export async function previewRevision(page: Page) {
@@ -87,7 +99,7 @@ export async function fillEducationEntry(
 export async function fillProjectEntry(
   page: Page,
   index: number,
-  entry: Project
+  entry: TypedProject
 ) {
   await page.locator(`#project-title-${index}`).fill(entry.title);
   await page.locator(`#project-role-${index}`).fill(entry.role);
@@ -146,6 +158,12 @@ export async function boxOf(locator: Locator) {
   if (!box) throw new Error("Expected the element to be on the page");
 
   return box;
+}
+
+export function undoButton(page: Page) {
+  return page
+    .getByRole("toolbar", { name: "Resume actions" })
+    .getByRole("button", { name: "Undo", exact: true });
 }
 
 export async function confirmClear(page: Page) {

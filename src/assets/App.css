@@ -322,6 +322,19 @@ section .sidebar {
   letter-spacing: 0.8pt;
 }
 
+.description-editor ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.description-editor .is-editor-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  @apply text-muted-foreground;
+}
+
 section .fields-container {
   height: 100%;
   flex: 1;

@@ -11,10 +11,14 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
+import type { ReactNode } from "react";
 import rubik400 from "@/assets/fonts/Rubik-400.ttf?inline";
+import rubik400Italic from "@/assets/fonts/Rubik-400-italic.ttf?inline";
 import rubik500 from "@/assets/fonts/Rubik-500.ttf?inline";
 import rubik600 from "@/assets/fonts/Rubik-600.ttf?inline";
 import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
+import rubik700Italic from "@/assets/fonts/Rubik-700-italic.ttf?inline";
+import { descriptionHasText, paragraphHasText } from "@/lib/description";
 import { formatDateRange, visibleResponsibilities } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
 import { formatProjectDateRange } from "@/lib/project";
@@ -22,6 +26,8 @@ import { visibleSkills } from "@/lib/skills";
 import type {
   Achievement,
   Certification,
+  Description,
+  DescriptionParagraph,
   Education,
   PersonalInfo,
   Project,
@@ -34,9 +40,11 @@ Font.register({
   family: "Rubik",
   fonts: [
     { src: rubik400, fontWeight: 400 },
+    { src: rubik400Italic, fontWeight: 400, fontStyle: "italic" },
     { src: rubik500, fontWeight: 500 },
     { src: rubik600, fontWeight: 600 },
     { src: rubik700, fontWeight: 700 },
+    { src: rubik700Italic, fontWeight: 700, fontStyle: "italic" },
   ],
 });
 
@@ -288,11 +296,11 @@ const styles = StyleSheet.create({
     fontSize: CONTENT_TEXT_SIZE,
     lineHeight: 1.2,
   },
-  responsibilities: {
+  bullets: {
     marginTop: 0.5 * EM,
     paddingLeft: 2.2 * EM,
   },
-  responsibility: {
+  bulletRow: {
     flexDirection: "row",
     marginBottom: 0.4 * EM,
   },
@@ -308,6 +316,21 @@ const styles = StyleSheet.create({
   },
   highlights: {
     marginTop: 0.5 * EM,
+  },
+  paragraph: {
+    /* Keeps a blank line as high as one with text. */
+    minHeight: 1.2 * CONTENT_TEXT_SIZE,
+  },
+  bulletContent: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+  },
+  bold: {
+    fontWeight: 700,
+  },
+  italic: {
+    fontStyle: "italic",
   },
 });
 
@@ -427,7 +450,7 @@ function hasProjectContent(entry: Project) {
       entry.role ||
       entry.startDate ||
       entry.endDate ||
-      entry.description
+      descriptionHasText(entry.description)
   );
 }
 
@@ -441,6 +464,49 @@ function hasCertificationContent(entry: Certification) {
 
 function hasAchievementContent(entry: Achievement) {
   return Boolean(entry.award || entry.description);
+}
+
+function Paragraph({ paragraph }: { paragraph: DescriptionParagraph }) {
+  return (
+    <Text style={[styles.body, styles.paragraph]}>
+      {paragraph.content?.map(({ text, marks = [] }, index) => (
+        <Text key={index} style={marks.map(({ type }) => styles[type])}>
+          {text}
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
+function BulletRow({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.bulletRow}>
+      <Text style={styles.bullet}>•</Text>
+      {children}
+    </View>
+  );
+}
+
+function DescriptionContent({ description }: { description: Description }) {
+  return description.content.map((block, index) => {
+    if (block.type === "paragraph") return <Paragraph key={index} paragraph={block} />;
+
+    const items = block.content.filter(item => item.content.some(paragraphHasText));
+
+    return items.length > 0 ? (
+      <View key={index} style={styles.bullets}>
+        {items.map((item, itemIndex) => (
+          <BulletRow key={itemIndex}>
+            <View style={styles.bulletContent}>
+              {item.content.map((paragraph, paragraphIndex) => (
+                <Paragraph key={paragraphIndex} paragraph={paragraph} />
+              ))}
+            </View>
+          </BulletRow>
+        ))}
+      </View>
+    ) : null;
+  });
 }
 
 function ExperienceEntry({ entry }: { entry: WorkExperience }) {
@@ -466,12 +532,11 @@ function ExperienceEntry({ entry }: { entry: WorkExperience }) {
         </View>
       )}
       {responsibilities.length > 0 && (
-        <View style={styles.responsibilities}>
+        <View style={styles.bullets}>
           {responsibilities.map((responsibility, index) => (
-            <View key={index} style={styles.responsibility}>
-              <Text style={styles.bullet}>•</Text>
+            <BulletRow key={index}>
               <Text style={styles.responsibilityText}>{responsibility}</Text>
-            </View>
+            </BulletRow>
           ))}
         </View>
       )}
@@ -536,10 +601,10 @@ function ProjectEntry({ entry, first }: { entry: Project; first: boolean }) {
           {entry.role}
         </Text>
       )}
-      {entry.description && (
-        <Text style={[styles.body, styles.projectDescription]}>
-          {entry.description}
-        </Text>
+      {descriptionHasText(entry.description) && (
+        <View style={styles.projectDescription}>
+          <DescriptionContent description={entry.description} />
+        </View>
       )}
     </View>
   );

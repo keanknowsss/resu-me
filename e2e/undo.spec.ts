@@ -1,12 +1,7 @@
 import { expect, test } from "./fixtures";
-import { confirmClear, fillPersonalInfo } from "./helpers";
+import { confirmClear, fillPersonalInfo, undoButton } from "./helpers";
 import { testPersonalInfo } from "./test-resume";
 import type { Page } from "@playwright/test";
-
-const undoButton = (page: Page) =>
-  page
-    .getByRole("toolbar", { name: "Resume actions" })
-    .getByRole("button", { name: "Undo", exact: true });
 
 const toasts = (page: Page) =>
   page.getByRole("region", { name: /Notifications/ });

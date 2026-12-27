@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import FormSection from "@/components/FormSection";
 import { classic } from "@/document/classic";
@@ -69,9 +69,10 @@ const shown = (label: string) =>
   screen.queryByLabelText(label) ?? screen.queryByRole("button", { name: label });
 
 describe("FormSection", () => {
-  it.each(fields)("shows %s %s (%s) only when the Template uses it", (form, field, label) => {
+  it.each(fields)("shows %s %s (%s) only when the Template uses it", async (form, field, label) => {
     const { unmount } = renderWithResume(<FormSection form={form} />, resume);
-    expect(shown(label)).toBeInTheDocument();
+    // The Description editor loads on demand.
+    await waitFor(() => expect(shown(label)).toBeInTheDocument());
     unmount();
 
     renderWithResume(<FormSection form={form} />, {

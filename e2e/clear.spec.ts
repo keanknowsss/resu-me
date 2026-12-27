@@ -1,24 +1,12 @@
 import { expect, test } from "./fixtures";
 import {
+  blankPages,
   confirmClear,
   fillPersonalInfo,
-  previewPages,
   waitForPreview,
 } from "./helpers";
 import { testPersonalInfo, testSkills } from "./test-resume";
 import type { Page } from "@playwright/test";
-
-/** For each Page of the Preview, whether every pixel is white. */
-function blankPages(page: Page) {
-  return previewPages(page).evaluateAll(canvases =>
-    (canvases as HTMLCanvasElement[]).map(canvas =>
-      canvas
-        .getContext("2d")!
-        .getImageData(0, 0, canvas.width, canvas.height)
-        .data.every(channel => channel === 255)
-    )
-  );
-}
 
 async function expectBlankForms(page: Page) {
   for (const label of ["First Name", "Last Name", "Job Title", "Summary"]) {

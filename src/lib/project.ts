@@ -1,3 +1,4 @@
+import { createDescription } from "@/lib/description";
 import type { Project } from "@/types";
 
 const MONTHS = [
@@ -27,7 +28,7 @@ export function createProjectEntry(
     startDate: "",
     endDate: "",
     isCurrent: false,
-    description: "",
+    description: createDescription(),
     ...overrides,
   };
 }

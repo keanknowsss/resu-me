@@ -13,7 +13,7 @@ describe("createProjectEntry", () => {
       startDate: "",
       endDate: "",
       isCurrent: false,
-      description: "",
+      description: { type: "doc", content: [{ type: "paragraph" }] },
     });
   });
 

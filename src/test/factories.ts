@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import { classic } from "@/document/classic";
+import { createDescription } from "@/lib/description";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
   Achievement,
@@ -77,7 +78,9 @@ export function makeProjectEntry(overrides: Partial<Project> = {}): Project {
     startDate: "2020-03-01",
     endDate: "2021-09-01",
     isCurrent: false,
-    description: "Built a mechanical calculator for polynomial functions.",
+    description: createDescription(
+      "Built a mechanical calculator for polynomial functions."
+    ),
     ...overrides,
   };
 }

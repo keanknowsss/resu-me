@@ -1,4 +1,5 @@
 import type { Project as ProjectEntry } from "@/types";
+import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,6 @@ import {
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
-type ProjectTextField = Exclude<keyof ProjectEntry, "isCurrent">;
-
 const Project = () => {
   const shows = useTemplateFields("projects");
   const {
@@ -22,10 +21,10 @@ const Project = () => {
     removeEntry,
   } = useEntries("projects", createProjectEntry);
 
-  function handleChange(
+  function handleChange<K extends Exclude<keyof ProjectEntry, "isCurrent">>(
     index: number,
-    name: ProjectTextField,
-    value: string
+    name: K,
+    value: ProjectEntry[K]
   ) {
     updateProjects(prev =>
       prev.map((entry, i) => (i === index ? { ...entry, [name]: value } : entry))
@@ -124,13 +123,10 @@ const Project = () => {
               )}
             </div>
             {shows("description") && (
-              <UserInput
+              <DescriptionInput
                 id={`project-description-${index}`}
-                name="description"
-                label="Description"
-                type="textarea"
                 value={entry.description}
-                onChange={(e) => handleChange(index, "description", e.target.value)}
+                onChange={(value) => handleChange(index, "description", value)}
               />
             )}
           </EntryCard>

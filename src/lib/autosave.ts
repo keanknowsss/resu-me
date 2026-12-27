@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { createAchievementEntry } from "@/lib/achievement";
 import { createCertificationEntry } from "@/lib/certification";
+import { restoreDescription } from "@/lib/description";
 import { createEducationEntry } from "@/lib/education";
 import { createWorkExperienceEntry } from "@/lib/experience";
 import { createPersonalInfo } from "@/lib/personalInfo";
 import { createProjectEntry } from "@/lib/project";
 import { createStrengthEntry } from "@/lib/strength";
+import { isRecord } from "@/lib/utils";
 import type { Resume } from "@/types";
 
 const STORAGE_KEY = "resu-me:resume:v1";
 const SAVE_DELAY_MS = 500;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
@@ -29,6 +28,8 @@ function restoreFields<T extends object>(
     const value = source[key];
 
     if (Array.isArray(fallback)) return [[key, strings(value)]];
+    // The only field that holds an object is a Description.
+    if (typeof fallback === "object") return [[key, restoreDescription(value)]];
 
     return typeof value === typeof fallback ? [[key, value]] : [];
   });

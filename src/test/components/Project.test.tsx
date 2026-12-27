@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import Project from "@/components/form_section/Project";
+import { createDescription } from "@/lib/description";
 import { PROJECT_TITLE_MAX_LENGTH, todayAsDateValue } from "@/lib/project";
 import { renderWithResume } from "@/test/render";
 
@@ -108,5 +109,24 @@ describe("Project", () => {
     );
 
     expect(screen.getByLabelText("End Date")).toHaveValue(todayAsDateValue());
+  });
+
+  // jsdom has no layout, which the editor needs, so using it is tested in e2e.
+  it("names the Description editor and its toolbar's toggles", async () => {
+    renderWithResume(<Project />, {
+      projects: [{ description: createDescription("Ship it") }],
+    });
+
+    const description = await screen.findByRole("textbox", { name: "Description" });
+    expect(description).toHaveTextContent("Ship it");
+    expect(description).toHaveAttribute("aria-multiline", "true");
+
+    const toolbar = screen.getByRole("toolbar", { name: "Description formatting" });
+    for (const name of ["Bold", "Italic", "Bullets"]) {
+      expect(within(toolbar).getByRole("button", { name })).toHaveAttribute(
+        "aria-pressed",
+        "false"
+      );
+    }
   });
 });

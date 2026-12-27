@@ -78,6 +78,7 @@ CI uses Node 24, recorded in `.nvmrc`.
 
 * **App:** React 19, TypeScript, Vite
 * **Styling:** Tailwind CSS 4, shadcn/ui, Font Awesome
+* **Text editor:** Tiptap
 * **PDF:** react-pdf creates it, PDF.js draws the preview
 * **Testing:** Vitest, Testing Library, Playwright
 * **CI:** GitHub Actions

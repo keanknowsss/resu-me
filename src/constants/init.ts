@@ -3,6 +3,7 @@ import type {
   Achievements,
   Certifications,
   Educations,
+  Languages,
   PersonalInfo,
   Projects,
   Resume,
@@ -164,6 +165,11 @@ export const skills: Skills = [
   { label: "Event Management", category: "Marketing" },
 ];
 
+export const languages: Languages = [
+  { name: "English", proficiency: "Native or Bilingual Proficiency" },
+  { name: "Spanish", proficiency: "Professional Working Proficiency" },
+];
+
 export const achievements: Achievements = [
   {
     award: "PRWeek Awards Finalist, 2022",
@@ -187,5 +193,6 @@ export const sampleResume: Resume = {
   strengths,
   certifications,
   skills,
+  languages,
   achievements,
 };

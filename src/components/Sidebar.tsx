@@ -10,6 +10,7 @@ import {
   faGraduationCap,
   faHandFist,
   faHelmetSafety,
+  faLanguage,
   faScrewdriverWrench,
   faTrophy,
   faUser,
@@ -30,6 +31,7 @@ const MENU_ICONS: Record<FormName, IconDefinition> = {
   strengths: faHandFist,
   certifications: faCertificate,
   skills: faScrewdriverWrench,
+  languages: faLanguage,
   achievements: faTrophy,
 };
 

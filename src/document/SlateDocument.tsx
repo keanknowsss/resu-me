@@ -143,12 +143,19 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: 0,
   },
-  skills: {
+  columnBody: {
     marginTop: 12.81,
     paddingHorizontal: COLUMN_GUTTER,
   },
   skillGroup: {
     marginTop: 8.03,
+  },
+  /* Spaced from above, as the Sections are. resume_2.html's lines after the
+     first are 12pt high. */
+  nextLanguage: {
+    marginTop: 8.49,
+    fontSize: FONT_SIZE,
+    lineHeight: 12 / FONT_SIZE,
   },
   main: {
     paddingLeft: 246.05 - COLUMN_WIDTH,
@@ -464,7 +471,7 @@ function projectParts(entry: Project, pageHeight: number): EntryParts {
 }
 
 export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
-  const { personalInfo, workExperience, education, projects, skills } = resume;
+  const { personalInfo, workExperience, education, projects, skills, languages } = resume;
   const nameParts = [personalInfo.firstName, personalInfo.middleName, personalInfo.lastName];
   const contact = [
     personalInfo.location,
@@ -473,6 +480,11 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
   ].filter(Boolean);
   const links = [personalInfo.linkedIn, personalInfo.website].filter(Boolean);
   const skillGroups = groupSkills(skills);
+  const languageLines = languages
+    .map(({ name, proficiency }) =>
+      [name.trim(), proficiency.trim()].filter(Boolean).join(" - ")
+    )
+    .filter(Boolean);
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
   // A Role is not shown, so it alone doesn't make a Project worth drawing.
@@ -554,7 +566,7 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
               <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
                 Skills
               </Text>
-              <View style={styles.skills}>
+              <View style={styles.columnBody}>
                 {skillGroups.map(({ category, labels }, index) => (
                   <Text
                     key={category}
@@ -563,6 +575,27 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
                   >
                     {category && <Text style={styles.bold}>{`${category}\n`}</Text>}
                     {labels.join(", ")}
+                  </Text>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {languageLines.length > 0 && (
+            <View
+              style={links.length > 0 || skillGroups.length > 0 ? styles.columnSectionGap : {}}
+            >
+              <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
+                Languages
+              </Text>
+              <View style={styles.columnBody}>
+                {languageLines.map((line, index) => (
+                  <Text
+                    key={index}
+                    style={index > 0 ? styles.nextLanguage : {}}
+                    hyphenationCallback={wrapText}
+                  >
+                    {line}
                   </Text>
                 ))}
               </View>

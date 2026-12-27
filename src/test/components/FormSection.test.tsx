@@ -2,14 +2,18 @@ import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import FormSection from "@/components/FormSection";
 import { classic } from "@/document/classic";
+import { slate } from "@/document/slate";
 import { renderWithResume } from "@/test/render";
 import type { FormName, Template } from "@/types";
 
+/** A Template that has the Form. */
+const templateWith = (form: FormName) => (form in classic.sections ? classic : slate);
+
 const without = (form: FormName, field: string): Template => ({
-  ...classic,
+  ...templateWith(form),
   sections: {
-    ...classic.sections,
-    [form]: classic.sections[form]?.filter(name => name !== field),
+    ...templateWith(form).sections,
+    [form]: templateWith(form).sections[form]?.filter(name => name !== field),
   },
 });
 
@@ -19,6 +23,7 @@ const resume = {
   projects: [{}],
   strengths: [{}],
   certifications: [{}],
+  languages: [{}],
   achievements: [{}],
 };
 
@@ -58,6 +63,8 @@ const fields: Array<[FormName, string, string]> = [
   ["certifications", "name", "Name"],
   ["certifications", "issuer", "Issuer"],
   ["certifications", "year", "Year"],
+  ["languages", "name", "Language"],
+  ["languages", "proficiency", "Proficiency"],
   ["achievements", "award", "Award"],
   ["achievements", "description", "Description"],
 ];
@@ -68,7 +75,10 @@ const shown = (label: string) =>
 
 describe("FormSection", () => {
   it.each(fields)("shows %s %s (%s) only when the Template uses it", async (form, field, label) => {
-    const { unmount } = renderWithResume(<FormSection form={form} />, resume);
+    const { unmount } = renderWithResume(<FormSection form={form} />, {
+      ...resume,
+      template: templateWith(form),
+    });
     // The Description editor loads on demand.
     await waitFor(() => expect(shown(label)).toBeInTheDocument());
     unmount();

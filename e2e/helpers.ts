@@ -8,6 +8,7 @@ import type {
 import type {
   Achievement,
   Certification,
+  Language,
   PersonalInfo,
   Strength,
   WorkExperience,
@@ -147,6 +148,11 @@ export async function fillCertificationEntry(
   await page.locator(`#certification-name-${index}`).fill(entry.name);
   await page.locator(`#certification-issuer-${index}`).fill(entry.issuer);
   await page.locator(`#certification-year-${index}`).fill(entry.year);
+}
+
+export async function fillLanguageEntry(page: Page, index: number, entry: Language) {
+  await page.locator(`#language-name-${index}`).fill(entry.name);
+  await page.locator(`#language-proficiency-${index}`).fill(entry.proficiency);
 }
 
 export async function fillAchievementEntry(

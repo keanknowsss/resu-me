@@ -4,6 +4,7 @@ import { createCertificationEntry } from "@/lib/certification";
 import { createBulletedDescription, restoreDescription } from "@/lib/description";
 import { createEducationEntry } from "@/lib/education";
 import { createWorkExperienceEntry } from "@/lib/experience";
+import { createLanguageEntry } from "@/lib/language";
 import { createPersonalInfo } from "@/lib/personalInfo";
 import { createProjectEntry } from "@/lib/project";
 import { createSkillEntry } from "@/lib/skills";
@@ -85,6 +86,7 @@ export function loadResume(): Resume | null {
       strengths: restoreEntries(createStrengthEntry, saved.strengths),
       certifications: restoreEntries(createCertificationEntry, saved.certifications),
       skills: restoreSkills(saved.skills),
+      languages: restoreEntries(createLanguageEntry, saved.languages),
       achievements: restoreEntries(createAchievementEntry, saved.achievements),
     };
   } catch {

@@ -15,7 +15,7 @@ const MONTHS = [
   "Dec",
 ];
 
-/** Keeps a Title to a few lines beside the dates in the Template. */
+/** Keeps a Title to a few lines beside the dates in Classic. */
 export const PROJECT_TITLE_MAX_LENGTH = 80;
 
 export function createProjectEntry(

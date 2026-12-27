@@ -1,3 +1,5 @@
+import type { ComponentType } from "react";
+
 export type PersonalInfo = {
   firstName: string,
   lastName: string,
@@ -77,3 +79,26 @@ export type Resume = {
   achievements: Achievements,
 }
 
+/** A Form is named after the part of the Resume it edits. */
+export type FormName = keyof Resume
+
+/** The fields of one Section. A Skill is only its label, so it has none to name. */
+export type SectionField<K extends keyof Resume> =
+  Resume[K] extends Array<infer Entry>
+    ? Entry extends object ? keyof Entry : never
+    : keyof Resume[K]
+
+/** In points. */
+export type PageSize = { width: number, height: number }
+
+export type TemplateDocumentProps = { resume: Resume, pageSize: PageSize }
+
+export type Template = {
+  id: string,
+  name: string,
+  pageSize: PageSize,
+  /** The Sections and fields it uses, with the Sections in Menu order. */
+  sections: { [K in keyof Resume]?: ReadonlyArray<SectionField<K>> },
+  /** Loaded on demand, to keep react-pdf out of the main bundle. */
+  loadDocument: () => Promise<ComponentType<TemplateDocumentProps>>,
+}

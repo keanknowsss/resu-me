@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { classic } from "@/document/classic";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
   Achievement,
@@ -134,10 +135,11 @@ export function makeResumeContext(
 ): ResumeContextType {
   return {
     resume: makeResume(),
+    template: classic,
     updateSection: vi.fn(),
     clearResume: vi.fn(),
     clearCount: 0,
-    form: 0,
+    form: "personalInfo",
     setForm: vi.fn(),
     commitEdit: vi.fn(),
     undo: vi.fn(),

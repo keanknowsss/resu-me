@@ -1,5 +1,5 @@
 import { resumeFilename } from "@/lib/resumeFilename";
-import type { Resume } from "@/types";
+import type { Resume, Template } from "@/types";
 
 const REVOKE_DELAY_MS = 1000;
 
@@ -7,9 +7,12 @@ const REVOKE_DELAY_MS = 1000;
  * Downloads the same document the Preview draws, straight from the Template,
  * with no print dialog.
  */
-export async function downloadResumePdf(resume: Resume): Promise<void> {
+export async function downloadResumePdf(
+  resume: Resume,
+  template: Template
+): Promise<void> {
   const { renderResumePdf } = await import("./renderResumePdf");
-  const bytes = await renderResumePdf(resume);
+  const bytes = await renderResumePdf(resume, template);
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const anchor = document.createElement("a");
 

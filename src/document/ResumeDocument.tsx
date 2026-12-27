@@ -25,8 +25,8 @@ import type {
   Education,
   PersonalInfo,
   Project,
-  Resume,
   Strength,
+  TemplateDocumentProps,
   WorkExperience,
 } from "@/types";
 
@@ -42,7 +42,7 @@ Font.register({
 
 Font.registerHyphenationCallback(word => [word]);
 
-// The Template follows resume.html, whose base type size is 0.1in (7.2pt).
+// Classic follows resume.html, whose base type size is 0.1in (7.2pt).
 const EM = 7.2;
 
 // resume.html's content-text size, 1.15em of the base type.
@@ -620,7 +620,7 @@ function AchievementEntry({
   );
 }
 
-export function ResumeDocument({ resume }: { resume: Resume }) {
+export function ResumeDocument({ resume, pageSize }: TemplateDocumentProps) {
   const {
     personalInfo,
     workExperience,
@@ -641,7 +641,7 @@ export function ResumeDocument({ resume }: { resume: Resume }) {
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
-      <Page size="LETTER" style={styles.page} wrap>
+      <Page size={pageSize} style={styles.page} wrap>
         <View style={styles.header}>
           {hasName(personalInfo) && (
             <Text style={styles.name}>

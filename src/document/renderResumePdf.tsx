@@ -1,13 +1,20 @@
-import { pdf } from "@react-pdf/renderer";
-import { ResumeDocument } from "./ResumeDocument";
-import type { Resume } from "@/types";
+import type { Resume, Template } from "@/types";
 
 /**
- * The document seam: turns a Resume into the bytes of the PDF that the
- * Preview draws and the Export downloads.
+ * The document seam: turns a Resume and a Template into the bytes of the PDF
+ * that the Preview draws and the Export downloads.
  */
-export async function renderResumePdf(resume: Resume): Promise<Uint8Array> {
-  const blob = await pdf(<ResumeDocument resume={resume} />).toBlob();
+export async function renderResumePdf(
+  resume: Resume,
+  template: Template
+): Promise<Uint8Array> {
+  const [{ pdf }, TemplateDocument] = await Promise.all([
+    import("@react-pdf/renderer"),
+    template.loadDocument(),
+  ]);
+  const blob = await pdf(
+    <TemplateDocument resume={resume} pageSize={template.pageSize} />
+  ).toBlob();
 
   return new Uint8Array(await blob.arrayBuffer());
 }

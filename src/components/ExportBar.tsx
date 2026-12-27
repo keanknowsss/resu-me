@@ -7,7 +7,7 @@ import { downloadResumePdf } from "@/document/downloadResumePdf";
 import { useResumeContext } from "@/ResumeContext";
 
 function ExportBar() {
-  const { resume, undo, canUndo } = useResumeContext();
+  const { resume, template, undo, canUndo } = useResumeContext();
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,7 +16,7 @@ function ExportBar() {
     setError(null);
 
     try {
-      await downloadResumePdf(resume);
+      await downloadResumePdf(resume, template);
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "The PDF could not be exported."

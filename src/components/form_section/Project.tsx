@@ -9,10 +9,12 @@ import {
   todayAsDateValue,
 } from "@/lib/project";
 import { useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type ProjectTextField = Exclude<keyof ProjectEntry, "isCurrent">;
 
 const Project = () => {
+  const shows = useTemplateFields("projects");
   const {
     entries: projects,
     updateEntries: updateProjects,
@@ -58,33 +60,39 @@ const Project = () => {
             title={`Project ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`project-title-${index}`}
-              name="title"
-              label="Title"
-              value={entry.title}
-              maxLength={PROJECT_TITLE_MAX_LENGTH}
-              onChange={(e) => handleChange(index, "title", e.target.value)}
-            />
-            <UserInput
-              id={`project-role-${index}`}
-              name="role"
-              label="Role"
-              value={entry.role}
-              onChange={(e) => handleChange(index, "role", e.target.value)}
-            />
+            {shows("title") && (
+              <UserInput
+                id={`project-title-${index}`}
+                name="title"
+                label="Title"
+                value={entry.title}
+                maxLength={PROJECT_TITLE_MAX_LENGTH}
+                onChange={(e) => handleChange(index, "title", e.target.value)}
+              />
+            )}
+            {shows("role") && (
+              <UserInput
+                id={`project-role-${index}`}
+                name="role"
+                label="Role"
+                value={entry.role}
+                onChange={(e) => handleChange(index, "role", e.target.value)}
+              />
+            )}
             <div className="flex flex-col gap-2">
               <div className="flex gap-4">
-                <UserInput
-                  id={`project-start-date-${index}`}
-                  name="startDate"
-                  label="Start Date"
-                  type="date"
-                  value={entry.startDate}
-                  onChange={(e) => handleChange(index, "startDate", e.target.value)}
-                  className="flex-1"
-                />
-                {!entry.isCurrent && (
+                {shows("startDate") && (
+                  <UserInput
+                    id={`project-start-date-${index}`}
+                    name="startDate"
+                    label="Start Date"
+                    type="date"
+                    value={entry.startDate}
+                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    className="flex-1"
+                  />
+                )}
+                {shows("endDate") && !entry.isCurrent && (
                   <UserInput
                     id={`project-end-date-${index}`}
                     name="endDate"
@@ -96,31 +104,35 @@ const Project = () => {
                   />
                 )}
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  id={`is-current-project-${index}`}
-                  name="isCurrent"
-                  type="checkbox"
-                  className="size-4 cursor-pointer accent-gray-700"
-                  checked={entry.isCurrent}
-                  onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                />
-                <Label
-                  htmlFor={`is-current-project-${index}`}
-                  className="cursor-pointer"
-                >
-                  I currently work on this project
-                </Label>
-              </div>
+              {shows("isCurrent") && (
+                <div className="flex items-center gap-2">
+                  <input
+                    id={`is-current-project-${index}`}
+                    name="isCurrent"
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-gray-700"
+                    checked={entry.isCurrent}
+                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
+                  />
+                  <Label
+                    htmlFor={`is-current-project-${index}`}
+                    className="cursor-pointer"
+                  >
+                    I currently work on this project
+                  </Label>
+                </div>
+              )}
             </div>
-            <UserInput
-              id={`project-description-${index}`}
-              name="description"
-              label="Description"
-              type="textarea"
-              value={entry.description}
-              onChange={(e) => handleChange(index, "description", e.target.value)}
-            />
+            {shows("description") && (
+              <UserInput
+                id={`project-description-${index}`}
+                name="description"
+                label="Description"
+                type="textarea"
+                value={entry.description}
+                onChange={(e) => handleChange(index, "description", e.target.value)}
+              />
+            )}
           </EntryCard>
         ))}
 

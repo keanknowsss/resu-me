@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createEducationEntry } from "@/lib/education";
 import { useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type EducationTextField = Exclude<keyof EducationEntry, "isCurrent">;
 
 const Education = () => {
+  const shows = useTemplateFields("education");
   const {
     entries: education,
     updateEntries: updateEducation,
@@ -50,39 +52,47 @@ const Education = () => {
             title={`Education ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`program-${index}`}
-              name="program"
-              label="Program"
-              value={entry.program}
-              onChange={(e) => handleChange(index, "program", e.target.value)}
-            />
-            <UserInput
-              id={`institution-${index}`}
-              name="institution"
-              label="Institution"
-              value={entry.institution}
-              onChange={(e) => handleChange(index, "institution", e.target.value)}
-            />
-            <UserInput
-              id={`education-location-${index}`}
-              name="location"
-              label="Location"
-              value={entry.location}
-              onChange={(e) => handleChange(index, "location", e.target.value)}
-            />
+            {shows("program") && (
+              <UserInput
+                id={`program-${index}`}
+                name="program"
+                label="Program"
+                value={entry.program}
+                onChange={(e) => handleChange(index, "program", e.target.value)}
+              />
+            )}
+            {shows("institution") && (
+              <UserInput
+                id={`institution-${index}`}
+                name="institution"
+                label="Institution"
+                value={entry.institution}
+                onChange={(e) => handleChange(index, "institution", e.target.value)}
+              />
+            )}
+            {shows("location") && (
+              <UserInput
+                id={`education-location-${index}`}
+                name="location"
+                label="Location"
+                value={entry.location}
+                onChange={(e) => handleChange(index, "location", e.target.value)}
+              />
+            )}
             <div className="flex flex-col gap-2">
               <div className="flex gap-4">
-                <UserInput
-                  id={`education-start-date-${index}`}
-                  name="startDate"
-                  label="Start Date"
-                  type="date"
-                  value={entry.startDate}
-                  onChange={(e) => handleChange(index, "startDate", e.target.value)}
-                  className="flex-1"
-                />
-                {!entry.isCurrent && (
+                {shows("startDate") && (
+                  <UserInput
+                    id={`education-start-date-${index}`}
+                    name="startDate"
+                    label="Start Date"
+                    type="date"
+                    value={entry.startDate}
+                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    className="flex-1"
+                  />
+                )}
+                {shows("endDate") && !entry.isCurrent && (
                   <UserInput
                     id={`education-end-date-${index}`}
                     name="endDate"
@@ -94,31 +104,35 @@ const Education = () => {
                   />
                 )}
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  id={`is-current-education-${index}`}
-                  name="isCurrent"
-                  type="checkbox"
-                  className="size-4 cursor-pointer accent-gray-700"
-                  checked={entry.isCurrent}
-                  onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                />
-                <Label
-                  htmlFor={`is-current-education-${index}`}
-                  className="cursor-pointer"
-                >
-                  I am currently studying here
-                </Label>
-              </div>
+              {shows("isCurrent") && (
+                <div className="flex items-center gap-2">
+                  <input
+                    id={`is-current-education-${index}`}
+                    name="isCurrent"
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-gray-700"
+                    checked={entry.isCurrent}
+                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
+                  />
+                  <Label
+                    htmlFor={`is-current-education-${index}`}
+                    className="cursor-pointer"
+                  >
+                    I am currently studying here
+                  </Label>
+                </div>
+              )}
             </div>
-            <UserInput
-              id={`education-highlights-${index}`}
-              name="highlights"
-              label="Highlights"
-              type="textarea"
-              value={entry.highlights}
-              onChange={(e) => handleChange(index, "highlights", e.target.value)}
-            />
+            {shows("highlights") && (
+              <UserInput
+                id={`education-highlights-${index}`}
+                name="highlights"
+                label="Highlights"
+                type="textarea"
+                value={entry.highlights}
+                onChange={(e) => handleChange(index, "highlights", e.target.value)}
+              />
+            )}
           </EntryCard>
         ))}
 

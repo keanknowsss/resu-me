@@ -100,7 +100,12 @@ test.describe("Undo", () => {
     await page.getByRole("button", { name: "Remove" }).click();
     await expect(employer).toHaveCount(0);
 
-    await toasts(page).getByRole("button", { name: "Undo" }).click();
+    // The Clear's toast, which also has an Undo, can still be sliding away.
+    await toasts(page)
+      .getByRole("listitem")
+      .filter({ hasText: "Work experience removed" })
+      .getByRole("button", { name: "Undo" })
+      .click();
 
     await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
     await expect(employer).toHaveValue(entry.employer);

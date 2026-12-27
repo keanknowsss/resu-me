@@ -16,6 +16,7 @@ export const slate: Template = {
       "location",
       "linkedIn",
       "website",
+      "additionalWebsites",
       "summary",
     ],
     workExperience: [

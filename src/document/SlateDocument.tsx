@@ -478,7 +478,11 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
     personalInfo.contactNumber,
     personalInfo.email,
   ].filter(Boolean);
-  const links = [personalInfo.linkedIn, personalInfo.website].filter(Boolean);
+  const links = [
+    personalInfo.linkedIn,
+    personalInfo.website,
+    ...personalInfo.additionalWebsites,
+  ].filter(link => link.trim());
   const skillGroups = groupSkills(skills);
   const languageLines = languages
     .map(({ name, proficiency }) =>

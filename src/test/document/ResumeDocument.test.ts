@@ -87,6 +87,15 @@ describe("Resume document", () => {
     expect(long.pageCount).toBe(2);
   });
 
+  it("doesn't show the additional Websites", async () => {
+    const resume = makeResume({ personalInfo: { additionalWebsites: ["github.com/ada"] } });
+
+    const { text } = await extractPdfText(await renderResumePdf(resume, classic));
+
+    expect(text).toContain("ada.example.com");
+    expect(text).not.toContain("github.com/ada");
+  });
+
   it("leaves empty fields and empty Sections out of the text layer", async () => {
     const { text, pageCount } = await readPdf(
       makeResume({

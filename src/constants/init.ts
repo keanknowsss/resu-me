@@ -22,6 +22,7 @@ export const personalInfo: PersonalInfo = {
   location: "San Francisco, California",
   linkedIn: "linkedin.com/in/johnsmith",
   website: "johnsmithcomms.com",
+  additionalWebsites: [],
   summary: `Communications and marketing executive with 15+ years leading integrated brand, media and crisis programs for global technology and consumer companies. Builds high-trust press relationships, turns complex products into clear narratives, and develops teams that deliver measurable share-of-voice growth.`,
 };
 

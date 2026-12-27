@@ -15,6 +15,7 @@ describe("createPersonalInfo", () => {
       location: "",
       linkedIn: "",
       website: "",
+      additionalWebsites: [],
       summary: "",
     });
   });

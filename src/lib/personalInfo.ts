@@ -15,6 +15,7 @@ export function createPersonalInfo(
     location: "",
     linkedIn: "",
     website: "",
+    additionalWebsites: [],
     summary: "",
     ...overrides,
   };

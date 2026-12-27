@@ -28,6 +28,7 @@ export const testPersonalInfo: PersonalInfo = {
   location: "Portland, Oregon",
   linkedIn: "linkedin.com/in/alexandria-chen-test",
   website: "alexandria-chen.example.test",
+  additionalWebsites: ["github.com/alexandria-chen-test", "portfolio.example.test"],
   summary: "Platform engineer focused on resilient systems and developer tooling.",
 };
 

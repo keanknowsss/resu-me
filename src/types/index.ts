@@ -10,6 +10,7 @@ export type PersonalInfo = {
   location: string,
   linkedIn: string,
   website: string,
+  additionalWebsites: string[],
   summary: string
 };
 

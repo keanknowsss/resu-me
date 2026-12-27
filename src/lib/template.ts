@@ -28,6 +28,7 @@ export const SECTION_NAMES: Record<FormName, string> = {
 export const FIELD_NAMES: {
   [K in FormName]?: Partial<Record<SectionField<K>, string>>;
 } = {
+  personalInfo: { additionalWebsites: "Additional Websites" },
   projects: { role: "Project Role" },
   skills: { category: "Skill categories" },
 };

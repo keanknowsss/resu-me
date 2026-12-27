@@ -260,6 +260,67 @@ describe("Autosave", () => {
     ).toEqual(["Welding", "Baking", "Welding"]);
   });
 
+  it.each([
+    ["an older save, which has none", undefined, []],
+    ["a save where they are not a list", "github.com/ada", []],
+    ["a save with other values among them", [7, "github.com/ada", null], ["github.com/ada"]],
+  ])("loads the additional Websites of %s", async (_, additionalWebsites, expected) => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        personalInfo: {
+          linkedIn: "linkedin.com/in/olive",
+          website: "olive.example.com",
+          additionalWebsites,
+        },
+      })
+    );
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    renderApp();
+
+    expect(screen.getByLabelText("LinkedIn")).toHaveValue("linkedin.com/in/olive");
+    expect(screen.getByLabelText("Website")).toHaveValue("olive.example.com");
+    expect(
+      screen
+        .queryAllByLabelText(/^Additional Website/)
+        .map(input => (input as HTMLInputElement).value)
+    ).toEqual(expected);
+  });
+
+  it("saves, undoes and clears the additional Websites", async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+    const field = () => screen.getByLabelText("Additional Website 1");
+
+    await user.click(screen.getByRole("button", { name: "Add Another Website" }));
+    expect(await toasts().findByText("Added website")).toBeInTheDocument();
+    await user.type(field(), "github.com/ada");
+    await user.tab();
+    await screen.findByText("Saved");
+    unmount();
+    renderApp();
+    expect(field()).toHaveValue("github.com/ada");
+
+    await user.type(field(), "!");
+    await user.tab();
+    await open(user, "Skills");
+    await user.click(undoButton());
+    expect(field()).toHaveValue("github.com/ada");
+    expect(field()).toHaveFocus();
+
+    // LinkedIn's and Website's come first.
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[2]);
+    expect(await toasts().findByText("Website removed")).toBeInTheDocument();
+    await user.click(undoButton());
+    expect(field()).toHaveValue("github.com/ada");
+    expect(field()).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    expect(screen.queryByLabelText("Additional Website 1")).not.toBeInTheDocument();
+  });
+
   it("loads an older save, which has no Languages", async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ skills: ["Welding"] }));
     window.localStorage.setItem(TEMPLATE_KEY, "slate");

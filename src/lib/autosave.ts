@@ -36,7 +36,10 @@ function restoreFields<T extends object>(
   const fields = Object.entries(blank).flatMap(([key, fallback]) => {
     const value = source[key];
 
-    // The only field that holds an object is a Description.
+    // The only field that holds a list is additional Websites, which are strings.
+    if (Array.isArray(fallback)) return [[key, strings(value)]];
+
+    // The only other field that holds an object is a Description.
     if (typeof fallback === "object") {
       const readable = isRecord(value) || typeof value === "string";
 

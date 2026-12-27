@@ -6,14 +6,15 @@ import { slate } from "@/document/slate";
 import { renderWithResume } from "@/test/render";
 import type { FormName, Template } from "@/types";
 
-/** A Template that has the Form. */
-const templateWith = (form: FormName) => (form in classic.sections ? classic : slate);
+/** A Template that has the field. */
+const templateWith = (form: FormName, field: string) =>
+  (classic.sections[form] as string[] | undefined)?.includes(field) ? classic : slate;
 
 const without = (form: FormName, field: string): Template => ({
-  ...templateWith(form),
+  ...templateWith(form, field),
   sections: {
-    ...templateWith(form).sections,
-    [form]: templateWith(form).sections[form]?.filter(name => name !== field),
+    ...templateWith(form, field).sections,
+    [form]: templateWith(form, field).sections[form]?.filter(name => name !== field),
   },
 });
 
@@ -38,6 +39,7 @@ const fields: Array<[FormName, string, string]> = [
   ["personalInfo", "location", "Location"],
   ["personalInfo", "linkedIn", "LinkedIn"],
   ["personalInfo", "website", "Website"],
+  ["personalInfo", "additionalWebsites", "Add Another Website"],
   ["personalInfo", "summary", "Summary"],
   ["workExperience", "jobTitle", "Job Title"],
   ["workExperience", "employer", "Employer"],
@@ -77,7 +79,7 @@ describe("FormSection", () => {
   it.each(fields)("shows %s %s (%s) only when the Template uses it", async (form, field, label) => {
     const { unmount } = renderWithResume(<FormSection form={form} />, {
       ...resume,
-      template: templateWith(form),
+      template: templateWith(form, field),
     });
     // The Description editor loads on demand.
     await waitFor(() => expect(shown(label)).toBeInTheDocument());

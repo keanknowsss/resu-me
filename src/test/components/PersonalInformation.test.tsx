@@ -2,9 +2,41 @@ import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import PersonalInformation from "@/components/form_section/PersonalInformation";
+import { slate } from "@/document/slate";
 import { renderWithResume } from "@/test/render";
 
 describe("PersonalInformation", () => {
+  it("adds, edits and removes additional Websites in Slate", async () => {
+    const user = userEvent.setup();
+    renderWithResume(<PersonalInformation />, { template: slate });
+    const add = screen.getByRole("button", { name: "Add Another Website" });
+    const field = (number: number) =>
+      screen.queryByRole("textbox", { name: `Additional Website ${number}` });
+
+    await user.click(add);
+    await user.click(add);
+    await user.type(field(1)!, "github.com/ada");
+    await user.type(field(2)!, "portfolio.example.com");
+
+    expect(field(1)).toHaveValue("github.com/ada");
+    expect(field(2)).toHaveValue("portfolio.example.com");
+
+    // LinkedIn's and Website's come first.
+    await user.click(screen.getAllByRole("button", { name: "Remove" })[2]);
+
+    expect(field(1)).toHaveValue("portfolio.example.com");
+    expect(field(2)).not.toBeInTheDocument();
+  });
+
+  it("offers no additional Websites in Classic", () => {
+    renderWithResume(<PersonalInformation />, {
+      personalInfo: { additionalWebsites: ["github.com/ada"] },
+    });
+
+    expect(screen.queryByRole("textbox", { name: /Additional Website/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add Another Website" })).not.toBeInTheDocument();
+  });
+
   it("updates the First Name as the person types", async () => {
     const user = userEvent.setup();
     renderWithResume(<PersonalInformation />);

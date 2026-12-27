@@ -1,11 +1,19 @@
 import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
 
+// The picker's own tests cover its pictures, which jsdom can't draw.
+vi.mock("@/document/renderResumePdf", () => ({ renderResumePdf: vi.fn() }));
+vi.mock("pdfjs-dist", () => ({ GlobalWorkerOptions: {}, getDocument: vi.fn() }));
+
 const STORAGE_KEY = "resu-me:resume:v1";
+const TEMPLATE_KEY = "resu-me:template:v1";
+
+// A Template is already chosen, so the picker stays closed.
+beforeEach(() => window.localStorage.setItem(TEMPLATE_KEY, "classic"));
 
 const storedResume = () => window.localStorage.getItem(STORAGE_KEY);
 
@@ -30,6 +38,11 @@ function renderApp() {
     </StrictMode>
   );
 }
+
+const picker = () => screen.queryByRole("region", { name: "Choose a Template" });
+
+const chooseClassic = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(within(picker()!).getByRole("button", { name: "Classic" }));
 
 const formOpener =
   (user: ReturnType<typeof userEvent.setup>) => (name: string) =>
@@ -234,6 +247,7 @@ describe("Autosave", () => {
     });
     const user = userEvent.setup();
     renderApp();
+    await chooseClassic(user);
     const firstName = screen.getByLabelText("First Name");
 
     expect(firstName).toHaveValue("John");
@@ -282,6 +296,7 @@ describe("Autosave", () => {
     breakStorage();
     const user = userEvent.setup();
     renderApp();
+    if (picker()) await chooseClassic(user);
     const firstName = screen.getByLabelText("First Name");
 
     await user.type(firstName, "ny");
@@ -1024,5 +1039,135 @@ describe("Undo shortcut", () => {
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(firstName()).toHaveValue("Johnny");
+  });
+});
+
+describe("Template picker", () => {
+  const firstName = () => screen.getByLabelText("First Name");
+  const preview = () => screen.queryByRole("main");
+  const openPicker = (user: ReturnType<typeof userEvent.setup>) =>
+    user.click(screen.getByRole("button", { name: "Change Template" }));
+
+  it("opens on a first visit, and Classic opens the Sample resume", async () => {
+    window.localStorage.clear();
+    const user = userEvent.setup();
+    renderApp();
+
+    expect(picker()).toBeInTheDocument();
+    expect(preview()).not.toBeInTheDocument();
+    // Nothing is chosen yet, so nothing is marked.
+    expect(screen.getByRole("button", { name: "Classic" })).not.toHaveAttribute(
+      "aria-current"
+    );
+
+    await chooseClassic(user);
+
+    expect(picker()).not.toBeInTheDocument();
+    expect(preview()).toBeInTheDocument();
+    expect(firstName()).toHaveValue("John");
+    expect(firstName()).toHaveFocus();
+  });
+
+  it("saves the choice at once, without saving the Resume", async () => {
+    window.localStorage.clear();
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+
+    await chooseClassic(user);
+    unmount();
+    renderApp();
+
+    expect(picker()).not.toBeInTheDocument();
+    expect(firstName()).toHaveValue("John");
+    expect(storedResume()).toBeNull();
+  });
+
+  it.each([
+    ["no choice", null],
+    ["an unknown choice", "retired"],
+  ])("opens a saved Resume with %s without asking", (_, choice) => {
+    window.localStorage.clear();
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ personalInfo: { firstName: "Grace" } })
+    );
+    if (choice) window.localStorage.setItem(TEMPLATE_KEY, choice);
+    renderApp();
+
+    expect(picker()).not.toBeInTheDocument();
+    expect(firstName()).toHaveValue("Grace");
+  });
+
+  it("asks again when the saved choice is unknown and there is no Resume", () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "retired");
+    renderApp();
+
+    expect(picker()).toBeInTheDocument();
+  });
+
+  it("keeps the choice after a Clear", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    unmount();
+
+    expect(window.localStorage.getItem(TEMPLATE_KEY)).toBe("classic");
+  });
+
+  it("goes back with the Resume, the Undo history and the Form as they were", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.type(firstName(), "ny");
+    await formOpener(user)("Skills");
+    await user.type(screen.getByLabelText("Skill"), "Weld");
+
+    await openPicker(user);
+    expect(preview()).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Choose a Template" })
+    ).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Classic", current: true })).toBeVisible();
+    await chooseClassic(user);
+
+    expect(screen.getByRole("button", { name: "Change Template" })).toHaveFocus();
+    // Half-typed, so only the Form itself knows it.
+    expect(screen.getByLabelText("Skill")).toHaveValue("Weld");
+    await user.click(undoButton());
+    expect(firstName()).toHaveValue("John");
+    expect(undoButton()).toBeDisabled();
+  });
+
+  it("saves an edit still waiting for Autosave", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.type(firstName(), "ny");
+    await openPicker(user);
+
+    await waitFor(() => expect(storedResume()).toContain("Johnny"));
+  });
+
+  it("offers no Undo while the Resume is out of sight", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Skills");
+    await user.click(
+      screen.getByRole("button", { name: "Remove Media Relations" })
+    );
+    await toasts().findByText("Skill removed");
+
+    await openPicker(user);
+    await waitFor(() =>
+      expect(toasts().queryByRole("listitem")).not.toBeInTheDocument()
+    );
+    await user.keyboard("{Control>}z{/Control}");
+    await chooseClassic(user);
+
+    expect(screen.queryByText("Media Relations")).not.toBeInTheDocument();
+    expect(undoButton()).toBeEnabled();
+    await pastToastAnimation();
+    expect(toasts().queryByRole("listitem")).not.toBeInTheDocument();
   });
 });

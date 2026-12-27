@@ -10,6 +10,8 @@ export const test = base.extend<{ page: Page }>({
   page: async ({ page }, use) => {
     await page.route(FONT_HOSTS, route => route.abort());
     await page.goto("/");
+    // A first visit opens in the Template picker.
+    await page.getByRole("button", { name: "Classic" }).click();
     await use(page);
   },
 });

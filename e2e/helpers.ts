@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type {
   Achievement,
   Certification,
@@ -138,6 +138,14 @@ export function yearRange(entry: Pick<WorkExperience, "startDate" | "endDate" | 
   if (entry.isCurrent) return `${startYear} - Present`;
 
   return `${startYear} - ${entry.endDate.slice(0, 4)}`;
+}
+
+export async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+
+  if (!box) throw new Error("Expected the element to be on the page");
+
+  return box;
 }
 
 export async function confirmClear(page: Page) {

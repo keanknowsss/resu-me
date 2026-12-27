@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { drawResumePages } from "@/document/drawResumePages";
 import { useResumeContext } from "@/ResumeContext";
 
 const DEBOUNCE_MS = 250;
@@ -57,38 +58,31 @@ function Preview() {
 
     const request = (requestRef.current += 1);
     let cancelled = false;
+    const isStale = () => cancelled || request !== requestRef.current;
     const timeout = window.setTimeout(() => {
       void (async () => {
         try {
-          const [{ renderResumePdf }, { renderPdfPages, previewScale }] =
-            await Promise.all([
-              import("@/document/renderResumePdf"),
-              import("@/document/renderPdfPages"),
-            ]);
-          const bytes = await renderResumePdf(resume, template);
-
-          if (cancelled || request !== requestRef.current) return;
-
-          const scale = previewScale(
+          const rendered = await drawResumePages(
+            resume,
+            template,
             {
               width: size.width - PANE_PADDING,
               height: size.height - PANE_PADDING,
             },
-            template.pageSize
+            isStale
           );
-          const rendered = await renderPdfPages(bytes, scale);
 
-          if (cancelled || request !== requestRef.current) return;
+          if (!rendered) return;
 
           setPages(rendered);
           setRevision(value => value + 1);
           setError(null);
         } catch (cause) {
-          if (cancelled || request !== requestRef.current) return;
+          if (isStale()) return;
 
           setError(cause instanceof Error ? cause.message : "The Preview could not be drawn.");
         } finally {
-          if (!cancelled && request === requestRef.current) setRendering(false);
+          if (!isStale()) setRendering(false);
         }
       })();
     }, DEBOUNCE_MS);

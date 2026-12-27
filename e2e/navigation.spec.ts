@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { boxOf } from "./helpers";
 
 const sections = [
   { sidebar: "Personal Information", heading: "Personal Information" },
@@ -29,14 +30,6 @@ const moreButton = (page: Page) =>
   page.getByRole("button", { name: "Scroll down for more sections" });
 const earlierButton = (page: Page) =>
   page.getByRole("button", { name: "Scroll up for earlier sections" });
-
-async function boxOf(locator: Locator) {
-  const box = await locator.boundingBox();
-
-  if (!box) throw new Error("Expected the element to be on the page");
-
-  return box;
-}
 
 // A button is reachable when it sits wholly inside the part of the Menu's
 // list that the user can see.

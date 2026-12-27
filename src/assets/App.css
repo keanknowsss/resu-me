@@ -90,6 +90,30 @@ main .preview-status {
   line-height: 1.2;
 }
 
+/* No `left`: a fixed box without one stays at the left edge of its parent, the
+   Preview, whatever width the Form takes. */
+.change-template {
+  position: fixed;
+  top: 1rem;
+  margin-left: 1rem;
+  z-index: 10;
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+/* Too narrow for both side by side: the button drops below the Saved indicator. */
+@media (max-width: 700px) {
+  .change-template {
+    top: 4.5rem;
+  }
+}
+
+/* The Preview is narrower than the button, which would leave the window. */
+@media (max-width: 570px) {
+  .change-template {
+    right: 1.5rem;
+  }
+}
+
 .saved-indicator {
   position: fixed;
   top: 1.5rem;
@@ -108,6 +132,70 @@ main .preview-status {
 /* Hidden with opacity, which keeps the status in the accessibility tree. */
 .saved-indicator:empty {
   opacity: 0;
+}
+
+.template-picker {
+  width: 100%;
+  height: 100%;
+  padding: 3rem 1rem;
+  overflow-y: auto;
+  text-align: center;
+  @apply bg-gray-200;
+}
+
+.template-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.template-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  @apply bg-white;
+}
+
+.template-choice:hover {
+  @apply outline-gray-400;
+}
+
+.template-choice[aria-current] {
+  @apply outline-gray-700;
+}
+
+/* Blue, to stand out from the outline that marks the current Template. */
+.template-choice:focus-visible {
+  outline-width: 4px;
+  outline-offset: 3px;
+  @apply outline-blue-600;
+}
+
+/* Holds the Page's place until it is drawn. */
+.template-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 0.9rem;
+  box-shadow: 0 0 0 1px var(--color-gray-300);
+  @apply bg-white text-gray-500;
+}
+
+.template-current {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  color: white;
+  font-size: 0.8rem;
+  @apply bg-gray-700;
 }
 
 section.config-section {

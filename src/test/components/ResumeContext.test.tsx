@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useResumeContext, useResumeState } from "@/ResumeContext";
+import { classic } from "@/document/classic";
 import { makeResume } from "@/test/factories";
 
 describe("useResumeContext", () => {
@@ -22,7 +23,7 @@ describe("useResumeState", () => {
     const initialResume = makeResume({
       workExperience: [{ employer: "First Co" }],
     });
-    const { result } = renderHook(() => useResumeState(initialResume));
+    const { result } = renderHook(() => useResumeState(initialResume, classic));
 
     act(() => {
       result.current.updateSection("personalInfo", current => ({
@@ -40,7 +41,7 @@ describe("useResumeState", () => {
 
   it("accepts a replacement value for a Section", () => {
     const { result } = renderHook(() =>
-      useResumeState(makeResume({ workExperience: [{}] }))
+      useResumeState(makeResume({ workExperience: [{}] }), classic)
     );
 
     act(() => {
@@ -48,5 +49,21 @@ describe("useResumeState", () => {
     });
 
     expect(result.current.resume.workExperience).toEqual([]);
+  });
+
+  it("keeps the Resume and leaves nothing to undo after a change of Template", () => {
+    const other = { ...classic, id: "other", name: "Other" };
+    const { result } = renderHook(() => useResumeState(makeResume(), classic));
+
+    act(() => {
+      result.current.updateSection("skills", ["Welding"], { field: null });
+      result.current.updateSection("skills", ["Welding", "Baking"]);
+    });
+    expect(result.current.canUndo).toBe(true);
+    act(() => result.current.chooseTemplate(other));
+
+    expect(result.current.template).toBe(other);
+    expect(result.current.canUndo).toBe(false);
+    expect(result.current.resume.skills).toEqual(["Welding", "Baking"]);
   });
 });

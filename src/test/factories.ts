@@ -136,6 +136,10 @@ export function makeResumeContext(
   return {
     resume: makeResume(),
     template: classic,
+    templateChosen: true,
+    picking: false,
+    openPicker: vi.fn(),
+    chooseTemplate: vi.fn(),
     updateSection: vi.fn(),
     clearResume: vi.fn(),
     clearCount: 0,

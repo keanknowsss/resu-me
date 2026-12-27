@@ -4,11 +4,14 @@ import {
   boxOf,
   changeTemplateButton,
   confirmClear,
+  fillProjectEntry,
+  fillStrengthEntry,
   templateChoice,
   templatePicker,
+  undoButton,
   waitForPreview,
 } from "./helpers";
-import { testPersonalInfo } from "./test-resume";
+import { testPersonalInfo, testProjects, testStrengths } from "./test-resume";
 
 async function overlap(one: Locator, other: Locator) {
   const [a, b] = [await boxOf(one), await boxOf(other)];
@@ -70,6 +73,8 @@ test.describe("Template picker", () => {
     page,
   }) => {
     const firstName = page.getByLabel("First Name");
+    await firstName.fill("Draft");
+    await firstName.blur();
     await firstName.fill(testPersonalInfo.firstName);
 
     await changeTemplateButton(page).focus();
@@ -85,7 +90,55 @@ test.describe("Template picker", () => {
 
     await expect(changeTemplateButton(page)).toBeFocused();
     await expect(firstName).toHaveValue(testPersonalInfo.firstName);
-    await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+    await undoButton(page).click();
+    await expect(firstName).toHaveValue("Draft");
+  });
+
+  test("names the filled content a Template doesn't show", async ({
+    page,
+  }) => {
+    await confirmClear(page);
+    await page.getByRole("button", { name: "Projects" }).click();
+    await page.getByRole("button", { name: "Add Project" }).click();
+    await fillProjectEntry(page, 0, testProjects[0]);
+    await page.getByRole("button", { name: "Strengths" }).click();
+    await page.getByRole("button", { name: "Add Strength" }).click();
+    await fillStrengthEntry(page, 0, testStrengths[0]);
+    await changeTemplateButton(page).click();
+    const slate = templateChoice(page, "Slate");
+
+    await expect(slate).toHaveAccessibleName(
+      "Slate Not shown in this Template: Project Role, Strengths"
+    );
+    await expect(templateChoice(page, "Classic")).toHaveAccessibleName("Classic");
+    // Wraps under its picture, and leaves the pictures level with each other.
+    const picture = await boxOf(slate.locator(".template-picture"));
+    const message = await boxOf(slate.getByText("Not shown in this Template"));
+    const other = await boxOf(
+      templateChoice(page, "Classic").locator(".template-picture")
+    );
+    expect(message.width).toBeLessThanOrEqual(picture.width);
+    expect((await boxOf(slate)).width).toBeLessThan(picture.width + 30);
+    expect(picture.y).toBeCloseTo(other.y, 0);
+  });
+
+  test("leaves nothing to undo after a change of Template, even a Clear", async ({
+    page,
+  }) => {
+    const firstName = page.getByLabel("First Name");
+    await firstName.fill(testPersonalInfo.firstName);
+    await confirmClear(page);
+    await expect(undoButton(page)).toBeEnabled();
+
+    await changeTemplateButton(page).click();
+    await templateChoice(page, "Slate").click();
+
+    await expect(undoButton(page)).toBeDisabled();
+    // Focus is on "Change Template", outside any text field.
+    await expect(changeTemplateButton(page)).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(firstName).toHaveValue("");
+    await expect(undoButton(page)).toBeDisabled();
   });
 
   test("keeps an edit when reloading from the picker straight after typing", async ({

@@ -1,4 +1,5 @@
 import { useMenuOverflow } from "@/lib/menuOverflow";
+import { SECTION_NAMES } from "@/lib/template";
 import { useResumeContext } from "@/ResumeContext";
 import type { FormName } from "@/types";
 import {
@@ -21,15 +22,15 @@ interface SidebarProps {
   setForm: (form: FormName) => void;
 }
 
-const MENU_ITEMS: Record<FormName, { label: string; icon: IconDefinition }> = {
-  personalInfo: { label: "Personal Information", icon: faUser },
-  workExperience: { label: "Work Experience", icon: faBriefcase },
-  education: { label: "Educational Background", icon: faGraduationCap },
-  projects: { label: "Projects", icon: faHelmetSafety },
-  strengths: { label: "Strengths", icon: faHandFist },
-  certifications: { label: "Certifications", icon: faCertificate },
-  skills: { label: "Skills", icon: faScrewdriverWrench },
-  achievements: { label: "Achievements", icon: faTrophy },
+const MENU_ICONS: Record<FormName, IconDefinition> = {
+  personalInfo: faUser,
+  workExperience: faBriefcase,
+  education: faGraduationCap,
+  projects: faHelmetSafety,
+  strengths: faHandFist,
+  certifications: faCertificate,
+  skills: faScrewdriverWrench,
+  achievements: faTrophy,
 };
 
 const Sidebar = ({ form, setForm }: SidebarProps) => {
@@ -44,8 +45,8 @@ const Sidebar = ({ form, setForm }: SidebarProps) => {
         {sections.map(section => (
           <li key={section} className={form === section ? "active-sidebar" : ""}>
             <button onClick={() => setForm(section)}>
-              <FontAwesomeIcon icon={MENU_ITEMS[section].icon} />
-              <p>{MENU_ITEMS[section].label}</p>
+              <FontAwesomeIcon icon={MENU_ICONS[section]} />
+              <p>{SECTION_NAMES[section]}</p>
             </button>
           </li>
         ))}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { drawResumePages } from "@/document/drawResumePages";
-import { TEMPLATES, useChooseTemplate } from "@/lib/template";
+import { TEMPLATES, unshownContent, useChooseTemplate } from "@/lib/template";
 import { useResumeContext } from "@/ResumeContext";
 import type { Template } from "@/types";
 
@@ -52,7 +52,7 @@ function TemplatePicture({ template }: { template: Template }) {
 }
 
 function TemplatePicker() {
-  const { template: current, templateChosen } = useResumeContext();
+  const { resume, template: current, templateChosen } = useResumeContext();
   const chooseTemplate = useChooseTemplate();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -80,6 +80,7 @@ function TemplatePicker() {
       <ul className="template-list">
         {TEMPLATES.map(template => {
           const isCurrent = templateChosen && template.id === current.id;
+          const unshown = unshownContent(resume, template);
 
           return (
             <li key={template.id}>
@@ -98,6 +99,14 @@ function TemplatePicker() {
                     </span>
                   ) : null}
                 </span>
+                {unshown.length > 0 ? (
+                  <>
+                    {/* Parts the message from the name when both are read. */}{" "}
+                    <span className="template-unshown">
+                      Not shown in this Template: {unshown.join(", ")}
+                    </span>
+                  </>
+                ) : null}
               </button>
             </li>
           );

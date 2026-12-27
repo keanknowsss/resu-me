@@ -4,6 +4,7 @@ import TemplatePicker from "@/components/TemplatePicker";
 import { classic } from "@/document/classic";
 import { renderPdfPages } from "@/document/renderPdfPages";
 import { renderResumePdf } from "@/document/renderResumePdf";
+import { slate } from "@/document/slate";
 import { makePersonalInfo } from "@/test/factories";
 import { renderWithResume } from "@/test/render";
 
@@ -70,5 +71,21 @@ describe("TemplatePicker", () => {
     await new Promise(resolve => setTimeout(resolve));
 
     expect(renderPages).not.toHaveBeenCalled();
+  });
+
+  it("says on a choice, and in its name, what the Template doesn't show", () => {
+    renderPages.mockResolvedValue([document.createElement("canvas")]);
+    renderWithResume(<TemplatePicker />, {
+      template: slate,
+      strengths: [{}],
+      certifications: [{}],
+    });
+
+    expect(
+      screen.getByRole("button", {
+        name: "Slate Not shown in this Template: Strengths, Certifications",
+      })
+    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Classic" })).toBeEnabled();
   });
 });

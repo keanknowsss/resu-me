@@ -1,3 +1,4 @@
+import { formatRange } from "@/lib/date";
 import { createDescription } from "@/lib/description";
 import type { WorkExperience } from "@/types";
 
@@ -21,11 +22,5 @@ export function formatDateRange(
   endDate: string,
   isCurrent: boolean
 ): string {
-  const startYear = startDate.substring(0, 4);
-
-  if (isCurrent) return `${startYear} - Present`;
-
-  const endYear = endDate.substring(0, 4);
-
-  return endYear ? `${startYear} - ${endYear}` : startYear;
+  return formatRange(startDate, endDate, isCurrent, date => date.substring(0, 4));
 }

@@ -5,7 +5,7 @@ import { classic } from "@/document/classic";
 import { renderResumePdf } from "@/document/renderResumePdf";
 import { createBulletedDescription, createDescription } from "@/lib/description";
 import { formatProjectDateRange } from "@/lib/project";
-import { makeResume } from "@/test/factories";
+import { makeResume, textRun as text } from "@/test/factories";
 import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
 import type { PositionedPdfText } from "@/test/pdfText";
 import type { Description, Project, Resume, Template } from "@/types";
@@ -31,12 +31,6 @@ const textsOf = ({ content }: Description) =>
       block.type === "paragraph" ? [block] : block.content.flatMap(item => item.content)
     )
     .flatMap(paragraph => paragraph.content?.map(run => run.text) ?? []);
-
-const text = (text: string, ...marks: Array<"bold" | "italic">) => ({
-  type: "text" as const,
-  marks: marks.map(type => ({ type })),
-  text,
-});
 
 const readProjectItems = async (project: Partial<Project>) =>
   extractPdfTextItems(

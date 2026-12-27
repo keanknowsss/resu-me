@@ -13,6 +13,18 @@ import type {
   WorkExperience,
 } from "../src/types";
 
+export function templatePicker(page: Page) {
+  return page.getByRole("region", { name: "Choose a Template" });
+}
+
+export function templateChoice(page: Page, name: "Classic" | "Slate") {
+  return templatePicker(page).getByRole("button", { name });
+}
+
+export function changeTemplateButton(page: Page) {
+  return page.getByRole("button", { name: "Change Template" });
+}
+
 export function previewPane(page: Page) {
   return page.locator('[aria-label="Resume Preview"]');
 }

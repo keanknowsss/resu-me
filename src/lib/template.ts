@@ -1,11 +1,12 @@
 import { classic } from "@/document/classic";
+import { slate } from "@/document/slate";
 import { useResumeContext } from "@/ResumeContext";
 import type { Resume, SectionField, Template } from "@/types";
 
 const STORAGE_KEY = "resu-me:template:v1";
 
 /** Every Template, in the order the picker shows them. */
-export const TEMPLATES: Template[] = [classic];
+export const TEMPLATES: Template[] = [classic, slate];
 
 /** The saved choice, or null when there is none that is still a Template. */
 export function loadTemplate(): Template | null {

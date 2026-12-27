@@ -14,6 +14,8 @@ export type PositionedPdfText = {
   left: number;
   right: number;
   baseline: number;
+  /** The number of the Page it is on, from 1. */
+  page: number;
   /** The embedded font's name, such as "AAAAAA+Rubik-Italic". The prefix tells
    * the upright weights apart, whose files all have the same name. */
   font: string;
@@ -84,6 +86,7 @@ export async function extractPdfTextItems(bytes: Uint8Array): Promise<Positioned
           left,
           right: left + item.width,
           baseline: item.transform[5],
+          page: pageNumber,
           font: page.commonObjs.get(item.fontName).name,
         });
       }

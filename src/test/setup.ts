@@ -1,7 +1,11 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { toast } from "sonner";
 import { afterEach } from "vitest";
+
+// The first test in a file to show the Description editor loads all of Tiptap, which has
+// taken over 5 seconds with every worker busy.
+configure({ asyncUtilTimeout: 15000 });
 
 // jsdom has no pointer capture, which a toast asks for when pressed.
 if (typeof Element !== "undefined") Element.prototype.setPointerCapture = () => {};

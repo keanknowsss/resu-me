@@ -2,6 +2,7 @@ import type {
   Achievements,
   Certifications,
   Education,
+  Languages,
   PersonalInfo,
   Project,
   Skills,
@@ -121,6 +122,11 @@ export const testSkills: Skills = [
   { label: "Terraform", category: "Infrastructure" },
   { label: "Observability", category: "Operations" },
   { label: "Incident Response", category: "" },
+];
+
+export const testLanguages: Languages = [
+  { name: "Portuguese", proficiency: "Full Professional Proficiency" },
+  { name: "German", proficiency: "B2" },
 ];
 
 export const testAchievements: Achievements = [

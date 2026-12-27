@@ -1,12 +1,14 @@
 import { vi } from "vitest";
 import { classic } from "@/document/classic";
 import { createBulletedDescription, createDescription } from "@/lib/description";
+import { createLanguageEntry } from "@/lib/language";
 import { createSkillEntry } from "@/lib/skills";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
   Achievement,
   Certification,
   Education,
+  Language,
   PersonalInfo,
   Project,
   Resume,
@@ -23,6 +25,7 @@ export type PartialResume = {
   strengths?: Array<Partial<Strength>>;
   certifications?: Array<Partial<Certification>>;
   skills?: Array<Partial<Skill>>;
+  languages?: Array<Partial<Language>>;
   achievements?: Array<Partial<Achievement>>;
 };
 
@@ -115,6 +118,14 @@ export function makeCertificationEntry(
   };
 }
 
+export function makeLanguageEntry(overrides: Partial<Language> = {}): Language {
+  return createLanguageEntry({
+    name: "French",
+    proficiency: "Limited Working Proficiency",
+    ...overrides,
+  });
+}
+
 export function makeAchievementEntry(
   overrides: Partial<Achievement> = {}
 ): Achievement {
@@ -138,6 +149,7 @@ export function makeResume(overrides: PartialResume = {}): Resume {
       makeCertificationEntry(entry)
     ),
     skills: (overrides.skills ?? []).map(skill => createSkillEntry(skill)),
+    languages: (overrides.languages ?? []).map(entry => makeLanguageEntry(entry)),
     achievements: (overrides.achievements ?? []).map(entry =>
       makeAchievementEntry(entry)
     ),

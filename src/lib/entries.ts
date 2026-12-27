@@ -26,6 +26,7 @@ const ENTRY_KINDS: Record<ResumeListSection, string> = {
   strengths: "strength",
   certifications: "certification",
   skills: "skill",
+  languages: "language",
   achievements: "achievement",
 };
 

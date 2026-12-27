@@ -20,6 +20,7 @@ export const SECTION_NAMES: Record<FormName, string> = {
   strengths: "Strengths",
   certifications: "Certifications",
   skills: "Skills",
+  languages: "Languages",
   achievements: "Achievements",
 };
 

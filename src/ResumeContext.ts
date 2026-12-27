@@ -151,6 +151,7 @@ export function useResumeState(
           strengths: [],
           certifications: [],
           skills: [],
+          languages: [],
           achievements: [],
         },
         // Keys the open Form, so a Clear also drops the state the Form keeps itself.

@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { exportPdfBytes, waitForPreview } from "./helpers";
+import {
+  changeTemplateButton,
+  exportPdfBytes,
+  templateChoice,
+  waitForPreview,
+} from "./helpers";
 import { extractPdfText } from "../src/test/pdfText";
 
 // A save from before the Description, with Responsibilities, Highlights and a
@@ -154,4 +159,10 @@ test("keeps all the text of an older save, in the Forms and the Export", async (
   for (const years of ["2019 - 2022", "2016 - 2019", "2014 - 2015"]) {
     expect(text).toContain(years);
   }
+
+  // The save is from before Languages, which only Slate shows.
+  await changeTemplateButton(page).click();
+  await templateChoice(page, "Slate").click();
+  await page.getByRole("button", { name: "Languages" }).click();
+  await expect(page.getByRole("button", { name: "Add Language" })).toBeVisible();
 });

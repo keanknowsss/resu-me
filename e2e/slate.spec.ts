@@ -91,6 +91,7 @@ test.describe("Slate", () => {
       "Educational Background",
       "Projects",
       "Skills",
+      "Languages",
     ]);
     // Strengths was open, which Slate doesn't have.
     await expect(heading(page, "Personal Information")).toBeVisible();

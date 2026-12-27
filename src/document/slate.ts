@@ -38,6 +38,7 @@ export const slate: Template = {
     ],
     projects: ["title", "startDate", "endDate", "isCurrent", "description"],
     skills: ["label", "category"],
+    languages: ["name", "proficiency"],
   },
   loadDocument: () => import("./SlateDocument").then(module => module.SlateDocument),
 };

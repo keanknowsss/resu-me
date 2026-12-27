@@ -39,6 +39,15 @@ describe("unshownContent", () => {
     expect(unshownContent(categorised, classic)).toEqual(["Skill categories"]);
   });
 
+  it("names Languages in Classic only when one is filled", () => {
+    const blank = makeResume({ languages: [{ name: " ", proficiency: "" }] });
+    const filled = makeResume({ languages: [{}] });
+
+    expect(unshownContent(blank, classic)).toEqual([]);
+    expect(unshownContent(filled, classic)).toEqual(["Languages"]);
+    expect(unshownContent(filled, slate)).toEqual([]);
+  });
+
   it("names a Section when any field of any Entry is filled", () => {
     const resume = makeResume({
       certifications: [blankCertification, { ...blankCertification, year: "2020" }],

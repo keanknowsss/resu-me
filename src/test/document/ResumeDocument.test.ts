@@ -802,6 +802,15 @@ describe("Resume document", () => {
     }
   });
 
+  it("shows no Languages", async () => {
+    const { text } = await extractPdfText(
+      await renderResumePdf(makeResume({ languages: [{}] }), classic)
+    );
+
+    expect(text).not.toContain("Languages");
+    expect(text).not.toContain("French");
+  });
+
   it("shows every Skill and no category", async () => {
     const { text } = await readPdf(
       makeResume({

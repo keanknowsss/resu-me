@@ -51,6 +51,7 @@ describe("Slate document", () => {
         education: [{}],
         projects: [{ startDate: "2025-09-01", endDate: "2025-11-01" }],
         skills: [{ label: "Laravel" }, { label: " " }, { label: "PHP" }],
+        languages: [{}],
       })
     );
 
@@ -65,6 +66,8 @@ describe("Slate document", () => {
       "ada.example.com",
       "Skills",
       "Laravel, PHP",
+      "Languages",
+      "French - Limited Working",
       "Test summary.",
       "Work History",
       "Senior Engineer",
@@ -117,6 +120,37 @@ describe("Slate document", () => {
     }
   });
 
+  it("draws each Language on its own line, spaced as the reference", async () => {
+    const items = await readItems({
+      languages: [
+        { name: " Tagalog ", proficiency: "B2" },
+        { name: " ", proficiency: " " },
+        { name: "", proficiency: "C1" },
+        { name: "Cebuano", proficiency: "" },
+      ],
+    });
+    const heading = items.find(item => item.text === "Languages")!;
+    const lines = items.filter(item => item.left < COLUMN && item.baseline < heading.baseline);
+
+    expect(lines.map(item => item.text)).toEqual(["Tagalog - B2", "C1", "Cebuano"]);
+    // resume_2.html's 8.49pt, and a 12pt line after the first.
+    expect(lines[0].baseline - lines[1].baseline).toBeCloseTo(8.49 + (11.02 + 12) / 2, 0);
+    expect(lines[1].baseline - lines[2].baseline).toBeCloseTo(8.49 + 12, 1);
+  });
+
+  it.each([
+    ["Skills", { skills: [{ label: "Git" }] }],
+    ["the links", { skills: [] }],
+    ["nothing", { skills: [], personalInfo: { linkedIn: "", website: "" } }],
+  ])("places Languages below %s", async (_, resume) => {
+    const items = await readItems({ ...resume, languages: [{}] });
+    const column = items.filter(item => item.left < COLUMN);
+    const heading = column.findIndex(item => item.text === "Languages");
+    const gap = column[heading - 1].baseline - column[heading].baseline;
+
+    expect(gap).toBeGreaterThan(30);
+  });
+
   it("leaves out what Slate doesn't use", async () => {
     const { text } = await readPdf(
       makeResume({
@@ -163,6 +197,7 @@ describe("Slate document", () => {
         ],
         projects: [{ title: "", startDate: "", endDate: "", description: createDescription() }],
         skills: [{ label: " " }],
+        languages: [{ name: " ", proficiency: "" }],
       })
     );
 

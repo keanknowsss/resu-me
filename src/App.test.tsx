@@ -260,6 +260,34 @@ describe("Autosave", () => {
     ).toEqual(["Welding", "Baking", "Welding"]);
   });
 
+  it("loads an older save, which has no Languages", async () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ skills: ["Welding"] }));
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Languages");
+
+    expect(screen.getByRole("button", { name: "Add Language" })).toBeInTheDocument();
+  });
+
+  it("restores a Language from a save and with Undo", async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ languages: [{ name: "German", proficiency: "B2" }] })
+    );
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Languages");
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    expect(await toasts().findByText("Language removed")).toBeInTheDocument();
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("Language")).toHaveValue("German");
+    expect(screen.getByLabelText("Proficiency")).toHaveValue("B2");
+  });
+
   it("restores a Skill's category from a save and with Undo", async () => {
     window.localStorage.setItem(TEMPLATE_KEY, "slate");
     window.localStorage.setItem(
@@ -587,6 +615,17 @@ describe("Clear", () => {
     await confirmClear(user);
 
     expect(screen.getByLabelText("Skill")).toHaveValue("");
+  });
+
+  it("empties Languages", async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Languages" }));
+
+    await confirmClear(user);
+
+    expect(screen.queryByLabelText("Language")).not.toBeInTheDocument();
   });
 
   it("discards a half-typed Category", async () => {

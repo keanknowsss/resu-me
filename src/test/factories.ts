@@ -47,6 +47,7 @@ export function makePersonalInfo(overrides: Partial<PersonalInfo> = {}): Persona
     location: "London, UK",
     linkedIn: "linkedin.com/in/ada",
     website: "ada.example.com",
+    additionalWebsites: [],
     summary: "Test summary.",
     ...overrides,
   };

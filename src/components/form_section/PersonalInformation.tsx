@@ -1,7 +1,9 @@
 import { useResumeContext } from "@/ResumeContext";
+import type { ActionSource } from "@/ResumeContext";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { addedNotice, removedNotice } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
 const PersonalInformation = () => {
@@ -33,6 +35,35 @@ const PersonalInformation = () => {
       field: "website",
     });
     setHasWebsite(show);
+  }
+
+  function updateWebsites(
+    update: (current: string[]) => string[],
+    action?: ActionSource
+  ) {
+    updateSection(
+      "personalInfo",
+      current => ({ ...current, additionalWebsites: update(current.additionalWebsites) }),
+      action
+    );
+  }
+
+  function updateAdditionalWebsite(index: number, value: string) {
+    updateWebsites(current => current.map((website, i) => (i === index ? value : website)));
+  }
+
+  function addWebsite() {
+    updateWebsites(current => [...current, ""], {
+      field: null,
+      notice: addedNotice("website"),
+    });
+  }
+
+  function removeWebsite(index: number) {
+    updateWebsites(current => current.filter((_, i) => i !== index), {
+      field: `additional-website-${index}`,
+      notice: removedNotice("website"),
+    });
   }
 
   return (
@@ -127,6 +158,18 @@ const PersonalInformation = () => {
             setShow={toggleWebsite}
           />
         )}
+        {shows("additionalWebsites") &&
+          personalInfo.additionalWebsites.map((website, index) => (
+            <UserInput
+              key={index}
+              id={`additional-website-${index}`}
+              name="additionalWebsites"
+              label={`Additional Website ${index + 1}`}
+              value={website}
+              onChange={event => updateAdditionalWebsite(index, event.target.value)}
+              setShow={() => removeWebsite(index)}
+            />
+          ))}
         {shows("summary") && (
           <UserInput
             id="summary"
@@ -155,6 +198,13 @@ const PersonalInformation = () => {
               onClick={() => setHasWebsite(true)}
             >
               Add Website
+            </Button>
+          </div>
+        )}
+        {shows("additionalWebsites") && (
+          <div className="pe-5">
+            <Button className="w-full cursor-pointer" onClick={addWebsite}>
+              Add Another Website
             </Button>
           </div>
         )}

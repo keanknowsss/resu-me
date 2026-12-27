@@ -14,7 +14,7 @@ export const addedNotice = (kind: string) => ({
   undoable: false,
 });
 
-const removedNotice = (kind: string) => ({
+export const removedNotice = (kind: string) => ({
   message: `${kind[0].toUpperCase()}${kind.slice(1)} removed`,
   undoable: true,
 });

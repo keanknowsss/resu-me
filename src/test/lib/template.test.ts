@@ -48,6 +48,15 @@ describe("unshownContent", () => {
     expect(unshownContent(filled, slate)).toEqual([]);
   });
 
+  it("names additional Websites in Classic only when one is filled", () => {
+    const blank = makeResume({ personalInfo: { additionalWebsites: ["", "  "] } });
+    const filled = makeResume({ personalInfo: { additionalWebsites: ["github.com/ada"] } });
+
+    expect(unshownContent(blank, classic)).toEqual([]);
+    expect(unshownContent(filled, classic)).toEqual(["Additional Websites"]);
+    expect(unshownContent(filled, slate)).toEqual([]);
+  });
+
   it("names a Section when any field of any Entry is filled", () => {
     const resume = makeResume({
       certifications: [blankCertification, { ...blankCertification, year: "2020" }],

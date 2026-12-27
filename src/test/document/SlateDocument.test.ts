@@ -151,6 +151,25 @@ describe("Slate document", () => {
     expect(gap).toBeGreaterThan(30);
   });
 
+  it("lists LinkedIn, Website and the additional Websites in order, without blank ones", async () => {
+    const items = await readItems({
+      personalInfo: {
+        website: "  ",
+        additionalWebsites: ["github.com/ada", "", "   ", "portfolio.example.com"],
+      },
+      skills: [],
+    });
+    const column = items.filter(item => item.left < COLUMN);
+    const heading = column.findIndex(item => item.text === "Profiles");
+    const links = column.slice(heading + 1).map(item => item.text.trim());
+
+    expect(links.filter(text => text && text !== "•")).toEqual([
+      "linkedin.com/in/ada",
+      "github.com/ada",
+      "portfolio.example.com",
+    ]);
+  });
+
   it("leaves out what Slate doesn't use", async () => {
     const { text } = await readPdf(
       makeResume({

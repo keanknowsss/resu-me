@@ -792,7 +792,7 @@ describe("Resume document", () => {
     for (const item of [
       "Google Analytics Certification",
       "SKILLS",
-      ...sampleResume.skills,
+      ...sampleResume.skills.map(skill => skill.label),
     ]) {
       const index = text.indexOf(item, previousIndex + 1);
       expect(index, `"${item}" should appear after the previous item`).toBeGreaterThan(
@@ -802,11 +802,22 @@ describe("Resume document", () => {
     }
   });
 
+  it("shows every Skill and no category", async () => {
+    const { text } = await readPdf(
+      makeResume({
+        skills: [{ label: "PHP", category: "Backend" }, { label: "Git" }],
+      })
+    );
+
+    expect(text).toContain("PHP Git");
+    expect(text).not.toContain("Backend");
+  });
+
   it("hides Skills when there are zero entries or only blank entries", async () => {
     const empty = await readPdf(makeResume({ skills: [] }));
     expect(empty.text).not.toContain("SKILLS");
 
-    const blank = await readPdf(makeResume({ skills: ["", "   "] }));
+    const blank = await readPdf(makeResume({ skills: [{ label: "" }, { label: "   " }] }));
     expect(blank.text).not.toContain("SKILLS");
   });
 
@@ -820,7 +831,7 @@ describe("Resume document", () => {
           projects: [],
           strengths: [],
           certifications: [],
-          skills: ["Media Relations"],
+          skills: [{ label: "Media Relations" }],
           achievements: [
             {
               award: "PRWeek Awards Finalist, 2022",

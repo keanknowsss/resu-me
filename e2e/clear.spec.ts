@@ -21,7 +21,7 @@ test.describe("Clear", () => {
   test.beforeEach(async ({ page }) => {
     await fillPersonalInfo(page, testPersonalInfo);
     await page.getByRole("button", { name: "Skills" }).click();
-    await page.getByLabel("Skill").fill(testSkills[0]);
+    await page.getByLabel("Skill").fill(testSkills[0].label);
     await page.getByLabel("Skill").press("Enter");
     await page.getByRole("button", { name: "Personal Information" }).click();
   });

@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { classic } from "@/document/classic";
 import { createBulletedDescription, createDescription } from "@/lib/description";
+import { createSkillEntry } from "@/lib/skills";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
   Achievement,
@@ -9,6 +10,7 @@ import type {
   PersonalInfo,
   Project,
   Resume,
+  Skill,
   Strength,
   WorkExperience,
 } from "@/types";
@@ -20,7 +22,7 @@ export type PartialResume = {
   projects?: Array<Partial<Project>>;
   strengths?: Array<Partial<Strength>>;
   certifications?: Array<Partial<Certification>>;
-  skills?: Array<string>;
+  skills?: Array<Partial<Skill>>;
   achievements?: Array<Partial<Achievement>>;
 };
 
@@ -135,7 +137,7 @@ export function makeResume(overrides: PartialResume = {}): Resume {
     certifications: (overrides.certifications ?? []).map(entry =>
       makeCertificationEntry(entry)
     ),
-    skills: overrides.skills ?? [],
+    skills: (overrides.skills ?? []).map(skill => createSkillEntry(skill)),
     achievements: (overrides.achievements ?? []).map(entry =>
       makeAchievementEntry(entry)
     ),

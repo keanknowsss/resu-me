@@ -50,7 +50,7 @@ describe("Slate document", () => {
         ],
         education: [{}],
         projects: [{ startDate: "2025-09-01", endDate: "2025-11-01" }],
-        skills: ["Laravel", " ", "PHP"],
+        skills: [{ label: "Laravel" }, { label: " " }, { label: "PHP" }],
       })
     );
 
@@ -82,6 +82,39 @@ describe("Slate document", () => {
       "(09/2025 - 11/2025)",
     ]);
     expect(text).not.toContain("September 2015");
+  });
+
+  it("groups Skills by category, with a bold name and none for the uncategorised", async () => {
+    const items = await readItems({
+      skills: [
+        { label: "PHP", category: "Backend" },
+        { label: "Vue.js", category: "Frontend" },
+        { label: "Git" },
+        { label: "Laravel", category: "Backend" },
+        { label: "Bruno" },
+      ],
+    });
+    // The column's lines under the heading, each joined from its runs.
+    const heading = items.find(item => item.text === "Skills")!;
+    const below = items.filter(item => item.left < COLUMN && item.baseline < heading.baseline);
+    const lines = [...new Set(below.map(item => item.baseline))].map(baseline => {
+      const runs = below.filter(item => item.baseline === baseline);
+
+      return { baseline, font: runs[0].font, text: runs.map(run => run.text).join("") };
+    });
+
+    expect(lines.map(item => [item.text, item.font.replace(/^.*\+/, "")])).toEqual([
+      ["Git, Bruno", "IstokWeb-Regular"],
+      ["Backend", "IstokWeb-Bold"],
+      ["PHP, Laravel", "IstokWeb-Regular"],
+      ["Frontend", "IstokWeb-Bold"],
+      ["Vue.js", "IstokWeb-Regular"],
+    ]);
+    // A line, and between groups also resume_2.html's 8.03pt.
+    const gaps = lines.slice(1).map((line, index) => lines[index].baseline - line.baseline);
+    for (const [index, gap] of [19.05, 11.02, 19.05, 11.02].entries()) {
+      expect(gaps[index]).toBeCloseTo(gap, 1);
+    }
   });
 
   it("leaves out what Slate doesn't use", async () => {
@@ -129,7 +162,7 @@ describe("Slate document", () => {
           },
         ],
         projects: [{ title: "", startDate: "", endDate: "", description: createDescription() }],
-        skills: [" "],
+        skills: [{ label: " " }],
       })
     );
 
@@ -185,7 +218,7 @@ describe("Slate document", () => {
           Array(4).fill("Led a platform organization through a multi-year migration of services.")
         ),
       })),
-      skills: Array.from({ length: 30 }, (_, index) => `Skill number ${index + 1}`),
+      skills: Array.from({ length: 30 }, (_, index) => ({ label: `Skill number ${index + 1}` })),
     });
     const sidebar = items.filter(item => item.left < COLUMN);
     const main = items.filter(item => item.left >= COLUMN);

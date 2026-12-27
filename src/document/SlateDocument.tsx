@@ -14,7 +14,7 @@ import {
 import { DescriptionContent } from "@/document/DescriptionContent";
 import { formatMonthYear, formatRange } from "@/lib/date";
 import { hasName } from "@/lib/personalInfo";
-import { visibleSkills } from "@/lib/skills";
+import { groupSkills } from "@/lib/skills";
 import type {
   Description,
   Education,
@@ -146,6 +146,9 @@ const styles = StyleSheet.create({
   skills: {
     marginTop: 12.81,
     paddingHorizontal: COLUMN_GUTTER,
+  },
+  skillGroup: {
+    marginTop: 8.03,
   },
   main: {
     paddingLeft: 246.05 - COLUMN_WIDTH,
@@ -469,7 +472,7 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
     personalInfo.email,
   ].filter(Boolean);
   const links = [personalInfo.linkedIn, personalInfo.website].filter(Boolean);
-  const skillEntries = visibleSkills(skills);
+  const skillGroups = groupSkills(skills);
   const experienceEntries = workExperience.filter(hasExperienceContent);
   const educationEntries = education.filter(hasEducationContent);
   // A Role is not shown, so it alone doesn't make a Project worth drawing.
@@ -546,14 +549,23 @@ export function SlateDocument({ resume, pageSize }: TemplateDocumentProps) {
             </View>
           )}
 
-          {skillEntries.length > 0 && (
+          {skillGroups.length > 0 && (
             <View style={links.length > 0 ? styles.columnSectionGap : {}}>
               <Text style={styles.band} minPresenceAhead={HEADING_PRESENCE}>
                 Skills
               </Text>
-              <Text style={styles.skills} hyphenationCallback={wrapText}>
-                {skillEntries.join(", ")}
-              </Text>
+              <View style={styles.skills}>
+                {skillGroups.map(({ category, labels }, index) => (
+                  <Text
+                    key={category}
+                    style={index > 0 ? styles.skillGroup : {}}
+                    hyphenationCallback={wrapText}
+                  >
+                    {category && <Text style={styles.bold}>{`${category}\n`}</Text>}
+                    {labels.join(", ")}
+                  </Text>
+                ))}
+              </View>
             </View>
           )}
         </View>

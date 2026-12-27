@@ -6,6 +6,7 @@ import { createEducationEntry } from "@/lib/education";
 import { createWorkExperienceEntry } from "@/lib/experience";
 import { createPersonalInfo } from "@/lib/personalInfo";
 import { createProjectEntry } from "@/lib/project";
+import { createSkillEntry } from "@/lib/skills";
 import { createStrengthEntry } from "@/lib/strength";
 import { isRecord } from "@/lib/utils";
 import type { Resume } from "@/types";
@@ -56,6 +57,17 @@ function restoreEntries<T extends object>(
     : [];
 }
 
+// Older saves hold each Skill as its label alone.
+const restoreSkills = (saved: unknown) =>
+  restoreEntries(
+    createSkillEntry,
+    (Array.isArray(saved) ? saved : []).flatMap(entry => {
+      if (typeof entry === "string") return [{ label: entry }];
+
+      return isRecord(entry) ? [entry] : [];
+    })
+  );
+
 /** The saved Resume, or null when there is no readable save. */
 export function loadResume(): Resume | null {
   try {
@@ -72,7 +84,7 @@ export function loadResume(): Resume | null {
       projects: restoreEntries(createProjectEntry, saved.projects),
       strengths: restoreEntries(createStrengthEntry, saved.strengths),
       certifications: restoreEntries(createCertificationEntry, saved.certifications),
-      skills: strings(saved.skills),
+      skills: restoreSkills(saved.skills),
       achievements: restoreEntries(createAchievementEntry, saved.achievements),
     };
   } catch {

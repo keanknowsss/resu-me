@@ -86,7 +86,7 @@ use as `template`.
 
 **Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field, except a
 Description (below). Its optional `setShow` prop adds a "Remove" link, for fields the user can take
-away.
+away. `suggestions` offers values and still accepts any other.
 
 **Descriptions.** A work experience, Education or Project Entry has a `Description`: the part of
 Tiptap's JSON for paragraphs, bullets, bold and italic. Edit it with

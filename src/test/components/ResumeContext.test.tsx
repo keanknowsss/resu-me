@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useResumeContext, useResumeState } from "@/ResumeContext";
 import { classic } from "@/document/classic";
+import { createSkillEntry } from "@/lib/skills";
 import { makeResume } from "@/test/factories";
 
 describe("useResumeContext", () => {
@@ -55,15 +56,19 @@ describe("useResumeState", () => {
     const other = { ...classic, id: "other", name: "Other" };
     const { result } = renderHook(() => useResumeState(makeResume(), classic));
 
+    const [welding, baking] = ["Welding", "Baking"].map(label =>
+      createSkillEntry({ label })
+    );
+
     act(() => {
-      result.current.updateSection("skills", ["Welding"], { field: null });
-      result.current.updateSection("skills", ["Welding", "Baking"]);
+      result.current.updateSection("skills", [welding], { field: null });
+      result.current.updateSection("skills", [welding, baking]);
     });
     expect(result.current.canUndo).toBe(true);
     act(() => result.current.chooseTemplate(other));
 
     expect(result.current.template).toBe(other);
     expect(result.current.canUndo).toBe(false);
-    expect(result.current.resume.skills).toEqual(["Welding", "Baking"]);
+    expect(result.current.resume.skills).toEqual([welding, baking]);
   });
 });

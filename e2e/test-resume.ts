@@ -118,9 +118,9 @@ export const testCertifications: Certifications = [
 ];
 
 export const testSkills: Skills = [
-  "Terraform",
-  "Observability",
-  "Incident Response",
+  { label: "Terraform", category: "Infrastructure" },
+  { label: "Observability", category: "Operations" },
+  { label: "Incident Response", category: "" },
 ];
 
 export const testAchievements: Achievements = [

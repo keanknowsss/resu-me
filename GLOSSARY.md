@@ -17,17 +17,23 @@ resume, not a second copy of it.
 _Avoid_: paper, page, render, output
 
 **Template**:
-The visual arrangement of a resume — columns, type sizes, spacing — independent of its content.
+A named way of presenting a resume: its visual arrangement, its page size, and which sections and
+fields it uses. Changing the template never changes the resume's content; what the new template does
+not use is kept, but not shown.
 _Avoid_: theme, layout, design, style
+
+**Template picker**:
+The screen where the user chooses the template for their resume.
+_Avoid_: selection page, gallery, switcher
 
 **Section**:
 A named part of the resume: Summary, Experience, Education, Strengths, Certifications, Skills,
-Achievements, Projects.
+Achievements, Projects, Languages.
 _Avoid_: block, panel, pane
 
 **Page**:
-One Letter-sized sheet of the resume. A resume has as many pages as its content needs; content
-flows onto the next page only when the current one is full.
+One sheet of the resume, in the size its template sets. A resume has as many pages as its content
+needs; content flows onto the next page only when the current one is full.
 _Avoid_: paper, sheet
 
 **Export**:
@@ -51,7 +57,8 @@ or item added or removed, or a Clear. Keystrokes are not actions.
 _Avoid_: change, edit, step
 
 **Undo**:
-Reverting the most recent action, up to the last five, during the current visit.
+Reverting the most recent action, up to the last five, during the current visit. Changing the
+template is not an action, and it leaves nothing to undo.
 _Avoid_: revert, rollback
 
 ### Editing
@@ -77,6 +84,11 @@ The suite-owned resume data used by the browser tests. It is typed into the Form
 never ships with the app.
 _Avoid_: fixture, mock data, seed
 
+**Description**:
+The formatted text of an experience, education or project entry: paragraphs and bullets, with bold
+and italic. The user decides what goes in it, such as duties, results or technologies.
+_Avoid_: responsibilities, highlights, duties, technologies
+
 ### Work experience
 
 **Employer**:
@@ -87,15 +99,6 @@ _Avoid_: company, workplace
 An experience, education or project entry the person is still in. It has no end date and displays
 as "Present".
 _Avoid_: present job, current position, ongoing role
-
-**Responsibilities**:
-The scannable list of duties in a work experience entry, one per line.
-_Avoid_: duties, tasks, bullet points
-
-**Highlights**:
-A single prose paragraph in a work experience or education entry, for context or achievements that
-do not fit elsewhere.
-_Avoid_: summary (that is the personal Summary section)
 
 ### Education
 
@@ -123,7 +126,7 @@ The organisation that awarded a certification.
 _Avoid_: issued by, provider
 
 **Skill**:
-A short label for one competency, with no level or category.
+A short label for one competency, with an optional category such as "Backend". It has no level.
 _Avoid_: tag, keyword
 
 **Achievement**:
@@ -131,5 +134,14 @@ A recognition the person received: an award name and a description of it.
 _Avoid_: award, accomplishment
 
 **Project**:
-A piece of work the person had a named role in, with a date range and a one-paragraph description.
+A piece of work the person had a named role in, with a date range and a description.
 _Avoid_: assignment, engagement
+
+**Language**:
+A spoken or written language the person knows, with their proficiency in it.
+_Avoid_: tongue, locale
+
+**Website**:
+A link to the person's work or profile elsewhere, such as a portfolio or a GitHub page. A resume can
+have several. LinkedIn is separate.
+_Avoid_: profile, social link, URL

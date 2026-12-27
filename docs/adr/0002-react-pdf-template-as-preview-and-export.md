@@ -1,7 +1,11 @@
 # 2. One react-pdf Template drives both the Preview and the Export
 
 - **Date:** 2026-12-07
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0003](0003-one-resume-shared-by-all-templates.md)
+
+> **Amended 2026-12-27:** there will be more than one Template, each with its own document and Page
+> size. "Once" below now means once per Template: the same document still produces the Preview and the
+> Export. Where this record says Letter or Rubik, it describes the first Template, Classic.
 
 ## Context
 

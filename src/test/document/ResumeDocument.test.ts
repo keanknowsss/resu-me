@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
 import { classic } from "@/document/classic";
 import { renderResumePdf } from "@/document/renderResumePdf";
-import { createDescription } from "@/lib/description";
+import { createBulletedDescription, createDescription } from "@/lib/description";
 import { formatProjectDateRange } from "@/lib/project";
 import { makeResume } from "@/test/factories";
 import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
@@ -24,9 +24,13 @@ function findText(items: PositionedPdfText[], text: string) {
   return item;
 }
 
-/** The text of a Description that is one unformatted paragraph. */
-const plainText = ({ content: [paragraph] }: Description) =>
-  paragraph.type === "paragraph" ? (paragraph.content?.[0].text ?? "") : "";
+/** Every run of text in a Description, in reading order. */
+const textsOf = ({ content }: Description) =>
+  content
+    .flatMap(block =>
+      block.type === "paragraph" ? [block] : block.content.flatMap(item => item.content)
+    )
+    .flatMap(paragraph => paragraph.content?.map(run => run.text) ?? []);
 
 const text = (text: string, ...marks: Array<"bold" | "italic">) => ({
   type: "text" as const,
@@ -72,14 +76,15 @@ describe("Resume document", () => {
           employer: `Northwind Systems ${index + 1}`,
           startDate: "2015-01-01",
           endDate: "2020-01-01",
-          responsibilities: [
-            "Led a platform organization through a multi-year migration.",
-            "Built the hiring plan and mentored engineers across two teams.",
-            "Owned reliability targets and the incident review process.",
-            "Partnered with product on the quarterly roadmap.",
-          ],
-          highlights:
-            "Reduced deployment time from hours to minutes across the organization.",
+          description: createBulletedDescription(
+            [
+              "Led a platform organization through a multi-year migration.",
+              "Built the hiring plan and mentored engineers across two teams.",
+              "Owned reliability targets and the incident review process.",
+              "Partnered with product on the quarterly roadmap.",
+            ],
+            "Reduced deployment time from hours to minutes across the organization."
+          ),
         })),
       })
     );
@@ -110,8 +115,7 @@ describe("Resume document", () => {
             location: "",
             startDate: "",
             endDate: "",
-            responsibilities: ["", "   "],
-            highlights: "",
+            description: createBulletedDescription(["", "   "]),
           },
         ],
         education: [
@@ -121,7 +125,7 @@ describe("Resume document", () => {
             location: "",
             startDate: "",
             endDate: "",
-            highlights: "",
+            description: createDescription("   "),
           },
         ],
       })
@@ -184,8 +188,7 @@ describe("Resume document", () => {
             startDate: "2020-05-01",
             endDate: "2023-01-01",
             isCurrent: true,
-            responsibilities: [],
-            highlights: "",
+            description: createDescription(),
           },
         ],
       })
@@ -206,7 +209,7 @@ describe("Resume document", () => {
             location: "",
             startDate: "2008-09-01",
             endDate: "2010-05-01",
-            highlights: "",
+            description: createDescription(),
           },
         ],
       })
@@ -230,7 +233,7 @@ describe("Resume document", () => {
             startDate: "2020-09-01",
             endDate: "2024-06-01",
             isCurrent: true,
-            highlights: "",
+            description: createDescription(),
           },
         ],
       })
@@ -250,8 +253,7 @@ describe("Resume document", () => {
             employer: "Northwind Systems",
             startDate: "2020-05-01",
             endDate: "2023-01-01",
-            responsibilities: [],
-            highlights: "",
+            description: createDescription(),
           },
         ],
         education: [],
@@ -338,8 +340,7 @@ describe("Resume document", () => {
             employer: "Northwind Systems",
             startDate: "2020-05-01",
             endDate: "2023-01-01",
-            responsibilities: [],
-            highlights: "",
+            description: createDescription(),
           },
         ],
         education: [],
@@ -501,6 +502,35 @@ describe("Resume document", () => {
     expect(items.filter(item => item.text === "•")).toHaveLength(1);
   });
 
+  it.each([
+    ["work experience", "workExperience"],
+    ["Education", "education"],
+  ] as const)("draws a %s Description with its bullets and formatting", async (_, section) => {
+    const items = await extractPdfTextItems(
+      await renderResumePdf(
+        makeResume({
+          personalInfo: { summary: "" },
+          [section]: [
+            {
+              description: {
+                type: "doc",
+                content: [
+                  ...createBulletedDescription(["First duty"]).content,
+                  { type: "paragraph", content: [text("A result", "italic")] },
+                ],
+              },
+            },
+          ],
+        }),
+        classic
+      )
+    );
+    const start = items.findIndex(item => item.text === "•");
+
+    expect(items.slice(start).map(item => item.text)).toEqual(["•", "First duty", "A result"]);
+    expect(findText(items, "A result").font).toMatch(/Rubik-Italic$/);
+  });
+
   it("renders Strengths with numbered badges 1 to 3", async () => {
     const { text } = await readPdf(
       makeResume({
@@ -554,6 +584,34 @@ describe("Resume document", () => {
     expect(blank.text).not.toContain("STRENGTHS");
   });
 
+  it("breaks the Sample resume's bullets into the same lines as before", async () => {
+    const items = await extractPdfTextItems(await renderResumePdf(sampleResume, classic));
+    const lines = items.map(item => item.text);
+
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        "Grew share of voice 34% in twelve months through an integrated launch, analyst",
+        "and executive-visibility program.",
+        "Built a channel measurement model that lifted employee engagement scores by",
+      ])
+    );
+  });
+
+  it("wraps a long bullet inside its column", async () => {
+    const items = await readProjectItems({
+      title: "",
+      role: "",
+      startDate: "",
+      endDate: "",
+      description: createBulletedDescription(["Delivered results ".repeat(40).trim()]),
+    });
+    const lines = items.filter(item => item.text.includes("results"));
+
+    expect(lines.length).toBeGreaterThan(1);
+    // The column's right edge. Its padding is not kept clear, as before.
+    for (const line of lines) expect(line.right).toBeLessThanOrEqual(362.2);
+  });
+
   it("extracts the Sample resume in header, left column, right column order", async () => {
     const { text } = await readPdf(sampleResume);
     const { personalInfo, workExperience, education, projects, strengths } =
@@ -565,13 +623,13 @@ describe("Resume document", () => {
       entry.institution,
       `${entry.startDate.substring(0, 4)} - ${entry.endDate.substring(0, 4)}`,
       entry.location ?? "",
-      entry.highlights ?? "",
+      ...textsOf(entry.description),
     ]);
     const projectFields = projects.flatMap(entry => [
       entry.title,
       formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent),
       entry.role,
-      plainText(entry.description),
+      ...textsOf(entry.description),
     ]);
     const strengthFields = strengths.flatMap((entry, index) => [
       String(index + 1),
@@ -591,18 +649,17 @@ describe("Resume document", () => {
       first.employer,
       "2019 - 2023",
       first.location ?? "",
-      ...(first.responsibilities ?? []),
-      first.highlights ?? "",
+      ...textsOf(first.description),
       second.jobTitle,
       second.employer,
       "2014 - 2019",
       second.location ?? "",
-      ...(second.responsibilities ?? []),
+      ...textsOf(second.description),
       third.jobTitle,
       third.employer,
       "2010 - 2014",
       third.location ?? "",
-      ...(third.responsibilities ?? []),
+      ...textsOf(third.description),
       ...educationFields,
       ...projectFields,
     ];

@@ -1,6 +1,11 @@
 import { expect, test } from "./fixtures";
-import { confirmClear, fillPersonalInfo, undoButton } from "./helpers";
-import { testPersonalInfo } from "./test-resume";
+import {
+  confirmClear,
+  fillPersonalInfo,
+  fillWorkExperienceEntry,
+  undoButton,
+} from "./helpers";
+import { testPersonalInfo, testWorkExperience } from "./test-resume";
 import type { Page } from "@playwright/test";
 
 const toasts = (page: Page) =>
@@ -85,19 +90,35 @@ test.describe("Undo", () => {
     await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
   });
 
-  test("undoes a removal from its toast and keeps the focus on it", async ({
-    page,
-  }) => {
+  test("undoes a removal from its toast", async ({ page }) => {
+    const [entry] = testWorkExperience;
+    const employer = page.locator("#employer-0");
+    await confirmClear(page);
     await page.getByRole("button", { name: "Work Experience" }).click();
-    const responsibility = page.locator("#responsibility-0-0");
-    const text = await responsibility.inputValue();
-    await page.getByRole("button", { name: "Remove" }).nth(1).click();
+    await page.getByRole("button", { name: "Add Work Experience" }).click();
+    await fillWorkExperienceEntry(page, 0, entry);
+    await page.getByRole("button", { name: "Remove" }).click();
+    await expect(employer).toHaveCount(0);
 
     await toasts(page).getByRole("button", { name: "Undo" }).click();
 
     await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
-    await expect(responsibility).toHaveValue(text);
-    await expect(responsibility).toBeFocused();
+    await expect(employer).toHaveValue(entry.employer);
+  });
+
+  // Removing a LinkedIn shows no toast, so the floating bar undoes it.
+  test("brings back a removed LinkedIn and focuses it", async ({ page }) => {
+    await page.getByRole("button", { name: "Add LinkedIn" }).click();
+    const linkedIn = page.getByLabel("LinkedIn");
+    await linkedIn.fill(testPersonalInfo.linkedIn);
+    await page.getByRole("button", { name: "Remove" }).click();
+    await expect(linkedIn).toHaveCount(0);
+    await expect(toasts(page).getByRole("listitem")).toHaveCount(0);
+
+    await undoButton(page).click();
+
+    await expect(linkedIn).toHaveValue(testPersonalInfo.linkedIn);
+    await expect(linkedIn).toBeFocused();
   });
 
   test("shows the toast clear of the floating bar", async ({ page }) => {

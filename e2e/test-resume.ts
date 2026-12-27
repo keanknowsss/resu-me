@@ -1,13 +1,19 @@
 import type {
   Achievements,
   Certifications,
-  Educations,
+  Education,
   PersonalInfo,
   Project,
   Skills,
   Strengths,
-  WorkExperiences,
+  WorkExperience,
 } from "../src/types";
+
+/** An Entry whose Description is typed as plain text. */
+type Typed<T> = Omit<T, "description"> & { description: string };
+export type TypedEducation = Typed<Education>;
+export type TypedProject = Typed<Project>;
+export type TypedWorkExperience = Typed<WorkExperience>;
 
 // Suite-owned data. It is typed into the Forms by each spec and never seeded
 // into the app, so changing the Sample resume cannot change these values.
@@ -24,7 +30,7 @@ export const testPersonalInfo: PersonalInfo = {
   summary: "Platform engineer focused on resilient systems and developer tooling.",
 };
 
-export const testEducation: Educations = [
+export const testEducation: TypedEducation[] = [
   {
     program: "BSc Computer Science",
     institution: "University of Edinburgh",
@@ -32,7 +38,7 @@ export const testEducation: Educations = [
     startDate: "2012-09-01",
     endDate: "2016-06-30",
     isCurrent: false,
-    highlights: "Graduated with first-class honours.",
+    description: "Graduated with first-class honours.",
   },
   {
     program: "MSc Software Engineering",
@@ -41,12 +47,9 @@ export const testEducation: Educations = [
     startDate: "2016-09-01",
     endDate: "2018-06-30",
     isCurrent: false,
-    highlights: "",
+    description: "",
   },
 ];
-
-/** A Project whose Description is typed as plain text. */
-export type TypedProject = Omit<Project, "description"> & { description: string };
 
 export const testProjects: TypedProject[] = [
   {
@@ -67,18 +70,14 @@ export const testProjects: TypedProject[] = [
   },
 ];
 
-export const testWorkExperience: WorkExperiences = [
+export const testWorkExperience: TypedWorkExperience[] = [
   {
     jobTitle: "Staff Software Engineer",
     employer: "Northwind Systems",
     startDate: "2021-03-01",
     endDate: "2024-06-30",
     isCurrent: false,
-    responsibilities: [
-      "Led the migration to a service mesh.",
-      "Mentored six engineers across two teams.",
-    ],
-    highlights: "Reduced deployment time from hours to minutes.",
+    description: "Led the migration to a service mesh.",
   },
   {
     jobTitle: "Senior Software Engineer",
@@ -86,8 +85,7 @@ export const testWorkExperience: WorkExperiences = [
     startDate: "2018-01-01",
     endDate: "2021-02-28",
     isCurrent: false,
-    responsibilities: ["Built the internal deployment pipeline."],
-    highlights: "Cut release overhead by half.",
+    description: "Built the internal deployment pipeline.",
   },
 ];
 

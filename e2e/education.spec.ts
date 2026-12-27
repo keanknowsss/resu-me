@@ -15,7 +15,7 @@ test.describe("Education", () => {
     ).toBeVisible();
   });
 
-  test("redraws the Preview for an Entry's Program, Institution, dates and Highlights", async ({
+  test("redraws the Preview for an Entry's Program, Institution, dates and Description", async ({
     page,
   }) => {
     await waitForPreview(page);

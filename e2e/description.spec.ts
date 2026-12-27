@@ -1,9 +1,9 @@
-import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
   blankPages,
   confirmClear,
+  exportPdfBytes,
   expectPreviewToChange,
   previewPages,
   previewRevision,
@@ -87,10 +87,7 @@ test.describe("Description", () => {
     await expect(editor(page).locator("li").first()).toHaveCSS("display", "list-item");
     await expectPreviewToChange(page, revision);
 
-    const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Export PDF" }).click();
-    const path = await (await download).path();
-    const items = await extractPdfTextItems(new Uint8Array(await readFile(path)));
+    const items = await extractPdfTextItems(await exportPdfBytes(page));
     const start = items.findIndex(({ text }) => text.trim() === "Plain");
 
     expect(items.slice(start, start + 8).map(({ text }) => text.trim())).toEqual([
@@ -452,3 +449,58 @@ ${item("Numbered", "1.")}
     );
   });
 });
+
+// The editor itself is covered above; this is its wiring into the other Forms.
+for (const { form, add, id } of [
+  { form: "Work Experience", add: "Add Work Experience", id: "#work-experience-description-0" },
+  { form: "Educational Background", add: "Add Education", id: "#education-description-0" },
+]) {
+  test.describe(`Description in ${form}`, () => {
+    const openForm = (page: Page) => page.getByRole("button", { name: form }).click();
+
+    test.beforeEach(async ({ page }) => {
+      await confirmClear(page);
+      await openForm(page);
+      await page.getByRole("button", { name: add }).click();
+      await page.locator(id).click();
+    });
+
+    test("is exported, restored after a reload and by Undo, and emptied by Clear", async ({
+      page,
+    }) => {
+      const description = page.locator(id);
+      const typed = "<ul><li><p><strong>Kept</strong></p></li></ul>";
+
+      await page.keyboard.press("ControlOrMeta+b");
+      await page.keyboard.type("Kept");
+      await toggle(page, "Bullets").click();
+      await leave(page);
+      await expectMarkup(description, typed);
+
+      await undo(page);
+      await expect(description).toBeFocused();
+      await expectMarkup(description, "<p></p>");
+
+      await page.keyboard.press("ControlOrMeta+b");
+      await page.keyboard.type("Kept");
+      await toggle(page, "Bullets").click();
+      await expect(page.getByRole("status")).toHaveText("Saved");
+      await page.reload();
+      await openForm(page);
+      await expectMarkup(description, typed);
+
+      await waitForPreview(page);
+      const items = await extractPdfTextItems(await exportPdfBytes(page));
+      expect(items.map(({ text }) => text)).toContain("Kept");
+
+      await confirmClear(page);
+      await page.getByRole("button", { name: add }).click();
+      await expectMarkup(description, "<p></p>");
+      await confirmClear(page);
+      await undo(page);
+      await undo(page);
+      await undo(page);
+      await expectMarkup(description, typed);
+    });
+  });
+}

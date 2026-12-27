@@ -1,3 +1,4 @@
+import { createDescription } from "@/lib/description";
 import type { Education } from "@/types";
 
 export function createEducationEntry(
@@ -10,7 +11,7 @@ export function createEducationEntry(
     startDate: "",
     endDate: "",
     isCurrent: false,
-    highlights: "",
+    description: createDescription(),
     ...overrides,
   };
 }

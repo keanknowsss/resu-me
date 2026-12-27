@@ -14,7 +14,7 @@ export const addedNotice = (kind: string) => ({
   undoable: false,
 });
 
-export const removedNotice = (kind: string) => ({
+const removedNotice = (kind: string) => ({
   message: `${kind[0].toUpperCase()}${kind.slice(1)} removed`,
   undoable: true,
 });
@@ -50,6 +50,19 @@ export function useEntries<K extends ResumeListSection>(
     );
   }
 
+  /** A keystroke in one field. A Current role is a toggle, which has its own handler. */
+  function updateEntry<F extends Exclude<keyof ResumeEntry<K>, "isCurrent">>(
+    index: number,
+    name: F,
+    value: ResumeEntry<K>[F]
+  ) {
+    updateEntries(current =>
+      current.map((entry, entryIndex) =>
+        entryIndex === index ? { ...(entry as object), [name]: value } as ResumeEntry<K> : entry
+      )
+    );
+  }
+
   function addEntry() {
     updateEntries(current => [...current, createEntry()], {
       field: null,
@@ -64,5 +77,5 @@ export function useEntries<K extends ResumeListSection>(
     );
   }
 
-  return { entries, updateEntries, addEntry, removeEntry };
+  return { entries, updateEntries, updateEntry, addEntry, removeEntry };
 }

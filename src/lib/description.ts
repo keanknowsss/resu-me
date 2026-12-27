@@ -12,6 +12,22 @@ export function createDescription(text = ""): Description {
   };
 }
 
+/** A bullet for each non-blank text, then a paragraph for each line of `text`. */
+export function createBulletedDescription(bullets: string[], text = ""): Description {
+  const items = bullets
+    .filter(bullet => bullet.trim() !== "")
+    .map(bullet => ({
+      type: "listItem" as const,
+      content: createDescription(bullet).content as DescriptionParagraph[],
+    }));
+  const content: Description["content"] = [
+    ...(items.length > 0 ? [{ type: "bulletList" as const, content: items }] : []),
+    ...(text.trim() !== "" ? createDescription(text).content : []),
+  ];
+
+  return content.length > 0 ? { type: "doc", content } : createDescription();
+}
+
 export const paragraphHasText = ({ content = [] }: DescriptionParagraph) =>
   content.some(({ text }) => text.trim() !== "");
 

@@ -1,9 +1,13 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Locator, type Page } from "@playwright/test";
-import type { TypedProject } from "./test-resume";
+import type {
+  TypedEducation,
+  TypedProject,
+  TypedWorkExperience,
+} from "./test-resume";
 import type {
   Achievement,
   Certification,
-  Education,
   PersonalInfo,
   Strength,
   WorkExperience,
@@ -62,7 +66,7 @@ export async function fillPersonalInfo(page: Page, info: PersonalInfo) {
 export async function fillWorkExperienceEntry(
   page: Page,
   index: number,
-  entry: WorkExperience
+  entry: TypedWorkExperience
 ) {
   await page.locator(`#job-title-${index}`).fill(entry.jobTitle);
   await page.locator(`#employer-${index}`).fill(entry.employer);
@@ -74,13 +78,13 @@ export async function fillWorkExperienceEntry(
     await page.locator(`#end-date-${index}`).fill(entry.endDate);
   }
 
-  await page.locator(`#highlights-${index}`).fill(entry.highlights ?? "");
+  await page.locator(`#work-experience-description-${index}`).fill(entry.description);
 }
 
 export async function fillEducationEntry(
   page: Page,
   index: number,
-  entry: Education
+  entry: TypedEducation
 ) {
   await page.locator(`#program-${index}`).fill(entry.program);
   await page.locator(`#institution-${index}`).fill(entry.institution);
@@ -93,7 +97,7 @@ export async function fillEducationEntry(
     await page.locator(`#education-end-date-${index}`).fill(entry.endDate);
   }
 
-  await page.locator(`#education-highlights-${index}`).fill(entry.highlights ?? "");
+  await page.locator(`#education-description-${index}`).fill(entry.description);
 }
 
 export async function fillProjectEntry(
@@ -172,4 +176,12 @@ export async function confirmClear(page: Page) {
     .getByRole("alertdialog")
     .getByRole("button", { name: "Clear resume" })
     .click();
+}
+
+/** Exports the Resume and reads the downloaded PDF. */
+export async function exportPdfBytes(page: Page) {
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export PDF" }).click();
+
+  return new Uint8Array(await readFile(await (await download).path()));
 }

@@ -25,8 +25,7 @@ export const classic: Template = {
       "startDate",
       "endDate",
       "isCurrent",
-      "responsibilities",
-      "highlights",
+      "description",
     ],
     education: [
       "program",
@@ -35,7 +34,7 @@ export const classic: Template = {
       "startDate",
       "endDate",
       "isCurrent",
-      "highlights",
+      "description",
     ],
     projects: ["title", "role", "startDate", "endDate", "isCurrent", "description"],
     strengths: ["title", "description"],

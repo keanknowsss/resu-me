@@ -20,8 +20,7 @@ export type WorkExperience = {
   startDate: string,
   endDate: string,
   isCurrent: boolean,
-  responsibilities?: Array<string>,
-  highlights?: string,
+  description: Description,
 }
 export type WorkExperiences = Array<WorkExperience>
 
@@ -32,7 +31,7 @@ export type Education = {
   startDate: string,
   endDate: string,
   isCurrent: boolean,
-  highlights?: string,
+  description: Description,
 }
 export type Educations = Array<Education>
 

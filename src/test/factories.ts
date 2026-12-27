@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { classic } from "@/document/classic";
-import { createDescription } from "@/lib/description";
+import { createBulletedDescription, createDescription } from "@/lib/description";
 import type { ResumeContextType } from "@/ResumeContext";
 import type {
   Achievement,
@@ -50,8 +50,10 @@ export function makeWorkExperienceEntry(
     startDate: "2020-01-01",
     endDate: "2023-01-01",
     isCurrent: false,
-    responsibilities: ["Led the compiler team."],
-    highlights: "Shipped the difference engine.",
+    description: createBulletedDescription(
+      ["Led the compiler team."],
+      "Shipped the difference engine."
+    ),
     ...overrides,
   };
 }
@@ -66,7 +68,7 @@ export function makeEducationEntry(
     startDate: "2015-09-01",
     endDate: "2018-06-01",
     isCurrent: false,
-    highlights: "",
+    description: createDescription(),
     ...overrides,
   };
 }

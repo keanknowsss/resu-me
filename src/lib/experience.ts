@@ -1,3 +1,4 @@
+import { createDescription } from "@/lib/description";
 import type { WorkExperience } from "@/types";
 
 export function createWorkExperienceEntry(
@@ -10,8 +11,7 @@ export function createWorkExperienceEntry(
     startDate: "",
     endDate: "",
     isCurrent: false,
-    highlights: "",
-    responsibilities: [],
+    description: createDescription(),
     ...overrides,
   };
 }
@@ -28,8 +28,4 @@ export function formatDateRange(
   const endYear = endDate.substring(0, 4);
 
   return endYear ? `${startYear} - ${endYear}` : startYear;
-}
-
-export function visibleResponsibilities(responsibilities: string[] = []): string[] {
-  return responsibilities.filter(responsibility => responsibility.trim() !== "");
 }

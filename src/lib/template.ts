@@ -1,4 +1,5 @@
 import { sampleResume } from "@/constants/init";
+import { accent } from "@/document/accent";
 import { classic } from "@/document/classic";
 import { slate } from "@/document/slate";
 import { descriptionHasText } from "@/lib/description";
@@ -9,7 +10,7 @@ import type { Description, FormName, Resume, SectionField, Template } from "@/ty
 const STORAGE_KEY = "resu-me:template:v1";
 
 /** Every Template, in the order the picker shows them. */
-export const TEMPLATES: Template[] = [classic, slate];
+export const TEMPLATES: Template[] = [classic, slate, accent];
 
 /** What the Menu calls each Section, in Menu order. */
 export const SECTION_NAMES: Record<FormName, string> = {

@@ -14,6 +14,7 @@ import {
   templateChoice,
   waitForPreview,
 } from "./helpers";
+import type { TemplateName } from "./helpers";
 import { testProjects, testStrengths, testWorkExperience } from "./test-resume";
 
 const A4_RATIO = 595.28 / 841.89;
@@ -27,7 +28,7 @@ const heading = (page: Page, name: string) =>
 const savedResume = (page: Page) =>
   page.evaluate(() => localStorage.getItem("resu-me:resume:v1") ?? "");
 
-async function chooseTemplate(page: Page, name: "Classic" | "Slate") {
+async function chooseTemplate(page: Page, name: TemplateName) {
   await changeTemplateButton(page).click();
   await templateChoice(page, name).click();
 }
@@ -38,8 +39,21 @@ const pageRatio = async (page: Page) => {
   return box.width / box.height;
 };
 
-test.describe("Slate", () => {
-  test("is in the picker with a picture, and changes the Preview and the Export", async ({
+/** Whether the first Page of the Preview has any of Accent's orange. */
+const hasOrange = (page: Page) =>
+  previewPages(page)
+    .first()
+    .evaluate(element => {
+      const canvas = element as HTMLCanvasElement;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+
+      return data.some(
+        (red, i) => i % 4 === 0 && red > 240 && Math.abs(data[i + 1] - 88) < 16 && data[i + 2] < 24
+      );
+    });
+
+test.describe("Slate and Accent", () => {
+  test("Slate is in the picker with a picture, and changes the Preview and the Export", async ({
     page,
   }) => {
     await openForm(page, "Work Experience");
@@ -66,6 +80,39 @@ test.describe("Slate", () => {
     await page.reload();
     await waitForPreview(page);
     expect(await pageRatio(page)).toBeCloseTo(A4_RATIO, 2);
+  });
+
+  test("Accent is in the picker with a picture, and changes the Preview and the Export", async ({
+    page,
+  }) => {
+    await openForm(page, "Work Experience");
+    await fillWorkExperienceEntry(page, 0, testWorkExperience[0]);
+    await chooseTemplate(page, "Slate");
+    await expect.poll(() => pageRatio(page)).toBeCloseTo(A4_RATIO, 2);
+    expect(await hasOrange(page)).toBe(false);
+
+    await changeTemplateButton(page).click();
+    const accent = templateChoice(page, "Accent");
+    await expect(accent.locator("canvas")).toBeVisible({ timeout: 15_000 });
+    const picture = await boxOf(accent.locator("canvas"));
+    expect(picture.width / picture.height).toBeCloseTo(A4_RATIO, 2);
+
+    const revision = await previewRevision(page);
+    await accent.click();
+    await expectPreviewToChange(page, revision);
+    await expect.poll(() => hasOrange(page)).toBe(true);
+    expect(await pageRatio(page)).toBeCloseTo(A4_RATIO, 2);
+
+    const pdf = await extractPdfText(await exportPdfBytes(page));
+    expect(pdf.pageSizes[0].width).toBeCloseTo(595.28, 2);
+    expect(pdf.pageSizes[0].height).toBeCloseTo(841.89, 2);
+    expect(pdf.text).toContain("WORK HISTORY");
+    expect(pdf.text).toContain(testWorkExperience[0].jobTitle);
+
+    // The choice is restored.
+    await page.reload();
+    await waitForPreview(page);
+    await expect.poll(() => hasOrange(page)).toBe(true);
   });
 
   test("lists only its Sections and fields, and keeps the rest for Classic", async ({
@@ -97,6 +144,10 @@ test.describe("Slate", () => {
     await expect(heading(page, "Personal Information")).toBeVisible();
     await openForm(page, "Projects");
     await expect(page.locator("#project-title-0")).toBeVisible();
+    await expect(roleField).toHaveCount(0);
+
+    await chooseTemplate(page, "Accent");
+    await expect(menu(page).getByRole("button")).toHaveCount(6);
     await expect(roleField).toHaveCount(0);
 
     await chooseTemplate(page, "Classic");

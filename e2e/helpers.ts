@@ -18,7 +18,9 @@ export function templatePicker(page: Page) {
   return page.getByRole("region", { name: "Choose a Template" });
 }
 
-export function templateChoice(page: Page, name: "Classic" | "Slate") {
+export type TemplateName = "Classic" | "Slate" | "Accent";
+
+export function templateChoice(page: Page, name: TemplateName) {
   return templatePicker(page).getByRole("button", { name });
 }
 

@@ -4,10 +4,12 @@ import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
 import { createCertificationEntry } from "@/lib/certification";
 import { useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type CertificationField = keyof CertificationEntry;
 
 const Certification = () => {
+  const shows = useTemplateFields("certifications");
   const {
     entries: certifications,
     updateEntries: updateCertifications,
@@ -38,27 +40,33 @@ const Certification = () => {
             title={`Certification ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`certification-name-${index}`}
-              name="name"
-              label="Name"
-              value={entry.name}
-              onChange={(e) => handleChange(index, "name", e.target.value)}
-            />
-            <UserInput
-              id={`certification-issuer-${index}`}
-              name="issuer"
-              label="Issuer"
-              value={entry.issuer}
-              onChange={(e) => handleChange(index, "issuer", e.target.value)}
-            />
-            <UserInput
-              id={`certification-year-${index}`}
-              name="year"
-              label="Year"
-              value={entry.year}
-              onChange={(e) => handleChange(index, "year", e.target.value)}
-            />
+            {shows("name") && (
+              <UserInput
+                id={`certification-name-${index}`}
+                name="name"
+                label="Name"
+                value={entry.name}
+                onChange={(e) => handleChange(index, "name", e.target.value)}
+              />
+            )}
+            {shows("issuer") && (
+              <UserInput
+                id={`certification-issuer-${index}`}
+                name="issuer"
+                label="Issuer"
+                value={entry.issuer}
+                onChange={(e) => handleChange(index, "issuer", e.target.value)}
+              />
+            )}
+            {shows("year") && (
+              <UserInput
+                id={`certification-year-${index}`}
+                name="year"
+                label="Year"
+                value={entry.year}
+                onChange={(e) => handleChange(index, "year", e.target.value)}
+              />
+            )}
           </EntryCard>
         ))}
 

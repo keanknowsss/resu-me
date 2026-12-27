@@ -4,10 +4,12 @@ import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
 import { createAchievementEntry } from "@/lib/achievement";
 import { useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type AchievementField = keyof AchievementEntry;
 
 const Achievement = () => {
+  const shows = useTemplateFields("achievements");
   const {
     entries: achievements,
     updateEntries: updateAchievements,
@@ -38,23 +40,27 @@ const Achievement = () => {
             title={`Achievement ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`achievement-award-${index}`}
-              name="award"
-              label="Award"
-              value={entry.award}
-              onChange={(e) => handleChange(index, "award", e.target.value)}
-            />
-            <UserInput
-              id={`achievement-description-${index}`}
-              name="description"
-              label="Description"
-              type="textarea"
-              value={entry.description}
-              onChange={(e) =>
-                handleChange(index, "description", e.target.value)
-              }
-            />
+            {shows("award") && (
+              <UserInput
+                id={`achievement-award-${index}`}
+                name="award"
+                label="Award"
+                value={entry.award}
+                onChange={(e) => handleChange(index, "award", e.target.value)}
+              />
+            )}
+            {shows("description") && (
+              <UserInput
+                id={`achievement-description-${index}`}
+                name="description"
+                label="Description"
+                type="textarea"
+                value={entry.description}
+                onChange={(e) =>
+                  handleChange(index, "description", e.target.value)
+                }
+              />
+            )}
           </EntryCard>
         ))}
 

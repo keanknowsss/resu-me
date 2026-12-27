@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { createWorkExperienceEntry } from "@/lib/experience";
 import { addedNotice, removedNotice, useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type WorkExperienceTextField = Exclude<
   keyof WorkExperienceEntry,
@@ -12,6 +13,7 @@ type WorkExperienceTextField = Exclude<
 >;
 
 const WorkExperience = () => {
+  const shows = useTemplateFields("workExperience");
   const {
     entries: workExperience,
     updateEntries: updateWorkExperience,
@@ -98,32 +100,38 @@ const WorkExperience = () => {
             title={`Work Experience ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`job-title-${index}`}
-              name="jobTitle"
-              label="Job Title"
-              value={exp.jobTitle}
-              onChange={(e) => handleChange(index, "jobTitle", e.target.value)}
-            />
-            <UserInput
-              id={`employer-${index}`}
-              name="employer"
-              label="Employer"
-              value={exp.employer}
-              onChange={(e) => handleChange(index, "employer", e.target.value)}
-            />
+            {shows("jobTitle") && (
+              <UserInput
+                id={`job-title-${index}`}
+                name="jobTitle"
+                label="Job Title"
+                value={exp.jobTitle}
+                onChange={(e) => handleChange(index, "jobTitle", e.target.value)}
+              />
+            )}
+            {shows("employer") && (
+              <UserInput
+                id={`employer-${index}`}
+                name="employer"
+                label="Employer"
+                value={exp.employer}
+                onChange={(e) => handleChange(index, "employer", e.target.value)}
+              />
+            )}
             <div className="flex flex-col gap-2">
               <div className="flex gap-4">
-                <UserInput
-                  id={`start-date-${index}`}
-                  name="startDate"
-                  label="Start Date"
-                  type="date"
-                  value={exp.startDate}
-                  onChange={(e) => handleChange(index, "startDate", e.target.value)}
-                  className="flex-1"
-                />
-                {!exp.isCurrent && (
+                {shows("startDate") && (
+                  <UserInput
+                    id={`start-date-${index}`}
+                    name="startDate"
+                    label="Start Date"
+                    type="date"
+                    value={exp.startDate}
+                    onChange={(e) => handleChange(index, "startDate", e.target.value)}
+                    className="flex-1"
+                  />
+                )}
+                {shows("endDate") && !exp.isCurrent && (
                   <UserInput
                     id={`end-date-${index}`}
                     name="endDate"
@@ -135,56 +143,62 @@ const WorkExperience = () => {
                   />
                 )}
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  id={`is-current-${index}`}
-                  name="isCurrent"
-                  type="checkbox"
-                  className="size-4 cursor-pointer accent-gray-700"
-                  checked={exp.isCurrent}
-                  onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                />
-                <Label htmlFor={`is-current-${index}`} className="cursor-pointer">
-                  I currently work here
-                </Label>
-              </div>
+              {shows("isCurrent") && (
+                <div className="flex items-center gap-2">
+                  <input
+                    id={`is-current-${index}`}
+                    name="isCurrent"
+                    type="checkbox"
+                    className="size-4 cursor-pointer accent-gray-700"
+                    checked={exp.isCurrent}
+                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
+                  />
+                  <Label htmlFor={`is-current-${index}`} className="cursor-pointer">
+                    I currently work here
+                  </Label>
+                </div>
+              )}
             </div>
-            <div className="flex flex-col gap-4">
-              {(exp.responsibilities ?? []).map((responsibility, responsibilityIndex) => (
-                <UserInput
-                  key={responsibilityIndex}
-                  id={`responsibility-${index}-${responsibilityIndex}`}
-                  name="responsibilities"
-                  label={`Responsibility ${responsibilityIndex + 1}`}
-                  value={responsibility}
-                  onChange={(e) =>
-                    handleResponsibilityChange(
-                      index,
-                      responsibilityIndex,
-                      e.target.value
-                    )
-                  }
-                  setShow={() => removeResponsibility(index, responsibilityIndex)}
-                />
-              ))}
-              <div className="pe-5">
-                <Button
-                  variant="outline"
-                  className="w-full cursor-pointer"
-                  onClick={() => addResponsibility(index)}
-                >
-                  Add Responsibility
-                </Button>
+            {shows("responsibilities") && (
+              <div className="flex flex-col gap-4">
+                {(exp.responsibilities ?? []).map((responsibility, responsibilityIndex) => (
+                  <UserInput
+                    key={responsibilityIndex}
+                    id={`responsibility-${index}-${responsibilityIndex}`}
+                    name="responsibilities"
+                    label={`Responsibility ${responsibilityIndex + 1}`}
+                    value={responsibility}
+                    onChange={(e) =>
+                      handleResponsibilityChange(
+                        index,
+                        responsibilityIndex,
+                        e.target.value
+                      )
+                    }
+                    setShow={() => removeResponsibility(index, responsibilityIndex)}
+                  />
+                ))}
+                <div className="pe-5">
+                  <Button
+                    variant="outline"
+                    className="w-full cursor-pointer"
+                    onClick={() => addResponsibility(index)}
+                  >
+                    Add Responsibility
+                  </Button>
+                </div>
               </div>
-            </div>
-            <UserInput
-              id={`highlights-${index}`}
-              name="highlights"
-              label="Highlights"
-              type="textarea"
-              value={exp.highlights}
-              onChange={(e) => handleChange(index, "highlights", e.target.value)}
-            />
+            )}
+            {shows("highlights") && (
+              <UserInput
+                id={`highlights-${index}`}
+                name="highlights"
+                label="Highlights"
+                type="textarea"
+                value={exp.highlights}
+                onChange={(e) => handleChange(index, "highlights", e.target.value)}
+              />
+            )}
           </EntryCard>
         ))}
 

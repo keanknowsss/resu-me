@@ -41,19 +41,31 @@ layout is in `src/assets/App.css`, not Tailwind utilities.
 - `src/lib/autosave.ts` saves the Resume to `localStorage` and restores it. `App` falls back to the
   Sample resume when there is no save.
 
-**Form index.** The open Form is a number, 0–7. The buttons in `Sidebar.tsx`, the `switch` in
-`FormSection.tsx` and the components in `src/components/form_section/` must stay in sync.
+**Named Forms.** The open Form is a `FormName`: a key of the Resume, such as `workExperience`. It
+starts at `personalInfo`. An Action keeps the name of its Form. `Sidebar.tsx` maps each name to its
+Menu button, and `FormSection.tsx` to its component.
 
-**One Template.** `src/document/ResumeDocument.tsx` is the only Template (ADR 0002).
-`renderResumePdf.tsx` turns it into PDF bytes, which `Preview.tsx` draws to canvas Pages and
-`downloadResumePdf.ts` downloads as the Export.
+**Templates.** Each Template is one declaration of the `Template` type in `src/types/index.ts`: id,
+name, Page size in points, the Sections (in Menu order) and fields it uses, and its document (ADR
+0003). Classic, in `src/document/classic.ts`, is the only one so far. `useResumeContext()` gives the
+Template in use as `template`.
+
+- The Menu lists only the Template's Sections. Forms ask `useTemplateFields` in `src/lib/template.ts`
+  whether to show a field.
+- `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes, which `Preview.tsx` draws to
+  canvas Pages and `downloadResumePdf.ts` downloads as the Export (ADR 0002). Both use the Template's
+  Page size.
+- `loadDocument` imports the document on demand. A static import would put react-pdf in the main
+  bundle.
+- Classic's document is `src/document/ResumeDocument.tsx`.
 
 **Adding a Section** touches all of these:
 
 - `src/types/index.ts`, the Sample resume in `src/constants/init.ts`, and an entry factory in `src/lib/`
+- the declaration and the document of each Template that uses it
 - `loadResume` in `src/lib/autosave.ts`, `clearResume`, and `ENTRY_KINDS` in `src/lib/entries.ts`
-- the Form (`useEntries` handles adding and removing Entries), `FormSection.tsx` and `Sidebar.tsx`
-- `ResumeDocument.tsx`
+- the Form (`useEntries` handles adding and removing Entries, and `useTemplateFields` hides fields),
+  `FormSection.tsx` and `Sidebar.tsx`
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/ResumeDocument.test.ts`)
   and `e2e/`
 
@@ -64,9 +76,9 @@ layout is in `src/assets/App.css`, not Tailwind utilities.
 
 - Tailwind v4 has no `tailwind.config.js`; the theme is in `src/assets/App.css` and
   the root font in `src/assets/index.css`.
-- The Template is styled with react-pdf style objects in points, not Tailwind. Its fonts are the
-  Rubik files in `src/assets/fonts/`.
-- `templates/resume.html` is the Template's visual reference. Tests read it, so don't move it.
+- Template documents are styled with react-pdf style objects in points, not Tailwind. Classic's
+  fonts are the Rubik files in `src/assets/fonts/`.
+- `templates/resume.html` is Classic's visual reference. Tests read it, so don't move it.
 - shadcn/ui primitives go in `src/components/ui/`. Replace the lucide icons they come with:
   `lucide-react` is not installed, and the app's icons are FontAwesome.
 

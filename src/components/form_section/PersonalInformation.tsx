@@ -2,8 +2,10 @@ import { useResumeContext } from "@/ResumeContext";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useTemplateFields } from "@/lib/template";
 
 const PersonalInformation = () => {
+  const shows = useTemplateFields("personalInfo");
   const { resume, updateSection, undoneField } = useResumeContext();
   const { personalInfo } = resume;
   const [hasLinkedIn, setHasLinkedIn] = useState<boolean>(false);
@@ -39,59 +41,73 @@ const PersonalInformation = () => {
         Personal Information
       </h1>
       <div className="flex flex-col gap-7">
-        <UserInput
-          id="first-name"
-          name="firstName"
-          label="First Name"
-          value={personalInfo.firstName}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="middle-name"
-          name="middleName"
-          label="Middle Name"
-          value={personalInfo.middleName}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="last-name"
-          name="lastName"
-          label="Last Name"
-          value={personalInfo.lastName}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="job-title"
-          name="jobTitle"
-          label="Job Title"
-          value={personalInfo.jobTitle}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="email"
-          name="email"
-          label="Email Address"
-          type="email"
-          value={personalInfo.email}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="contact-number"
-          name="contactNumber"
-          label="Contact Number"
-          type="tel"
-          value={personalInfo.contactNumber}
-          onChange={updatePersonalInfo}
-        />
-        <UserInput
-          id="location"
-          name="location"
-          label="Location"
-          value={personalInfo.location}
-          onChange={updatePersonalInfo}
-        />
+        {shows("firstName") && (
+          <UserInput
+            id="first-name"
+            name="firstName"
+            label="First Name"
+            value={personalInfo.firstName}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("middleName") && (
+          <UserInput
+            id="middle-name"
+            name="middleName"
+            label="Middle Name"
+            value={personalInfo.middleName}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("lastName") && (
+          <UserInput
+            id="last-name"
+            name="lastName"
+            label="Last Name"
+            value={personalInfo.lastName}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("jobTitle") && (
+          <UserInput
+            id="job-title"
+            name="jobTitle"
+            label="Job Title"
+            value={personalInfo.jobTitle}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("email") && (
+          <UserInput
+            id="email"
+            name="email"
+            label="Email Address"
+            type="email"
+            value={personalInfo.email}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("contactNumber") && (
+          <UserInput
+            id="contact-number"
+            name="contactNumber"
+            label="Contact Number"
+            type="tel"
+            value={personalInfo.contactNumber}
+            onChange={updatePersonalInfo}
+          />
+        )}
+        {shows("location") && (
+          <UserInput
+            id="location"
+            name="location"
+            label="Location"
+            value={personalInfo.location}
+            onChange={updatePersonalInfo}
+          />
+        )}
 
-        {hasLinkedIn && (
+        {shows("linkedIn") && hasLinkedIn && (
           <UserInput
             id="linkedin"
             name="linkedIn"
@@ -101,7 +117,7 @@ const PersonalInformation = () => {
             setShow={toggleLinkedIn}
           />
         )}
-        {hasWebsite && (
+        {shows("website") && hasWebsite && (
           <UserInput
             id="website"
             name="website"
@@ -111,16 +127,18 @@ const PersonalInformation = () => {
             setShow={toggleWebsite}
           />
         )}
-        <UserInput
-          id="summary"
-          name="summary"
-          label="Summary"
-          type="textarea"
-          value={personalInfo.summary}
-          onChange={updatePersonalInfo}
-        />
+        {shows("summary") && (
+          <UserInput
+            id="summary"
+            name="summary"
+            label="Summary"
+            type="textarea"
+            value={personalInfo.summary}
+            onChange={updatePersonalInfo}
+          />
+        )}
 
-        {!hasLinkedIn && (
+        {shows("linkedIn") && !hasLinkedIn && (
           <div className="pe-5">
             <Button
               className="w-full cursor-pointer"
@@ -130,7 +148,7 @@ const PersonalInformation = () => {
             </Button>
           </div>
         )}
-        {!hasWebsite && (
+        {shows("website") && !hasWebsite && (
           <div className="pe-5">
             <Button
               className="w-full cursor-pointer"

@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ExportBar from "@/components/ExportBar";
+import { classic } from "@/document/classic";
 import { downloadResumePdf } from "@/document/downloadResumePdf";
 import { makePersonalInfo } from "@/test/factories";
 import { renderWithResume } from "@/test/render";
@@ -30,7 +31,8 @@ describe("ExportBar", () => {
     await user.click(screen.getByRole("button", { name: "Export PDF" }));
 
     expect(download).toHaveBeenCalledWith(
-      expect.objectContaining({ personalInfo: makePersonalInfo() })
+      expect.objectContaining({ personalInfo: makePersonalInfo() }),
+      classic
     );
   });
 

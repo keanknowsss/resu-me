@@ -43,7 +43,7 @@ function usePaneSize() {
 }
 
 function Preview() {
-  const { resume } = useResumeContext();
+  const { resume, template } = useResumeContext();
   const { ref: paneRef, size } = usePaneSize();
   const pagesRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef(0);
@@ -65,14 +65,17 @@ function Preview() {
               import("@/document/renderResumePdf"),
               import("@/document/renderPdfPages"),
             ]);
-          const bytes = await renderResumePdf(resume);
+          const bytes = await renderResumePdf(resume, template);
 
           if (cancelled || request !== requestRef.current) return;
 
-          const scale = previewScale({
-            width: size.width - PANE_PADDING,
-            height: size.height - PANE_PADDING,
-          });
+          const scale = previewScale(
+            {
+              width: size.width - PANE_PADDING,
+              height: size.height - PANE_PADDING,
+            },
+            template.pageSize
+          );
           const rendered = await renderPdfPages(bytes, scale);
 
           if (cancelled || request !== requestRef.current) return;
@@ -94,7 +97,7 @@ function Preview() {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [resume, size.width, size.height]);
+  }, [resume, template, size.width, size.height]);
 
   useLayoutEffect(() => {
     const host = pagesRef.current;

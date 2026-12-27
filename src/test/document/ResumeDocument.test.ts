@@ -1,15 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
+import { classic } from "@/document/classic";
 import { renderResumePdf } from "@/document/renderResumePdf";
 import { formatProjectDateRange } from "@/lib/project";
 import { makeResume } from "@/test/factories";
 import { extractPdfText, extractPdfTextItems } from "@/test/pdfText";
 import type { PositionedPdfText } from "@/test/pdfText";
-import type { Resume } from "@/types";
+import type { Resume, Template } from "@/types";
 
-async function readPdf(resume: Resume) {
-  return extractPdfText(await renderResumePdf(resume));
+async function readPdf(resume: Resume, template: Template = classic) {
+  return extractPdfText(await renderResumePdf(resume, template));
 }
 
 function findText(items: PositionedPdfText[], text: string) {
@@ -23,6 +24,22 @@ function findText(items: PositionedPdfText[], text: string) {
 }
 
 describe("Resume document", () => {
+  it("draws Classic on Letter Pages", async () => {
+    const { pageSizes } = await readPdf(makeResume());
+
+    expect(pageSizes).toEqual([{ width: 612, height: 792 }]);
+  });
+
+  it("draws every Page in the size its Template sets", async () => {
+    const { pageSizes } = await readPdf(sampleResume, {
+      ...classic,
+      pageSize: { width: 500, height: 700 },
+    });
+
+    expect(pageSizes.length).toBeGreaterThan(1);
+    for (const size of pageSizes) expect(size).toEqual({ width: 500, height: 700 });
+  });
+
   it("puts a short resume on one Page and a long resume on two", async () => {
     const short = await readPdf(makeResume());
     const long = await readPdf(
@@ -240,7 +257,8 @@ describe("Resume document", () => {
               endDate: "2010-05-01",
             },
           ],
-        })
+        }),
+        classic
       )
     );
     const date = findText(items, "2008 - 2010");
@@ -328,7 +346,8 @@ describe("Resume document", () => {
               description: "",
             },
           ],
-        })
+        }),
+        classic
       )
     );
     const title = findText(items, "Product Launch Campaign");
@@ -356,7 +375,8 @@ describe("Resume document", () => {
               description: "",
             },
           ],
-        })
+        }),
+        classic
       )
     );
     const title =
@@ -653,7 +673,8 @@ describe("Resume document", () => {
                 "Recognized for a product launch campaign that reshaped category coverage.",
             },
           ],
-        })
+        }),
+        classic
       )
     );
     const skills = findText(items, "SKILLS");

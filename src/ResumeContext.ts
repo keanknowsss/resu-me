@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { classic } from "@/document/classic";
 import { createPersonalInfo } from "@/lib/personalInfo";
-import type { Resume } from "@/types";
+import type { FormName, Resume, Template } from "@/types";
 
 export type ResumeSectionUpdate<K extends keyof Resume> =
   | Resume[K]
@@ -24,11 +25,14 @@ export type UpdateResumeSection = <K extends keyof Resume>(
 
 export type ResumeContextType = {
   resume: Resume;
+  /** The Template in use. */
+  template: Template;
   updateSection: UpdateResumeSection;
   clearResume: () => void;
   clearCount: number;
-  form: number;
-  setForm: (form: number) => void;
+  /** The open Form. */
+  form: FormName;
+  setForm: (form: FormName) => void;
   /** Records the field edit in progress, if any, as an Action. */
   commitEdit: (field?: string) => void;
   undo: () => void;
@@ -44,11 +48,11 @@ export const ResumeContext = createContext<ResumeContextType | undefined>(undefi
 
 const MAX_UNDOABLE_ACTIONS = 5;
 
-type Action = ActionSource & { resume: Resume; form: number };
+type Action = ActionSource & { resume: Resume; form: FormName };
 
 type ResumeState = {
   resume: Resume;
-  form: number;
+  form: FormName;
   clearCount: number;
   /** The Resume before the field edit in progress. */
   edit: Resume | null;
@@ -86,7 +90,7 @@ function commit(state: ResumeState, field: string | null = null): ResumeState {
 export function useResumeState(initialResume: Resume): ResumeContextType {
   const [state, setState] = useState<ResumeState>({
     resume: initialResume,
-    form: 0,
+    form: "personalInfo",
     clearCount: 0,
     edit: null,
     history: [],
@@ -143,7 +147,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     });
   }, []);
 
-  const setForm = useCallback((form: number) => {
+  const setForm = useCallback((form: FormName) => {
     setState(current => ({ ...current, form }));
   }, []);
 
@@ -182,6 +186,7 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
   return useMemo(
     () => ({
       resume,
+      template: classic,
       updateSection,
       clearResume,
       clearCount,

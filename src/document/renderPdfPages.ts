@@ -1,18 +1,16 @@
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist";
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import type { PageSize } from "@/types";
 
 GlobalWorkerOptions.workerSrc = workerSrc;
-
-const PAGE_WIDTH_POINTS = 612;
-const PAGE_HEIGHT_POINTS = 792;
 
 export type PreviewSize = {
   width: number;
   height: number;
 };
 
-export function previewScale({ width, height }: PreviewSize) {
-  const scale = Math.min(width / PAGE_WIDTH_POINTS, height / PAGE_HEIGHT_POINTS);
+export function previewScale({ width, height }: PreviewSize, page: PageSize) {
+  const scale = Math.min(width / page.width, height / page.height);
 
   return Math.max(scale, 0.1);
 }

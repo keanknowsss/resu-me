@@ -1,3 +1,5 @@
+import type { ComponentType } from "react";
+import type { FormName } from "@/types";
 import Achievement from "./form_section/Achievement";
 import Certification from "./form_section/Certification";
 import Education from "./form_section/Education";
@@ -8,30 +10,24 @@ import Strength from "./form_section/Strength";
 import WorkExperience from "./form_section/WorkExperience";
 
 interface FormSectionProps {
-  form: number;
+  form: FormName;
 }
 
+const FORMS: Record<FormName, ComponentType> = {
+  personalInfo: PersonalInformation,
+  workExperience: WorkExperience,
+  education: Education,
+  projects: Project,
+  strengths: Strength,
+  certifications: Certification,
+  skills: Skill,
+  achievements: Achievement,
+};
+
 const FormSection = ({ form }: FormSectionProps) => {
-  switch (form) {
-    case 0:
-      return <PersonalInformation />;
-    case 1:
-      return <WorkExperience />;
-    case 2:
-      return <Education />;
-    case 3:
-      return <Project />;
-    case 4:
-      return <Strength />;
-    case 5:
-      return <Certification />;
-    case 6:
-      return <Skill />;
-    case 7:
-      return <Achievement />;
-    default:
-      return <></>;
-  }
+  const Form = FORMS[form];
+
+  return <Form />;
 };
 
 export default FormSection;

@@ -1,9 +1,12 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
+import type { PageSize } from "@/types";
 
 export type ExtractedPdf = {
   text: string;
   pageCount: number;
+  /** The size of every Page, in points. */
+  pageSizes: PageSize[];
 };
 
 export type PositionedPdfText = {
@@ -21,11 +24,13 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
   const document = await loadingTask.promise;
   const pageCount = document.numPages;
   const pages: string[] = [];
+  const pageSizes: ExtractedPdf["pageSizes"] = [];
 
   try {
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
       const page = await document.getPage(pageNumber);
       const content = await page.getTextContent();
+      const { width, height } = page.getViewport({ scale: 1 });
       let text = "";
 
       for (const item of content.items) {
@@ -35,6 +40,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
         text += item.hasEOL ? "\n" : " ";
       }
 
+      pageSizes.push({ width, height });
       pages.push(text.replace(/[ \t]+/g, " ").trim());
       page.cleanup();
     }
@@ -45,6 +51,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractedPdf> {
   return {
     text: pages.join("\n\n").replace(/\s+/g, " ").trim(),
     pageCount,
+    pageSizes,
   };
 }
 

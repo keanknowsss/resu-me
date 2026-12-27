@@ -4,10 +4,12 @@ import EntryCard from "../EntryCard";
 import { Button } from "@/components/ui/button";
 import { createStrengthEntry, MAX_STRENGTHS } from "@/lib/strength";
 import { useEntries } from "@/lib/entries";
+import { useTemplateFields } from "@/lib/template";
 
 type StrengthField = keyof StrengthEntry;
 
 const Strength = () => {
+  const shows = useTemplateFields("strengths");
   const {
     entries: strengths,
     updateEntries: updateStrengths,
@@ -41,23 +43,27 @@ const Strength = () => {
             title={`Strength ${index + 1}`}
             onRemove={() => removeEntry(index)}
           >
-            <UserInput
-              id={`strength-title-${index}`}
-              name="title"
-              label="Title"
-              value={entry.title}
-              onChange={(e) => handleChange(index, "title", e.target.value)}
-            />
-            <UserInput
-              id={`strength-description-${index}`}
-              name="description"
-              label="Description"
-              type="textarea"
-              value={entry.description}
-              onChange={(e) =>
-                handleChange(index, "description", e.target.value)
-              }
-            />
+            {shows("title") && (
+              <UserInput
+                id={`strength-title-${index}`}
+                name="title"
+                label="Title"
+                value={entry.title}
+                onChange={(e) => handleChange(index, "title", e.target.value)}
+              />
+            )}
+            {shows("description") && (
+              <UserInput
+                id={`strength-description-${index}`}
+                name="description"
+                label="Description"
+                type="textarea"
+                value={entry.description}
+                onChange={(e) =>
+                  handleChange(index, "description", e.target.value)
+                }
+              />
+            )}
           </EntryCard>
         ))}
 

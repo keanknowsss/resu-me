@@ -59,6 +59,9 @@ use as `template`.
   nothing while the picker is open. Personal Information opens if the Template lacks the open Form.
 - The Menu lists only the Template's Sections. Forms ask `useTemplateFields` in `src/lib/template.ts`
   whether to show a field.
+- The picker names the filled content a Template doesn't show (`unshownContent`, same file), except
+  for the Sample resume. Section names are `SECTION_NAMES` there. A field that one Template uses and
+  another leaves out needs a name in `FIELD_NAMES`.
 - `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes. `drawResumePages.ts` draws them
   to canvas Pages for the Preview and the picker's pictures, and `downloadResumePdf.ts` downloads them
   as the Export (ADR 0002). All use the Template's Page size.
@@ -75,7 +78,8 @@ use as `template`.
 
 - `src/types/index.ts`, the Sample resume in `src/constants/init.ts`, and an entry factory in `src/lib/`
 - the declaration and the document of each Template that uses it
-- `loadResume` in `src/lib/autosave.ts`, `clearResume`, and `ENTRY_KINDS` in `src/lib/entries.ts`
+- `loadResume` in `src/lib/autosave.ts`, `clearResume`, `ENTRY_KINDS` in `src/lib/entries.ts`, and
+  `SECTION_NAMES` in `src/lib/template.ts`
 - the Form (`useEntries` handles adding, editing and removing Entries, and `useTemplateFields` hides fields),
   `FormSection.tsx` and `Sidebar.tsx`
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/`) and `e2e/`

@@ -26,8 +26,10 @@ npm run preview  # serve the production build
 ## Architecture
 
 **Layout.** `src/App.tsx` renders the Menu and the open Form (35% width) beside the Preview (65%).
-`SavedIndicator.tsx` and `ExportBar.tsx` (Undo, Clear, Export) float over the Preview. The shell's
-layout is in `src/assets/App.css`, not Tailwind utilities.
+`ChangeTemplateButton.tsx`, `SavedIndicator.tsx` and `ExportBar.tsx` (Undo, Clear, Export) float over
+the Preview. The shell's layout is in `src/assets/App.css`, not Tailwind utilities. `TemplatePicker.tsx`
+takes the place of all this while `picking` is true. The rest is then hidden, not unmounted, so
+Forms keep their local state.
 
 **State.** `useResumeState` in `src/ResumeContext.ts` owns the Resume; Forms use `useResumeContext()`.
 
@@ -47,14 +49,19 @@ Menu button, and `FormSection.tsx` to its component.
 
 **Templates.** Each Template is one declaration of the `Template` type in `src/types/index.ts`: id,
 name, Page size in points, the Sections (in Menu order) and fields it uses, and its document (ADR
-0003). Classic, in `src/document/classic.ts`, is the only one so far. `useResumeContext()` gives the
-Template in use as `template`.
+0003). Classic, in `src/document/classic.ts`, is the only one so far. `TEMPLATES` in
+`src/lib/template.ts` lists them for the Template picker. `useResumeContext()` gives the Template in
+use as `template`.
 
+- `src/lib/template.ts` saves the choice to `localStorage` at once, apart from the Resume. The picker
+  opens first only when neither is saved; a saved Resume without a choice opens in Classic.
+- `useChooseTemplate`, in the same file, saves the choice and closes the picker. A different Template clears the Undo history, and `undo()` does
+  nothing while the picker is open.
 - The Menu lists only the Template's Sections. Forms ask `useTemplateFields` in `src/lib/template.ts`
   whether to show a field.
-- `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes, which `Preview.tsx` draws to
-  canvas Pages and `downloadResumePdf.ts` downloads as the Export (ADR 0002). Both use the Template's
-  Page size.
+- `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes. `drawResumePages.ts` draws them
+  to canvas Pages for the Preview and the picker's pictures, and `downloadResumePdf.ts` downloads them
+  as the Export (ADR 0002). All use the Template's Page size.
 - `loadDocument` imports the document on demand. A static import would put react-pdf in the main
   bundle.
 - Classic's document is `src/document/ResumeDocument.tsx`.

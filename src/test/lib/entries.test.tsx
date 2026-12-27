@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { ResumeContext, useResumeState } from "@/ResumeContext";
+import { classic } from "@/document/classic";
 import { createEducationEntry } from "@/lib/education";
 import { createWorkExperienceEntry } from "@/lib/experience";
 import { useEntries } from "@/lib/entries";
@@ -12,7 +13,7 @@ function makeWrapper(education: PartialResume["education"] = []) {
   const initialResume = makeResume({ education });
 
   return function Wrapper({ children }: { children: ReactNode }) {
-    const resumeState = useResumeState(initialResume);
+    const resumeState = useResumeState(initialResume, classic);
 
     return (
       <ResumeContext.Provider value={resumeState}>
@@ -59,7 +60,7 @@ describe("useEntries", () => {
   it("updates the Entries of another repeatable Section", () => {
     const initialResume = makeResume({ workExperience: [{}] });
     const Wrapper = ({ children }: { children: ReactNode }) => {
-      const resumeState = useResumeState(initialResume);
+      const resumeState = useResumeState(initialResume, classic);
 
       return (
         <ResumeContext.Provider value={resumeState}>

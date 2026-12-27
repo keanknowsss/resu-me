@@ -13,10 +13,10 @@ export function renderWithResume(
   { template = classic, ...resume }: RenderWithResumeOptions = {}
 ) {
   function Wrapper({ children }: { children: ReactNode }) {
-    const resumeState = useResumeState(makeResume(resume));
+    const resumeState = useResumeState(makeResume(resume), template);
 
     return (
-      <ResumeContext.Provider value={{ ...resumeState, template }}>
+      <ResumeContext.Provider value={resumeState}>
         {children}
       </ResumeContext.Provider>
     );

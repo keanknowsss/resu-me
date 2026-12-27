@@ -25,8 +25,16 @@ export type UpdateResumeSection = <K extends keyof Resume>(
 
 export type ResumeContextType = {
   resume: Resume;
-  /** The Template in use. */
+  /** The Template in use: Classic until the user has chosen one. */
   template: Template;
+  /** False on a first visit, when `template` is only the fallback. */
+  templateChosen: boolean;
+  /** Whether the Template picker is open in place of the Form and Preview. */
+  picking: boolean;
+  openPicker: () => void;
+  /** Closes the picker. A different Template leaves nothing to undo. Call it
+   * through `useChooseTemplate`, which also saves the choice. */
+  chooseTemplate: (template: Template) => void;
   updateSection: UpdateResumeSection;
   clearResume: () => void;
   clearCount: number;
@@ -37,7 +45,7 @@ export type ResumeContextType = {
   commitEdit: (field?: string) => void;
   undo: () => void;
   canUndo: boolean;
-  /** The latest Action's, until a keystroke or an Undo makes it stale. */
+  /** The latest Action's, until a keystroke, an Undo or the picker makes it stale. */
   notice: Notice | null;
   /** The id of the field to focus after an Undo, until it has been focused. */
   undoneField: string | null;
@@ -52,6 +60,9 @@ type Action = ActionSource & { resume: Resume; form: FormName };
 
 type ResumeState = {
   resume: Resume;
+  /** Null until the user has chosen one. */
+  template: Template | null;
+  picking: boolean;
   form: FormName;
   clearCount: number;
   /** The Resume before the field edit in progress. */
@@ -87,9 +98,15 @@ function commit(state: ResumeState, field: string | null = null): ResumeState {
   return { ...record(state, state.edit, { field }), edit: null };
 }
 
-export function useResumeState(initialResume: Resume): ResumeContextType {
+/** Opens in the Template picker when `initialTemplate` is null. */
+export function useResumeState(
+  initialResume: Resume,
+  initialTemplate: Template | null
+): ResumeContextType {
   const [state, setState] = useState<ResumeState>({
     resume: initialResume,
+    template: initialTemplate,
+    picking: initialTemplate === null,
     form: "personalInfo",
     clearCount: 0,
     edit: null,
@@ -151,12 +168,27 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     setState(current => ({ ...current, form }));
   }, []);
 
+  const openPicker = useCallback(() => {
+    setState(current => ({ ...current, picking: true, notice: null }));
+  }, []);
+
+  const chooseTemplate = useCallback((template: Template) => {
+    setState(current => ({
+      ...current,
+      ...(template !== current.template && { template, edit: null, history: [] }),
+      picking: false,
+    }));
+  }, []);
+
   const commitEdit = useCallback((field?: string) => {
     setState(current => commit(current, field));
   }, []);
 
   const undo = useCallback(() => {
     setState(current => {
+      // The picker hides the Resume, so nothing may change in it.
+      if (current.picking) return current;
+
       const base = commit(current);
       const action = base.history.at(-1);
 
@@ -177,8 +209,17 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     setState(current => ({ ...current, undoneField: null }));
   }, []);
 
-  const { resume, form, clearCount, edit, history, undoneField, notice } =
-    state;
+  const {
+    resume,
+    template,
+    picking,
+    form,
+    clearCount,
+    edit,
+    history,
+    undoneField,
+    notice,
+  } = state;
   // Counts the edit in progress: a disabled button would swallow the first click.
   const canUndo =
     history.length > 0 || (edit !== null && hasChanged(edit, resume));
@@ -186,7 +227,11 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
   return useMemo(
     () => ({
       resume,
-      template: classic,
+      template: template ?? classic,
+      templateChosen: template !== null,
+      picking,
+      openPicker,
+      chooseTemplate,
       updateSection,
       clearResume,
       clearCount,
@@ -201,6 +246,10 @@ export function useResumeState(initialResume: Resume): ResumeContextType {
     }),
     [
       resume,
+      template,
+      picking,
+      openPicker,
+      chooseTemplate,
       updateSection,
       clearResume,
       clearCount,

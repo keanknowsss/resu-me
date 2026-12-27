@@ -17,9 +17,27 @@ describe("PersonalInformation", () => {
     expect(firstName).toHaveValue("Grace");
   });
 
+  it.each(["LinkedIn", "Website"])("shows %s when it has a value", label => {
+    renderWithResume(<PersonalInformation />);
+
+    expect(screen.getByRole("textbox", { name: label })).not.toHaveValue("");
+  });
+
+  it.each(["LinkedIn", "Website"])(
+    "keeps %s shown while it is emptied by typing",
+    async label => {
+      const user = userEvent.setup();
+      renderWithResume(<PersonalInformation />);
+
+      await user.clear(screen.getByRole("textbox", { name: label }));
+
+      expect(screen.getByRole("textbox", { name: label })).toHaveValue("");
+    }
+  );
+
   it("shows and hides the optional LinkedIn field", async () => {
     const user = userEvent.setup();
-    renderWithResume(<PersonalInformation />);
+    renderWithResume(<PersonalInformation />, { personalInfo: { linkedIn: "", website: "" } });
 
     expect(
       screen.queryByRole("textbox", { name: "LinkedIn" })
@@ -43,7 +61,7 @@ describe("PersonalInformation", () => {
 
   it("shows and hides the optional website field", async () => {
     const user = userEvent.setup();
-    renderWithResume(<PersonalInformation />);
+    renderWithResume(<PersonalInformation />, { personalInfo: { linkedIn: "", website: "" } });
 
     expect(
       screen.queryByRole("textbox", { name: "Website" })

@@ -1,11 +1,16 @@
 import { expect, test } from "./fixtures";
 import {
+  changeTemplateButton,
   expectPreviewToChange,
+  exportPdfBytes,
   previewRevision,
+  templateChoice,
+  undoButton,
   waitForPreview,
 } from "./helpers";
 import { sampleResume } from "../src/constants/init";
 import { testSkills } from "./test-resume";
+import { extractPdfText } from "../src/test/pdfText";
 
 test.describe("Skills", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,11 +25,11 @@ test.describe("Skills", () => {
     const revision = await previewRevision(page);
     const input = page.getByLabel("Skill");
 
-    await input.fill(testSkills[0]);
+    await input.fill(testSkills[0].label);
     await input.press("Enter");
 
     await expect(
-      page.getByText(testSkills[0], { exact: true })
+      page.getByText(testSkills[0].label, { exact: true })
     ).toBeVisible();
     await expect(input).toHaveValue("");
     await expectPreviewToChange(page, revision);
@@ -42,11 +47,11 @@ test.describe("Skills", () => {
     await expect(remove).toHaveCount(sampleResume.skills.length);
 
     const revision = await previewRevision(page);
-    await input.fill(testSkills[1]);
+    await input.fill(testSkills[1].label);
     await add.click();
 
     await expect(
-      page.getByText(testSkills[1], { exact: true })
+      page.getByText(testSkills[1].label, { exact: true })
     ).toBeVisible();
     await expect(remove).toHaveCount(sampleResume.skills.length + 1);
     await expect(input).toHaveValue("");
@@ -67,5 +72,37 @@ test.describe("Skills", () => {
 
     await expect(remove).toHaveCount(0);
     await expectPreviewToChange(page, revision);
+  });
+
+  test("keeps a category in Slate, through Undo, a reload and the Export", async ({
+    page,
+  }) => {
+    const { label, category } = testSkills[0];
+    const skill = page.getByLabel("Skill");
+    const categoryField = page.getByLabel("Category");
+    const chip = page.getByRole("listitem").filter({ hasText: label });
+
+    await expect(categoryField).toHaveCount(0);
+    await changeTemplateButton(page).click();
+    await templateChoice(page, "Slate").click();
+
+    await categoryField.fill(category);
+    await skill.fill(label);
+    await skill.press("Enter");
+    await expect(chip).toContainText(category);
+    await expect(categoryField).toHaveValue(category);
+
+    await undoButton(page).click();
+    await expect(chip).toHaveCount(0);
+    await skill.fill(label);
+    await skill.press("Enter");
+
+    await page.reload();
+    await waitForPreview(page);
+    await page.getByRole("button", { name: "Skills" }).click();
+    await expect(chip).toContainText(category);
+
+    const { text } = await extractPdfText(await exportPdfBytes(page));
+    expect(text).toContain(`${category} ${label}`);
   });
 });

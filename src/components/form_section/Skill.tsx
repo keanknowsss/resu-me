@@ -5,6 +5,7 @@ import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { addedNotice, useEntries } from "@/lib/entries";
 import { createSkillEntry } from "@/lib/skills";
+import { useTemplateFields } from "@/lib/template";
 
 const Skill = () => {
   const {
@@ -13,11 +14,18 @@ const Skill = () => {
     removeEntry,
   } = useEntries("skills", createSkillEntry);
   const [draft, setDraft] = useState("");
+  const [categoryDraft, setCategoryDraft] = useState("");
+  const showsCategory = useTemplateFields("skills")("category");
+  const categories = new Set(skills.map(skill => skill.category.trim()).filter(Boolean));
 
   function addSkill() {
-    const skill = createSkillEntry(draft);
+    const skill = createSkillEntry({
+      label: draft.trim(),
+      // A Category typed before the Template changed is not part of this Skill.
+      category: showsCategory ? categoryDraft.trim() : "",
+    });
 
-    if (!skill) return;
+    if (!skill.label) return;
 
     updateSkills(current => [...current, skill], {
       field: "skill",
@@ -54,6 +62,17 @@ const Skill = () => {
           </Button>
         </div>
 
+        {showsCategory && (
+          <UserInput
+            id="skill-category"
+            name="category"
+            label="Category"
+            value={categoryDraft}
+            onChange={(e) => setCategoryDraft(e.target.value)}
+            suggestions={[...categories]}
+          />
+        )}
+
         {skills.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {skills.map((skill, index) => (
@@ -61,12 +80,15 @@ const Skill = () => {
                 key={index}
                 className="flex items-center gap-2 rounded-full border border-gray-700 bg-white py-1 ps-3 pe-2 text-sm"
               >
-                <span>{skill}</span>
+                <span>{skill.label}</span>
+                {showsCategory && skill.category && (
+                  <span className="text-gray-500">{skill.category}</span>
+                )}
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`Remove ${skill}`}
+                  aria-label={`Remove ${skill.label}`}
                   className="size-5 cursor-pointer text-gray-500 hover:bg-transparent hover:text-red-600"
                   onClick={() => removeEntry(index)}
                 >

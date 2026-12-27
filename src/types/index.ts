@@ -77,7 +77,10 @@ export type Certification = {
 }
 export type Certifications = Array<Certification>
 
-export type Skill = string
+export type Skill = {
+  label: string,
+  category: string,
+}
 export type Skills = Array<Skill>
 
 export type Achievement = {
@@ -100,10 +103,10 @@ export type Resume = {
 /** A Form is named after the part of the Resume it edits. */
 export type FormName = keyof Resume
 
-/** The fields of one Section. A Skill is only its label, so it has none to name. */
+/** The fields of one Section. */
 export type SectionField<K extends keyof Resume> =
   Resume[K] extends Array<infer Entry>
-    ? Entry extends object ? keyof Entry : never
+    ? keyof Entry
     : keyof Resume[K]
 
 /** In points. */

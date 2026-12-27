@@ -43,7 +43,7 @@ function renderApp() {
 const picker = () => screen.queryByRole("region", { name: "Choose a Template" });
 
 const chooseClassic = (user: ReturnType<typeof userEvent.setup>) =>
-  user.click(within(picker()!).getByRole("button", { name: "Classic" }));
+  user.click(within(picker()!).getByRole("button", { name: /^Classic/ }));
 
 const formOpener =
   (user: ReturnType<typeof userEvent.setup>) => (name: string) =>
@@ -239,6 +239,42 @@ describe("Autosave", () => {
     expect(screen.getByText("Welding")).toBeInTheDocument();
     await open("Achievements");
     expect(screen.queryByLabelText("Award")).not.toBeInTheDocument();
+  });
+
+  it("loads every Skill of an older save, without a category", async () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ skills: ["Welding", "Baking", "Welding"] })
+    );
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Skills");
+
+    expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(3);
+    expect(screen.getByLabelText("Category")).toHaveValue("");
+    expect(
+      within(screen.getAllByRole("list")[1])
+        .getAllByRole("listitem")
+        .map(chip => chip.textContent)
+    ).toEqual(["Welding", "Baking", "Welding"]);
+  });
+
+  it("restores a Skill's category from a save and with Undo", async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ skills: [{ label: "PHP", category: "Backend" }] })
+    );
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Skills");
+
+    await user.click(screen.getByRole("button", { name: "Remove PHP" }));
+    expect(screen.queryByText("Backend")).not.toBeInTheDocument();
+    await user.click(undoButton());
+
+    expect(screen.getByText("Backend")).toBeInTheDocument();
   });
 
   const openSaved = async (saved: object, form: string) => {
@@ -551,6 +587,18 @@ describe("Clear", () => {
     await confirmClear(user);
 
     expect(screen.getByLabelText("Skill")).toHaveValue("");
+  });
+
+  it("discards a half-typed Category", async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Skills" }));
+    await user.type(screen.getByLabelText("Category"), "Back");
+
+    await confirmClear(user);
+
+    expect(screen.getByLabelText("Category")).toHaveValue("");
   });
 
   it("is still blank after a remount, not the Sample resume", async () => {
@@ -1244,7 +1292,7 @@ describe("Template picker", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Choose a Template" })
     ).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Classic", current: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: /^Classic/, current: true })).toBeVisible();
     await chooseClassic(user);
 
     expect(screen.getByRole("button", { name: "Change Template" })).toHaveFocus();

@@ -39,7 +39,7 @@ export const classic: Template = {
     projects: ["title", "role", "startDate", "endDate", "isCurrent", "description"],
     strengths: ["title", "description"],
     certifications: ["name", "issuer", "year"],
-    skills: [],
+    skills: ["label"],
     achievements: ["award", "description"],
   },
   loadDocument: () => import("./ResumeDocument").then(module => module.ResumeDocument),

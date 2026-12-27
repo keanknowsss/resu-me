@@ -717,7 +717,7 @@ export function ResumeDocument({ resume, pageSize }: TemplateDocumentProps) {
                 <View style={styles.skills}>
                   {skillEntries.map((skill, index) => (
                     <Text key={index} style={styles.skill}>
-                      {skill}
+                      {skill.label}
                     </Text>
                   ))}
                 </View>

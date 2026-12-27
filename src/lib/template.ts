@@ -28,6 +28,7 @@ export const FIELD_NAMES: {
   [K in FormName]?: Partial<Record<SectionField<K>, string>>;
 } = {
   projects: { role: "Project Role" },
+  skills: { category: "Skill categories" },
 };
 
 // Booleans such as `isCurrent` are not content.

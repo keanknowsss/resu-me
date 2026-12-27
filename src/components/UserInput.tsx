@@ -16,10 +16,12 @@ interface UserInputProps {
   onKeyDown?: KeyboardEventHandler<HTMLTextAreaElement | HTMLInputElement>
   className?: string
   maxLength?: number
+  /** Values offered while typing. Not for a textarea. */
+  suggestions?: string[]
 }
 
 
-function UserInput({ id, name, label, type = "text", value, onChange, onKeyDown, setShow, className, maxLength }: UserInputProps) {
+function UserInput({ id, name, label, type = "text", value, onChange, onKeyDown, setShow, className, maxLength, suggestions }: UserInputProps) {
 
   return (
     <div className={`flex flex-col gap-2 pe-5 ${className || ""}`}>
@@ -59,7 +61,16 @@ function UserInput({ id, name, label, type = "text", value, onChange, onKeyDown,
           value={value}
           onChange={onChange}
           onKeyDown={onKeyDown}
+          list={suggestions && `${id}-suggestions`}
         />
+      )}
+
+      {suggestions && (
+        <datalist id={`${id}-suggestions`}>
+          {suggestions.map(suggestion => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
       )}
     </div>
   );

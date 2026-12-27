@@ -31,6 +31,14 @@ describe("unshownContent", () => {
     expect(unshownContent(resume, classic)).toEqual([]);
   });
 
+  it("names Skill categories in Classic only when a Skill has one", () => {
+    const uncategorised = makeResume({ skills: [{ label: "Git" }] });
+    const categorised = makeResume({ skills: [{ label: "PHP", category: "Backend" }] });
+
+    expect(unshownContent(uncategorised, classic)).toEqual([]);
+    expect(unshownContent(categorised, classic)).toEqual(["Skill categories"]);
+  });
+
   it("names a Section when any field of any Entry is filled", () => {
     const resume = makeResume({
       certifications: [blankCertification, { ...blankCertification, year: "2020" }],

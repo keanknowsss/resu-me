@@ -150,18 +150,18 @@ export const certifications: Certifications = [
 ];
 
 export const skills: Skills = [
-  "Media Relations",
-  "Crisis Communications",
-  "Executive Positioning",
-  "Message Development",
-  "Analyst Relations",
-  "Content Strategy",
-  "Team Leadership",
-  "Budget Management",
-  "Stakeholder Engagement",
-  "Social Media Strategy",
-  "Measurement & Reporting",
-  "Event Management",
+  { label: "Media Relations", category: "Public Relations" },
+  { label: "Crisis Communications", category: "Public Relations" },
+  { label: "Executive Positioning", category: "Messaging" },
+  { label: "Message Development", category: "Messaging" },
+  { label: "Analyst Relations", category: "Public Relations" },
+  { label: "Content Strategy", category: "Marketing" },
+  { label: "Team Leadership", category: "Leadership" },
+  { label: "Budget Management", category: "Leadership" },
+  { label: "Stakeholder Engagement", category: "Leadership" },
+  { label: "Social Media Strategy", category: "Marketing" },
+  { label: "Measurement & Reporting", category: "Marketing" },
+  { label: "Event Management", category: "Marketing" },
 ];
 
 export const achievements: Achievements = [

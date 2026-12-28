@@ -114,6 +114,9 @@ use as `template`.
   `FormSection.tsx` and `Sidebar.tsx`
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/`) and `e2e/`
 
+**Skill categories.** Only a Skill's `category` is saved. `Skill.tsx` keeps a category without Skills
+in local state, and draws one card per category for a Template that uses them.
+
 **Inputs.** Use `src/components/UserInput.tsx` for every labeled text or date field, except a
 Description (below). Its optional `setShow` prop adds a "Remove" link, for fields the user can take
 away. `suggestions` offers values and still accepts any other.

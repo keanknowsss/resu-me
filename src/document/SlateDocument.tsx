@@ -1,17 +1,19 @@
 import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Styles } from "@react-pdf/renderer";
-import { Fragment } from "react";
-import type { ReactNode } from "react";
 import istok400 from "@/assets/fonts/IstokWeb-400.ttf?inline";
 import istok400Italic from "@/assets/fonts/IstokWeb-400-italic.ttf?inline";
 import istok700 from "@/assets/fonts/IstokWeb-700.ttf?inline";
 import istok700Italic from "@/assets/fonts/IstokWeb-700-italic.ttf?inline";
 import {
+  estimateHeight,
   hasEducationContent,
   hasExperienceContent,
   hasProjectContent,
+  paragraphTexts,
 } from "@/document/content";
 import { DescriptionContent } from "@/document/DescriptionContent";
+import { Section } from "@/document/Section";
+import type { EntryParts } from "@/document/Section";
 import { formatMonthYear, formatRange } from "@/lib/date";
 import { hasName } from "@/lib/personalInfo";
 import { groupSkills } from "@/lib/skills";
@@ -334,82 +336,19 @@ const LINE_WIDTH = 595.28 - 246.05 - 29.75 - 17.85;
 /* What a Page holds besides its margins, a Section heading and an Entry's own gaps. */
 const PAGE_ROOM = PAGE_TOP + PAGE_BOTTOM + 70;
 
-/**
- * Whether an Entry may be taller than a Page, and so must be let wrap: react-pdf
- * loses the lines of one that can't.
- *
- * shortcut: counts every letter a full em wide, about twice the usual, so an
- * Entry of about half a Page of text may be split though it would fit. Measure
- * the laid-out text if that matters.
- */
-function mayOverflow(header: string[], { content }: Description, pageHeight: number) {
-  const linesOf = (text: string, width: number) =>
-    Math.max(1, Math.ceil((text.length * FONT_SIZE) / width));
-  const paragraphs = content.flatMap(block =>
-    block.type === "paragraph" ? [block] : block.content.flatMap(item => item.content)
-  );
-  const headerLines = header.reduce((sum, text) => sum + linesOf(text, HEADER_WIDTH), 0);
-  const height = paragraphs.reduce(
-    (sum, paragraph) => {
-      const text = paragraph.content?.map(run => run.text).join("") ?? "";
-
-      // 4.95 is the most space above a paragraph.
-      return sum + linesOf(text, LINE_WIDTH) * LINE + 4.95;
-    },
-    headerLines * LINE
-  );
+/** Whether an Entry may be taller than a Page, and so must be let wrap. */
+function mayOverflow(header: string[], description: Description, pageHeight: number) {
+  const text = { fontSize: FONT_SIZE, line: LINE };
+  // 4.95 is the most space above a paragraph.
+  const height =
+    estimateHeight(header, { ...text, width: HEADER_WIDTH }) +
+    estimateHeight(paragraphTexts(description), { ...text, width: LINE_WIDTH, gap: 4.95 });
 
   return height > pageHeight - PAGE_ROOM;
 }
 
 /* Room a band asks for below it, so it isn't left at the foot of a Page. */
 const HEADING_PRESENCE = 60;
-/* The same for the header of an Entry that wraps: a few lines of its Description. */
-const HEADER_PRESENCE = 3 * LINE;
-
-type EntryParts = { head: ReactNode; body: ReactNode; tall: boolean };
-
-/**
- * A main column Section, whose heading stays with the start of its first Entry.
- * An Entry is kept whole, unless it may not fit on a Page. Its Views are the main
- * column's own children: react-pdf only moves one that has something above it.
- */
-function Section({
-  title,
-  entries,
-  entryStyle,
-  spaced,
-  look,
-}: {
-  title: string;
-  entries: EntryParts[];
-  entryStyle: Styles[string];
-  spaced: boolean;
-  look: SlateStyles;
-}) {
-  return entries.map(({ head, body, tall }, index) => {
-    const first = index === 0;
-    const above = first && spaced ? look.sectionGap : {};
-    const below = index === entries.length - 1 ? {} : entryStyle;
-    const heading = first && <Text style={look.sectionTitle}>{title}</Text>;
-
-    return tall ? (
-      <Fragment key={index}>
-        <View style={above} wrap={false} minPresenceAhead={HEADER_PRESENCE}>
-          {heading}
-          {head}
-        </View>
-        <View style={below}>{body}</View>
-      </Fragment>
-    ) : (
-      <View key={index} style={[above, below]} wrap={false}>
-        {heading}
-        {head}
-        {body}
-      </View>
-    );
-  });
-}
 
 function experienceParts(entry: WorkExperience, pageHeight: number): EntryParts {
   const place = [entry.employer, entry.location].filter(Boolean).join(", ");
@@ -660,8 +599,8 @@ export function SlateDocument({
             <Section
               key={section.title}
               {...section}
-              spaced={index > 0}
-              look={look}
+              titleStyle={look.sectionTitle}
+              above={index > 0 ? look.sectionGap : {}}
             />
           ))}
         </View>

@@ -101,18 +101,24 @@ describe("unshownContent", () => {
     expect(unshownContent(loadResume()!, slate)).toEqual([]);
   });
 
-  it("names the Sample resume's content once anything is edited", () => {
-    const edited = {
-      ...sampleResume,
-      personalInfo: { ...sampleResume.personalInfo, firstName: "Jane" },
-    };
+  it("names only what the user changed of the Sample resume", () => {
+    const { personalInfo, strengths, projects } = sampleResume;
+    const unshown = (changes: Partial<Resume>) =>
+      unshownContent({ ...sampleResume, ...changes }, slate);
 
-    expect(unshownContent(edited, slate)).toEqual([
-      "Project Role",
+    expect(unshown({ personalInfo: { ...personalInfo, firstName: "Jane" } })).toEqual([]);
+    expect(unshown({ strengths: [{ ...strengths[0], title: "Mentoring" }] })).toEqual([
       "Strengths",
-      "Certifications",
-      "Achievements",
     ]);
+    expect(unshown({ projects: [{ ...projects[0], title: "Relaunch" }, ...projects.slice(1)] }))
+      .toEqual([]);
+    expect(unshown({ projects: [{ ...projects[0], role: "Owner" }] })).toEqual(["Project Role"]);
+    // Removing sample Entries or adding a blank one fills in nothing.
+    expect(unshown({ projects: projects.slice(1), strengths: [...strengths.slice(1), blankStrength] }))
+      .toEqual([]);
+    expect(
+      unshownContent({ ...sampleResume, skills: sampleResume.skills.slice(1) }, classic)
+    ).toEqual([]);
   });
 
   it("has a name for every field that one Template uses and another leaves out", () => {

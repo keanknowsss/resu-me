@@ -186,14 +186,8 @@ main .preview-status {
   overflow: hidden;
   font-size: 0.9rem;
   box-shadow: 0 0 0 1px var(--color-gray-300);
-  @apply bg-white text-gray-500;
-}
-
-/* No wider than the picture, so a long list wraps. */
-.template-unshown {
-  max-width: 280px;
-  font-size: 0.85rem;
-  @apply text-gray-700;
+  /* Shows around a Page shorter than the tallest. */
+  @apply bg-gray-200 text-gray-700;
 }
 
 .template-current {

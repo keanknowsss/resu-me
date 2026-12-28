@@ -1,11 +1,10 @@
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TemplatePicker from "@/components/TemplatePicker";
+import { sampleResume } from "@/constants/init";
 import { classic } from "@/document/classic";
 import { renderPdfPages } from "@/document/renderPdfPages";
 import { renderResumePdf } from "@/document/renderResumePdf";
-import { slate } from "@/document/slate";
-import { makePersonalInfo } from "@/test/factories";
 import { renderWithResume } from "@/test/render";
 
 vi.mock("@/document/renderResumePdf", () => ({ renderResumePdf: vi.fn() }));
@@ -23,7 +22,7 @@ describe("TemplatePicker", () => {
     renderPdf.mockResolvedValue(new Uint8Array());
   });
 
-  it("names the Template at once, then shows the first Page of the user's Resume", async () => {
+  it("names the Template at once, then shows the first Page of the Sample resume", async () => {
     const pages = [document.createElement("canvas"), document.createElement("canvas")];
     let finish: () => void = () => {};
     renderPages.mockReturnValue(
@@ -31,7 +30,7 @@ describe("TemplatePicker", () => {
         finish = () => resolve(pages);
       })
     );
-    const { container } = renderWithResume(<TemplatePicker />);
+    const { container } = renderWithResume(<TemplatePicker />, { strengths: [{}] });
 
     expect(screen.getByRole("button", { name: "Classic" })).toBeEnabled();
     expect(container.querySelector("canvas")).toBeNull();
@@ -40,10 +39,7 @@ describe("TemplatePicker", () => {
 
     await waitFor(() => expect(container).toContainElement(pages[0]));
     expect(container).not.toContainElement(pages[1]);
-    expect(renderPdf).toHaveBeenCalledWith(
-      expect.objectContaining({ personalInfo: makePersonalInfo() }),
-      classic
-    );
+    expect(renderPdf).toHaveBeenCalledWith(sampleResume, classic);
     // The picture adds nothing to the choice's name.
     expect(screen.getByRole("button", { name: "Classic" })).toBeEnabled();
   });
@@ -71,21 +67,5 @@ describe("TemplatePicker", () => {
     await new Promise(resolve => setTimeout(resolve));
 
     expect(renderPages).not.toHaveBeenCalled();
-  });
-
-  it("says on a choice, and in its name, what the Template doesn't show", () => {
-    renderPages.mockResolvedValue([document.createElement("canvas")]);
-    renderWithResume(<TemplatePicker />, {
-      template: slate,
-      strengths: [{}],
-      certifications: [{}],
-    });
-
-    expect(
-      screen.getByRole("button", {
-        name: "Slate Not shown in this Template: Strengths, Certifications",
-      })
-    ).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Classic" })).toBeEnabled();
   });
 });

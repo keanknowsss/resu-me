@@ -9,6 +9,8 @@ const isCI = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // On CI, WebKit takes most of the default 30 seconds for the longer tests.
+  timeout: 60_000,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: [["list"], ["html"]],

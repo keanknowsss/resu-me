@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     flexBasis: 0,
   },
   columnBody: {
-    marginTop: 12.81,
+    marginTop: 11.31,
     paddingHorizontal: COLUMN_GUTTER,
   },
   skillGroup: {
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   /* Sections are spaced from above: react-pdf counts a bottom margin when it
      breaks Pages, and would move a whole Section that fits. */
   sectionGap: {
-    marginTop: 14,
+    marginTop: 12.8,
   },
   sectionTitle: {
     paddingTop: 0.7,
@@ -202,10 +202,12 @@ const styles = StyleSheet.create({
     marginTop: 3,
     fontStyle: "italic",
   },
+  /* resume_2.html has a column of 145pt, or 190pt for one long employer. */
   employer: {
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 0,
+    maxWidth: 155 + 8,
     paddingRight: 8,
   },
   dates: {
@@ -276,23 +278,33 @@ type ReplaceableStyle =
 export type SlateStyles = Partial<Record<ReplaceableStyle | "rule", Styles[string]>>;
 
 /**
- * Lets a word too long for its line, such as an email address, wrap after
- * punctuation or every `length` letters. No hyphen is added, so it reads as typed.
+ * Wraps lines where a browser would, as `firstFit` asks of our patch of
+ * @react-pdf/textkit (`patches/`). A word can wrap after its own hyphen, and one
+ * too long for its line, such as an email address, after punctuation or every
+ * `length` letters. No hyphen is added, so it reads as typed. `keepLastWords`
+ * avoids a last line of one word.
  */
-const wrapLongWords = (length: number) => {
+const wrapLines = (length: number, { keepLastWords = false } = {}) => {
   const parts = new RegExp(`[^@./_-]{1,${length}}[@./_-]*|[@./_-]+`, "g");
+  const afterHyphens = /(?<=\p{L}-)(?=\p{L})/u;
 
-  return (word: string | null) => {
-    if (!word || word.length <= length) return [word ?? ""];
+  return Object.assign(
+    (word: string | null) => {
+      if (!word) return [""];
 
-    return (word.match(parts) ?? [word]).map(string => ({ string, hyphen: null }));
-  };
+      const pieces = word.length > length ? word.match(parts) : word.split(afterHyphens);
+
+      return (pieces ?? [word]).map(string => ({ string, hyphen: null }));
+    },
+    { firstFit: true, keepLastWords }
+  );
 };
 
-const wrapName = wrapLongWords(11);
-const wrapText = wrapLongWords(24);
+const wrapName = wrapLines(11);
+const wrapText = wrapLines(24);
 /* For the main column's full width, which 32 of its widest letters still fit. */
-const wrapMain = wrapLongWords(32);
+const wrapMain = wrapLines(32);
+const wrapSummary = wrapLines(32, { keepLastWords: true });
 
 /** "November 2023" */
 const longDate = (date: string) => formatMonthYear(date);
@@ -639,7 +651,7 @@ export function SlateDocument({
 
         <View style={[styles.main, { width: pageSize.width - COLUMN_WIDTH }]}>
           {personalInfo.summary && (
-            <Text style={look.summary} hyphenationCallback={wrapMain}>
+            <Text style={look.summary} hyphenationCallback={wrapSummary}>
               {personalInfo.summary}
             </Text>
           )}

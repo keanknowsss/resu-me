@@ -69,14 +69,16 @@ use as `template`.
 - `loadDocument` imports the document on demand. A static import would put react-pdf in the main
   bundle.
 - Classic's document is `src/document/ResumeDocument.tsx` and Slate's is `SlateDocument.tsx`. What
-  they share is in `DescriptionContent.tsx` and `content.ts`.
+  they share is in `DescriptionContent.tsx`, `Section.tsx` and `content.ts`.
 - Accent is Slate's layout with other styles. `AccentDocument.tsx` draws `SlateDocument` with
   `overrides`, which replace whole styles of Slate's and add the rule under the name. So a change to
   Slate's document or declaration changes Accent too.
 - react-pdf counts a node's bottom margin, and mistakes flexbox `gap`, when it breaks Pages. In
   Slate, space Sections from above.
 - react-pdf loses lines when a node with `wrap={false}` is taller than a Page, and when it splits a
-  View holding a Text with a `minHeight`. Slate lets only an Entry that may not fit wrap.
+  View holding a Text with a `minHeight`. `Section.tsx` lets only an Entry that may not fit wrap.
+- react-pdf ignores `minPresenceAhead` on the first child of its parent. `Section.tsx` keeps a
+  heading with its first Entry in one View instead.
 - react-pdf squeezes the letters of a line to hold one more word. `patches/` changes
   `@react-pdf/textkit` to wrap as a browser does, for a Text whose `hyphenationCallback` is from
   `wrapLines` in `SlateDocument.tsx`. `npm install` applies the patch, and fails if it no longer

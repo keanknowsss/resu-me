@@ -87,6 +87,82 @@ describe("Resume document", () => {
     expect(long.pageCount).toBe(2);
   });
 
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, index) => `Line ${index + 1}`);
+
+  it.each(["workExperience", "education", "projects"] as const)(
+    "loses nothing of an Entry taller than a Page: %s",
+    async section => {
+      for (const [kind, description, count] of [
+        ["one paragraph", createDescription(lines(300).join(". ")), 300],
+        ["blank lines", createDescription(lines(90).join("\n\n")), 90],
+        ["bullets", createBulletedDescription(lines(90)), 90],
+      ] as const) {
+        const items = await extractPdfTextItems(
+          await renderResumePdf(makeResume({ [section]: [{}, { description }] }), classic)
+        );
+        const content = items.map(item => item.text).join(" ").replace(/\s+/g, " ");
+
+        expect(content.match(/Line \d+/g), kind).toEqual(lines(count));
+        for (const item of items) expect(item.baseline, item.text).toBeGreaterThan(20);
+      }
+    }
+  );
+
+  it("loses no line of an Achievement or a Strength taller than a Page", async () => {
+    const description = lines(90).join("\n");
+
+    for (const section of ["achievements", "strengths"] as const) {
+      const { text: content } = await readPdf(makeResume({ [section]: [{ description }] }));
+
+      expect(content.match(/Line \d+/g), section).toEqual(lines(90));
+    }
+  });
+
+  it("keeps a Section heading with its first Entry, wherever the Page ends", async () => {
+    const resume = makeResume({
+      education: [{}],
+      projects: [{ title: "First project" }],
+      strengths: [{}],
+      achievements: [{ award: "First award", description: "Long. ".repeat(60) }],
+    });
+
+    for (let height = 300; height <= 460; height += 8) {
+      const items = await extractPdfTextItems(
+        await renderResumePdf(resume, { ...classic, pageSize: { width: 612, height } })
+      );
+
+      for (const [heading, entry] of [
+        ["PROJECTS", "First project"],
+        ["ACHIEVEMENTS", "First award"],
+      ]) {
+        expect(findText(items, heading).page, `${heading}, ${height}pt high`).toBe(
+          findText(items, entry).page
+        );
+      }
+    }
+  });
+
+  it("does not split an ordinary Entry", async () => {
+    const duty = "Led a platform organization through a multi-year migration of its services.";
+    const resume = makeResume({
+      workExperience: [
+        { description: createBulletedDescription(lines(20)) },
+        { jobTitle: "Ordinary", description: createBulletedDescription([...Array(12).fill(duty), "Last"]) },
+      ],
+    });
+
+    for (let height = 700; height <= 800; height += 20) {
+      const items = await extractPdfTextItems(
+        await renderResumePdf(resume, { ...classic, pageSize: { width: 612, height } })
+      );
+
+      expect(findText(items, "Last").page, `${height}pt high`).toBe(
+        findText(items, "Ordinary").page
+      );
+    }
+  });
+
   it("doesn't show the additional Websites", async () => {
     const resume = makeResume({ personalInfo: { additionalWebsites: ["github.com/ada"] } });
 

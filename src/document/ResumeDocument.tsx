@@ -18,11 +18,15 @@ import rubik600 from "@/assets/fonts/Rubik-600.ttf?inline";
 import rubik700 from "@/assets/fonts/Rubik-700.ttf?inline";
 import rubik700Italic from "@/assets/fonts/Rubik-700-italic.ttf?inline";
 import {
+  estimateHeight,
   hasEducationContent,
   hasExperienceContent,
   hasProjectContent,
+  paragraphTexts,
 } from "@/document/content";
 import { DescriptionContent } from "@/document/DescriptionContent";
+import { Section } from "@/document/Section";
+import type { EntryParts } from "@/document/Section";
 import { formatDateRange } from "@/lib/experience";
 import { hasName } from "@/lib/personalInfo";
 import { formatProjectDateRange } from "@/lib/project";
@@ -34,6 +38,7 @@ import type {
   PersonalInfo,
   Project,
   Strength,
+  Template,
   TemplateDocumentProps,
   WorkExperience,
 } from "@/types";
@@ -55,6 +60,10 @@ const EM = 7.2;
 
 // resume.html's content-text size, 1.15em of the base type.
 const CONTENT_TEXT_SIZE = 1.15 * EM;
+
+/* How much of the Page's width each column takes. */
+const LEFT = 0.6;
+const RIGHT = 0.4;
 
 const INK = "#0f172a";
 const BLUE = "#3b82f6";
@@ -111,11 +120,11 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   leftColumn: {
-    width: "60%",
+    width: `${LEFT * 100}%`,
     paddingRight: 2.2 * EM,
   },
   rightColumn: {
-    width: "40%",
+    width: `${RIGHT * 100}%`,
     paddingLeft: 2.2 * EM,
   },
   section: {
@@ -132,12 +141,13 @@ const styles = StyleSheet.create({
     lineHeight: 1.2,
     textTransform: "uppercase",
   },
+  /* Between Entries, never after the last. */
   entry: {
     marginBottom: 1.2 * EM,
   },
-  /* resume.html spaces Entries from the second one down, never after the last. */
-  educationEntryGap: {
-    marginTop: 1.2 * EM,
+  /* Experience keeps an Entry's gap after its last one too. */
+  experienceSection: {
+    marginBottom: (1.2 + 1.6) * EM,
   },
   entryTitle: {
     fontSize: 1.6 * EM,
@@ -200,16 +210,10 @@ const styles = StyleSheet.create({
   projectRole: {
     marginTop: 0.15 * EM,
   },
-  projectEntryGap: {
-    marginTop: 1.2 * EM,
-  },
   strengthEntry: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 0.8 * EM,
-  },
-  strengthEntryGap: {
-    marginTop: 1.2 * EM,
   },
   strengthBadge: {
     width: 2.7 * EM,
@@ -238,9 +242,6 @@ const styles = StyleSheet.create({
     fontWeight: 500,
     lineHeight: 1.8,
   },
-  certificationEntryGap: {
-    marginTop: 1.2 * EM,
-  },
   certificationHead: {
     flexDirection: "row",
     alignItems: "baseline",
@@ -264,8 +265,8 @@ const styles = StyleSheet.create({
     lineHeight: 1.2,
   },
   /* resume.html's Achievements list spaces Entries by 0.8em, never after the last. */
-  achievementEntryGap: {
-    marginTop: 0.8 * EM,
+  achievementEntry: {
+    marginBottom: 0.8 * EM,
   },
   achievementTitle: {
     fontSize: 1.3 * EM,
@@ -426,162 +427,202 @@ function hasAchievementContent(entry: Achievement) {
   return Boolean(entry.award || entry.description);
 }
 
-function ExperienceEntry({ entry }: { entry: WorkExperience }) {
+/* What a Page holds besides an Entry: its padding, a Section heading and some gaps. */
+const PAGE_ROOM = 2 * 3.5 * EM + 50;
+
+/** Whether an Entry may be taller than a Page, and so must be let wrap. */
+function mayOverflow(
+  header: Array<string | undefined>,
+  paragraphs: string[],
+  { width, height }: Template["pageSize"],
+  share: number
+) {
+  // Less the gutter, and the most that stands before text: a Strength's badge.
+  const column = (width - 2 * 3.5 * EM) * share - (2.2 + 2.7 + 0.8) * EM;
+
+  return (
+    estimateHeight(header.map(text => text ?? ""), {
+      width: column,
+      fontSize: 1.6 * EM,
+      line: 1.6 * 1.5 * EM,
+    }) +
+      estimateHeight(paragraphs, {
+        width: column,
+        fontSize: CONTENT_TEXT_SIZE,
+        line: 1.2 * CONTENT_TEXT_SIZE,
+        gap: 0.5 * EM,
+      }) >
+    height - PAGE_ROOM
+  );
+}
+
+function experienceParts(entry: WorkExperience, pageSize: Template["pageSize"]): EntryParts {
   const dateRange = entry.startDate
     ? formatDateRange(entry.startDate, entry.endDate, entry.isCurrent)
     : "";
 
-  return (
-    <View style={styles.entry} wrap={false}>
-      {entry.jobTitle && <Text style={styles.entryTitle}>{entry.jobTitle}</Text>}
-      {(entry.employer || dateRange || entry.location) && (
-        <View style={styles.entryMetaRow}>
-          {entry.employer ? (
-            <Text style={styles.entrySubtitle}>{entry.employer}</Text>
-          ) : (
-            <Text style={styles.entrySubtitle} />
-          )}
-          <View style={styles.entryMeta}>
-            {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
-            {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+  return {
+    head: (
+      <>
+        {entry.jobTitle && <Text style={styles.entryTitle}>{entry.jobTitle}</Text>}
+        {(entry.employer || dateRange || entry.location) && (
+          <View style={styles.entryMetaRow}>
+            {entry.employer ? (
+              <Text style={styles.entrySubtitle}>{entry.employer}</Text>
+            ) : (
+              <Text style={styles.entrySubtitle} />
+            )}
+            <View style={styles.entryMeta}>
+              {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
+              {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+            </View>
           </View>
-        </View>
-      )}
-      <DescriptionContent description={entry.description} styles={styles} />
-    </View>
-  );
+        )}
+      </>
+    ),
+    body: <DescriptionContent description={entry.description} styles={styles} />,
+    tall: mayOverflow(
+      [entry.jobTitle, entry.employer, entry.location],
+      paragraphTexts(entry.description),
+      pageSize,
+      LEFT
+    ),
+  };
 }
 
-function EducationEntry({ entry, first }: { entry: Education; first: boolean }) {
+function educationParts(entry: Education, pageSize: Template["pageSize"]): EntryParts {
   const dateRange = entry.startDate
     ? formatDateRange(entry.startDate, entry.endDate, entry.isCurrent)
     : "";
 
-  return (
-    <View style={first ? undefined : styles.educationEntryGap} wrap={false}>
-      {entry.program && <Text style={styles.entryTitle}>{entry.program}</Text>}
-      {(entry.institution || dateRange || entry.location) && (
-        <View style={styles.entryMetaRow}>
-          {entry.institution ? (
-            <Text style={[styles.entrySubtitle, styles.educationSubtitle]}>
-              {entry.institution}
-            </Text>
-          ) : (
-            <Text style={styles.entrySubtitle} />
-          )}
-          <View style={styles.educationMeta}>
-            {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
-            {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+  return {
+    head: (
+      <>
+        {entry.program && <Text style={styles.entryTitle}>{entry.program}</Text>}
+        {(entry.institution || dateRange || entry.location) && (
+          <View style={styles.entryMetaRow}>
+            {entry.institution ? (
+              <Text style={[styles.entrySubtitle, styles.educationSubtitle]}>
+                {entry.institution}
+              </Text>
+            ) : (
+              <Text style={styles.entrySubtitle} />
+            )}
+            <View style={styles.educationMeta}>
+              {dateRange && <MetaItem icon="calendar">{dateRange}</MetaItem>}
+              {entry.location && <MetaItem icon="pin">{entry.location}</MetaItem>}
+            </View>
           </View>
-        </View>
-      )}
-      <DescriptionContent description={entry.description} styles={styles} />
-    </View>
-  );
+        )}
+      </>
+    ),
+    body: <DescriptionContent description={entry.description} styles={styles} />,
+    tall: mayOverflow(
+      [entry.program, entry.institution, entry.location],
+      paragraphTexts(entry.description),
+      pageSize,
+      LEFT
+    ),
+  };
 }
 
-function ProjectEntry({ entry, first }: { entry: Project; first: boolean }) {
+function projectParts(entry: Project, pageSize: Template["pageSize"]): EntryParts {
   const dateRange = entry.startDate
     ? formatProjectDateRange(entry.startDate, entry.endDate, entry.isCurrent)
     : "";
 
-  return (
-    <View style={first ? undefined : styles.projectEntryGap} wrap={false}>
-      {(entry.title || dateRange) && (
-        <View style={styles.projectHead}>
-          <View style={styles.projectTitleColumn}>
-            {entry.title && <Text style={styles.entryTitle}>{entry.title}</Text>}
+  return {
+    head: (
+      <>
+        {(entry.title || dateRange) && (
+          <View style={styles.projectHead}>
+            <View style={styles.projectTitleColumn}>
+              {entry.title && <Text style={styles.entryTitle}>{entry.title}</Text>}
+            </View>
+            {dateRange && (
+              <View style={styles.projectDate}>
+                <MetaItem icon="calendar">{dateRange}</MetaItem>
+              </View>
+            )}
           </View>
-          {dateRange && (
-            <View style={styles.projectDate}>
-              <MetaItem icon="calendar">{dateRange}</MetaItem>
-            </View>
-          )}
-        </View>
-      )}
-      {entry.role && (
-        <Text style={[styles.entrySubtitle, styles.projectRole]}>
-          {entry.role}
-        </Text>
-      )}
-      <DescriptionContent description={entry.description} styles={styles} />
-    </View>
-  );
-}
-
-function StrengthEntry({
-  entry,
-  index,
-}: {
-  entry: Strength;
-  index: number;
-}) {
-  return (
-    <View
-      style={
-        index === 0
-          ? styles.strengthEntry
-          : [styles.strengthEntry, styles.strengthEntryGap]
-      }
-      wrap={false}
-    >
-      <View style={styles.strengthBadge}>
-        <Text style={styles.strengthBadgeText}>{String(index + 1)}</Text>
-      </View>
-      <View style={styles.strengthContent}>
-        {entry.title && <Text style={styles.strengthTitle}>{entry.title}</Text>}
-        {entry.description && (
-          <Text style={styles.body}>{entry.description}</Text>
         )}
-      </View>
-    </View>
-  );
+        {entry.role && (
+          <Text style={[styles.entrySubtitle, styles.projectRole]}>
+            {entry.role}
+          </Text>
+        )}
+      </>
+    ),
+    body: <DescriptionContent description={entry.description} styles={styles} />,
+    tall: mayOverflow(
+      [entry.title, entry.role],
+      paragraphTexts(entry.description),
+      pageSize,
+      LEFT
+    ),
+  };
 }
 
-function CertificationItem({
-  entry,
-  first,
-}: {
-  entry: Certification;
-  first: boolean;
-}) {
-  return (
-    <View style={first ? undefined : styles.certificationEntryGap} wrap={false}>
-      {(entry.name || entry.year) && (
-        <View style={styles.certificationHead}>
-          {/* Always render the name Text (empty if blank) so the year stays right-aligned. */}
-          <Text style={styles.certificationName}>{entry.name}</Text>
-          {entry.year && (
-            <View style={styles.certificationYear}>
-              <MetaItem icon="calendar">{entry.year}</MetaItem>
-            </View>
+function strengthParts(
+  entry: Strength,
+  index: number,
+  pageSize: Template["pageSize"]
+): EntryParts {
+  return {
+    body: (
+      <View style={styles.strengthEntry}>
+        <View style={styles.strengthBadge}>
+          <Text style={styles.strengthBadgeText}>{String(index + 1)}</Text>
+        </View>
+        <View style={styles.strengthContent}>
+          {entry.title && <Text style={styles.strengthTitle}>{entry.title}</Text>}
+          {entry.description && (
+            <Text style={styles.body}>{entry.description}</Text>
           )}
         </View>
-      )}
-      {entry.issuer && (
-        <Text style={styles.certificationIssuer}>{entry.issuer}</Text>
-      )}
-    </View>
-  );
+      </View>
+    ),
+    tall: mayOverflow([entry.title], entry.description.split("\n"), pageSize, RIGHT),
+  };
 }
 
-function AchievementEntry({
-  entry,
-  first,
-}: {
-  entry: Achievement;
-  first: boolean;
-}) {
-  return (
-    <View style={first ? undefined : styles.achievementEntryGap} wrap={false}>
-      {entry.award && (
-        <Text style={styles.achievementTitle}>{entry.award}</Text>
-      )}
-      {entry.description && (
-        <Text style={styles.body}>{entry.description}</Text>
-      )}
-    </View>
-  );
+function certificationParts(entry: Certification): EntryParts {
+  return {
+    head: (
+      <>
+        {(entry.name || entry.year) && (
+          <View style={styles.certificationHead}>
+            {/* Always render the name Text (empty if blank) so the year stays right-aligned. */}
+            <Text style={styles.certificationName}>{entry.name}</Text>
+            {entry.year && (
+              <View style={styles.certificationYear}>
+                <MetaItem icon="calendar">{entry.year}</MetaItem>
+              </View>
+            )}
+          </View>
+        )}
+        {entry.issuer && (
+          <Text style={styles.certificationIssuer}>{entry.issuer}</Text>
+        )}
+      </>
+    ),
+    tall: false,
+  };
+}
+
+function achievementParts(
+  entry: Achievement,
+  pageSize: Template["pageSize"]
+): EntryParts {
+  return {
+    head: entry.award && (
+      <Text style={styles.achievementTitle}>{entry.award}</Text>
+    ),
+    body: entry.description && (
+      <Text style={styles.body}>{entry.description}</Text>
+    ),
+    tall: mayOverflow([entry.award], entry.description.split("\n"), pageSize, RIGHT),
+  };
 }
 
 export function ResumeDocument({ resume, pageSize }: TemplateDocumentProps) {
@@ -602,6 +643,64 @@ export function ResumeDocument({ resume, pageSize }: TemplateDocumentProps) {
   const certificationEntries = certifications.filter(hasCertificationContent);
   const skillEntries = visibleSkills(skills);
   const achievementEntries = achievements.filter(hasAchievementContent);
+
+  const common = {
+    titleStyle: styles.sectionTitle,
+    entryStyle: styles.entry,
+    below: styles.section,
+  };
+  const leftSections = [
+    {
+      title: "Summary",
+      entries: personalInfo.summary
+        ? [{ body: <Text style={styles.body}>{personalInfo.summary}</Text>, tall: true }]
+        : [],
+    },
+    {
+      title: "Experience",
+      entries: experienceEntries.map(entry => experienceParts(entry, pageSize)),
+      below: styles.experienceSection,
+    },
+    {
+      title: "Education",
+      entries: educationEntries.map(entry => educationParts(entry, pageSize)),
+    },
+    {
+      title: "Projects",
+      entries: projectEntries.map(entry => projectParts(entry, pageSize)),
+    },
+  ];
+  const rightSections = [
+    {
+      title: "Strengths",
+      entries: strengthEntries.map((entry, index) => strengthParts(entry, index, pageSize)),
+    },
+    { title: "Certifications", entries: certificationEntries.map(certificationParts) },
+    {
+      title: "Skills",
+      entries: skillEntries.length > 0
+        ? [
+            {
+              body: (
+                <View style={styles.skills}>
+                  {skillEntries.map((skill, index) => (
+                    <Text key={index} style={styles.skill}>
+                      {skill.label}
+                    </Text>
+                  ))}
+                </View>
+              ),
+              tall: true,
+            },
+          ]
+        : [],
+    },
+    {
+      title: "Achievements",
+      entries: achievementEntries.map(entry => achievementParts(entry, pageSize)),
+      entryStyle: styles.achievementEntry,
+    },
+  ];
 
   return (
     <Document title="Resume" author="RESU.ME" language="en">
@@ -640,104 +739,14 @@ export function ResumeDocument({ resume, pageSize }: TemplateDocumentProps) {
 
         <View style={styles.columns}>
           <View style={styles.leftColumn}>
-            {personalInfo.summary && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 3}>
-                  Summary
-                </Text>
-                <Text style={styles.body}>{personalInfo.summary}</Text>
-              </View>
-            )}
-
-            {experienceEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 8}>
-                  Experience
-                </Text>
-                {experienceEntries.map((entry, index) => (
-                  <ExperienceEntry key={index} entry={entry} />
-                ))}
-              </View>
-            )}
-
-            {educationEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 6}>
-                  Education
-                </Text>
-                {educationEntries.map((entry, index) => (
-                  <EducationEntry key={index} entry={entry} first={index === 0} />
-                ))}
-              </View>
-            )}
-
-            {projectEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 6}>
-                  Projects
-                </Text>
-                {projectEntries.map((entry, index) => (
-                  <ProjectEntry key={index} entry={entry} first={index === 0} />
-                ))}
-              </View>
-            )}
+            {leftSections.map(section => (
+              <Section key={section.title} {...common} {...section} />
+            ))}
           </View>
           <View style={styles.rightColumn}>
-            {strengthEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
-                  Strengths
-                </Text>
-                {strengthEntries.map((entry, index) => (
-                  <StrengthEntry key={index} entry={entry} index={index} />
-                ))}
-              </View>
-            )}
-
-            {certificationEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
-                  Certifications
-                </Text>
-                {certificationEntries.map((entry, index) => (
-                  <CertificationItem
-                    key={index}
-                    entry={entry}
-                    first={index === 0}
-                  />
-                ))}
-              </View>
-            )}
-
-            {skillEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
-                  Skills
-                </Text>
-                <View style={styles.skills}>
-                  {skillEntries.map((skill, index) => (
-                    <Text key={index} style={styles.skill}>
-                      {skill.label}
-                    </Text>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            {achievementEntries.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle} minPresenceAhead={1.6 * EM * 4}>
-                  Achievements
-                </Text>
-                {achievementEntries.map((entry, index) => (
-                  <AchievementEntry
-                    key={index}
-                    entry={entry}
-                    first={index === 0}
-                  />
-                ))}
-              </View>
-            )}
+            {rightSections.map(section => (
+              <Section key={section.title} {...common} {...section} />
+            ))}
           </View>
         </View>
       </Page>

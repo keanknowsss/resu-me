@@ -77,13 +77,11 @@ const styles = StyleSheet.create({
     width: COLUMN_WIDTH,
     color: ON_COLUMN,
   },
-  /* resume_2.html places these three blocks at fixed heights. A minimum height
-     keeps them there and lets longer content push the next one down. */
+  /* The job title follows the name, however many lines that has. The gap puts it
+     where resume_2.html does, under a name of three. */
   nameBlock: {
     marginTop: NAME_TOP - PAGE_TOP,
-    minHeight: 137 - 56.43 + 4.2,
-    /* Keeps a name of more than three lines clear of the job title. */
-    paddingBottom: 8,
+    paddingBottom: 12.77,
     paddingHorizontal: COLUMN_GUTTER,
   },
   name: {
@@ -92,6 +90,8 @@ const styles = StyleSheet.create({
     lineHeight: 24 / 21.96,
     textTransform: "uppercase",
   },
+  /* resume_2.html places what follows at fixed heights. A minimum height keeps
+     it there and lets longer content push the next block down. */
   professionBlock: {
     minHeight: 165.37 - 137 + 0.6,
     paddingBottom: 8,

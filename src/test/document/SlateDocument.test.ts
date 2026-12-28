@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { sampleResume } from "@/constants/init";
+import { accent } from "@/document/accent";
 import { renderResumePdf } from "@/document/renderResumePdf";
 import { slate } from "@/document/slate";
 import { createBulletedDescription, createDescription } from "@/lib/description";
@@ -85,6 +86,21 @@ describe("Slate document", () => {
       "(09/2025 - 11/2025)",
     ]);
     expect(text).not.toContain("September 2015");
+  });
+
+  it("keeps the job title as close under a short name as under a long one, as Accent does", async () => {
+    const gap = async (middleName: string, template = slate) => {
+      const resume = makeResume({ personalInfo: { middleName } });
+      const items = await extractPdfTextItems(await renderResumePdf(resume, template));
+      const baseline = (text: string) =>
+        items.find(item => item.text.trim() === text)!.baseline;
+
+      return baseline("LOVELACE") - baseline("SOFTWARE ENGINEER");
+    };
+    const reference = await gap("King");
+
+    expect(await gap("")).toBeCloseTo(reference, 1);
+    expect(Math.abs((await gap("", accent)) - reference)).toBeLessThan(0.5);
   });
 
   it("groups Skills by category, with a bold name and none for the uncategorised", async () => {

@@ -10,6 +10,7 @@ export function useUndoToast(notice: Notice | null, undo: () => void) {
     // A leaving toast can still be clicked, and would undo an earlier Action.
     let current = true;
     const id = toast(notice.message, {
+      duration: notice.lasting ? 10_000 : undefined,
       action: notice.undoable && {
         label: "Undo",
         onClick: event => {

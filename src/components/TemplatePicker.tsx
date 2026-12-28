@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { sampleResume } from "@/constants/init";
 import { drawResumePages } from "@/document/drawResumePages";
-import { TEMPLATES, unshownContent, useChooseTemplate } from "@/lib/template";
+import { TEMPLATES, useChooseTemplate } from "@/lib/template";
 import { useResumeContext } from "@/ResumeContext";
 import type { Template } from "@/types";
 
 const PICTURE_WIDTH = 280;
+/* Every picture has the height of the tallest Page, so the choices are the same size. */
+const PICTURE_HEIGHT =
+  PICTURE_WIDTH * Math.max(...TEMPLATES.map(({ pageSize }) => pageSize.height / pageSize.width));
 
-/** The first Page of the user's Resume in one Template. */
+/** The first Page of the Sample resume in one Template, which shows it filled
+ * whatever the user's Resume holds. */
 function TemplatePicture({ template }: { template: Template }) {
-  const { resume } = useResumeContext();
   const ref = useRef<HTMLSpanElement>(null);
   const [status, setStatus] = useState("Drawing…");
-  const { width, height } = template.pageSize;
 
   useEffect(() => {
     let cancelled = false;
@@ -19,7 +22,7 @@ function TemplatePicture({ template }: { template: Template }) {
     void (async () => {
       try {
         const pages = await drawResumePages(
-          resume,
+          sampleResume,
           template,
           { width: PICTURE_WIDTH, height: Infinity },
           () => cancelled
@@ -36,13 +39,13 @@ function TemplatePicture({ template }: { template: Template }) {
     return () => {
       cancelled = true;
     };
-  }, [resume, template]);
+  }, [template]);
 
   // Hidden from screen readers, which would read it as part of the choice's name.
   return (
     <span
       className="template-picture"
-      style={{ width: PICTURE_WIDTH, aspectRatio: `${width} / ${height}` }}
+      style={{ width: PICTURE_WIDTH, height: PICTURE_HEIGHT }}
       aria-hidden
     >
       <span ref={ref} />
@@ -52,7 +55,7 @@ function TemplatePicture({ template }: { template: Template }) {
 }
 
 function TemplatePicker() {
-  const { resume, template: current, templateChosen } = useResumeContext();
+  const { template: current, templateChosen } = useResumeContext();
   const chooseTemplate = useChooseTemplate();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -80,7 +83,6 @@ function TemplatePicker() {
       <ul className="template-list">
         {TEMPLATES.map(template => {
           const isCurrent = templateChosen && template.id === current.id;
-          const unshown = unshownContent(resume, template);
 
           return (
             <li key={template.id}>
@@ -99,14 +101,6 @@ function TemplatePicker() {
                     </span>
                   ) : null}
                 </span>
-                {unshown.length > 0 ? (
-                  <>
-                    {/* Parts the message from the name when both are read. */}{" "}
-                    <span className="template-unshown">
-                      Not shown in this Template: {unshown.join(", ")}
-                    </span>
-                  </>
-                ) : null}
               </button>
             </li>
           );

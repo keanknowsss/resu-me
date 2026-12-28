@@ -59,9 +59,10 @@ use as `template`.
   nothing while the picker is open. Personal Information opens if the Template lacks the open Form.
 - The Menu lists only the Template's Sections. Forms ask `useTemplateFields` in `src/lib/template.ts`
   whether to show a field.
-- The picker names the filled content a Template doesn't show (`unshownContent`, same file), except
-  for the Sample resume. Section names are `SECTION_NAMES` there. A field that one Template uses and
-  another leaves out needs a name in `FIELD_NAMES`.
+- The picker always draws the Sample resume. After a change of Template, a toast names what it newly
+  hides (`unshownContent`, same file), except for content still as in the Sample resume. Section
+  names are `SECTION_NAMES` there. A field that one Template uses and another leaves out needs a name
+  in `FIELD_NAMES`.
 - `renderResumePdf.tsx` turns a Resume and a Template into PDF bytes. `drawResumePages.ts` draws them
   to canvas Pages for the Preview and the picker's pictures, and `downloadResumePdf.ts` downloads them
   as the Export (ADR 0002). All use the Template's Page size.

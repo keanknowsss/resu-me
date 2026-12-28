@@ -16,7 +16,7 @@ Template must not type anything again or lose anything (#55).
 - Each Template is **one declaration**: its id, name, Page size, the Sections and fields it uses, and
   its react-pdf document. The Menu, Forms, Preview, Export and Template picker read from it.
 - Changing the Template changes only which declaration is in use. Nothing is converted. Content the
-  Template does not use stays saved, and the Template picker names it before the change.
+  Template does not use stays saved, and a toast names it after the change.
 - Work experience, Education and Project entries share one formatted **Description** (bold, italic and
   bullets), edited with Tiptap and saved as structured data that each Template draws in its own style.
 
@@ -35,7 +35,9 @@ Template must not type anything again or lose anything (#55).
 
 - A Template that uses existing fields needs a declaration and a document. A new field is added once,
   to the Resume, its Form and Autosave, and any Template can then use it.
-- An Export can leave out content the user typed. The Template picker's message is the safeguard.
+- An Export can leave out content the user typed. The toast after the change is the safeguard. It is
+  easier to miss than the message the Template picker first had, which made the choices harder to
+  compare. It leaves out the Sample resume's content.
 - Resumes saved with Responsibilities and Highlights must be converted to a Description on load.
 - Changing the Template clears the Undo history, so a Clear cannot be undone after it.
 - Tiptap adds to the download, so it is loaded only when a Form needs it.

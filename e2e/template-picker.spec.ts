@@ -4,14 +4,14 @@ import {
   boxOf,
   changeTemplateButton,
   confirmClear,
-  fillProjectEntry,
   fillStrengthEntry,
   templateChoice,
   templatePicker,
   undoButton,
   waitForPreview,
 } from "./helpers";
-import { testPersonalInfo, testProjects, testStrengths } from "./test-resume";
+import type { TemplateName } from "./helpers";
+import { testPersonalInfo, testStrengths } from "./test-resume";
 
 async function overlap(one: Locator, other: Locator) {
   const [a, b] = [await boxOf(one), await boxOf(other)];
@@ -94,32 +94,56 @@ test.describe("Template picker", () => {
     await expect(firstName).toHaveValue("Draft");
   });
 
-  test("names the filled content a Template doesn't show", async ({
-    page,
-  }) => {
+  test("shows filled pictures of one size, even of a cleared Resume", async ({ page }) => {
     await confirmClear(page);
-    await page.getByRole("button", { name: "Projects" }).click();
-    await page.getByRole("button", { name: "Add Project" }).click();
-    await fillProjectEntry(page, 0, testProjects[0]);
+    await changeTemplateButton(page).click();
+    const boxes = [];
+
+    for (const name of ["Classic", "Slate", "Accent"] as const) {
+      const choice = templateChoice(page, name);
+      const picture = choice.locator("canvas");
+      await expect(picture).toBeVisible({ timeout: 15_000 });
+      expect(
+        await picture.evaluate(element => {
+          const canvas = element as HTMLCanvasElement;
+          const { data } = canvas
+            .getContext("2d")!
+            .getImageData(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+
+          return data.some(channel => channel < 128);
+        })
+      ).toBe(true);
+      const { width, height } = await boxOf(choice);
+      boxes.push({ width: Math.round(width), height: Math.round(height) });
+    }
+
+    expect(boxes[1]).toEqual(boxes[0]);
+    expect(boxes[2]).toEqual(boxes[0]);
+  });
+
+  test("says after a change what it hides of the user's own content", async ({ page }) => {
+    const toast = page.getByText(/^Not shown in/);
+    const change = async (name: TemplateName) => {
+      await changeTemplateButton(page).click();
+      await templateChoice(page, name).click();
+      await expect(templatePicker(page)).toBeHidden();
+    };
+
+    // The Sample resume isn't the user's content.
+    await change("Slate");
+    await expect(toast).toHaveCount(0);
+    await change("Classic");
+
+    await confirmClear(page);
     await page.getByRole("button", { name: "Strengths" }).click();
     await page.getByRole("button", { name: "Add Strength" }).click();
     await fillStrengthEntry(page, 0, testStrengths[0]);
-    await changeTemplateButton(page).click();
-    const slate = templateChoice(page, "Slate");
+    await change("Slate");
+    await expect(toast).toHaveText("Not shown in Slate: Strengths. Your content is still saved.");
 
-    await expect(slate).toHaveAccessibleName(
-      "Slate Not shown in this Template: Project Role, Strengths"
-    );
-    await expect(templateChoice(page, "Classic")).toHaveAccessibleName("Classic");
-    // Wraps under its picture, and leaves the pictures level with each other.
-    const picture = await boxOf(slate.locator(".template-picture"));
-    const message = await boxOf(slate.getByText("Not shown in this Template"));
-    const other = await boxOf(
-      templateChoice(page, "Classic").locator(".template-picture")
-    );
-    expect(message.width).toBeLessThanOrEqual(picture.width);
-    expect((await boxOf(slate)).width).toBeLessThan(picture.width + 30);
-    expect(picture.y).toBeCloseTo(other.y, 0);
+    // Accent hides nothing that Slate showed.
+    await change("Accent");
+    await expect(toast).toHaveCount(0);
   });
 
   test("leaves nothing to undo after a change of Template, even a Clear", async ({

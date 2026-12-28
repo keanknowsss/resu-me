@@ -106,10 +106,8 @@ test.describe("Personal Information", () => {
     );
 
     await changeTemplateButton(page).click();
-    await expect(templateChoice(page, "Classic")).toHaveAccessibleName(
-      "Classic Not shown in this Template: Additional Websites"
-    );
     await templateChoice(page, "Classic").click();
+    await expect(page.getByText("Not shown in Classic: Additional Websites.")).toBeVisible();
     await expect(page.getByLabel("Website")).toHaveValue(website);
     await expect(fields).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Add Another Website" })).toHaveCount(0);

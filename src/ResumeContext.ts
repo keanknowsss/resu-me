@@ -7,8 +7,13 @@ export type ResumeSectionUpdate<K extends keyof Resume> =
   | Resume[K]
   | ((current: Resume[K]) => Resume[K]);
 
-/** What the toast says about an Action. */
-export type Notice = { message: string; undoable: boolean };
+/** What the toast says about an Action or a change of Template. */
+export type Notice = {
+  message: string;
+  undoable: boolean;
+  /** Stays while the user goes on editing, for a while longer than most. */
+  lasting?: boolean;
+};
 
 /** Marks an update as a complete Action; without it the update is a keystroke. */
 export type ActionSource = {
@@ -34,7 +39,7 @@ export type ResumeContextType = {
   openPicker: () => void;
   /** Closes the picker. A different Template leaves nothing to undo. Call it
    * through `useChooseTemplate`, which also saves the choice. */
-  chooseTemplate: (template: Template) => void;
+  chooseTemplate: (template: Template, notice?: Notice | null) => void;
   updateSection: UpdateResumeSection;
   clearResume: () => void;
   clearCount: number;
@@ -45,7 +50,8 @@ export type ResumeContextType = {
   commitEdit: (field?: string) => void;
   undo: () => void;
   canUndo: boolean;
-  /** The latest Action's, until a keystroke, an Undo or the picker makes it stale. */
+  /** The latest Action's, until a keystroke, an Undo or the picker makes it stale, or
+   * the latest change of Template's, until an Undo, the picker or another notice. */
   notice: Notice | null;
   /** The id of the field to focus after an Undo, until it has been focused. */
   undoneField: string | null;
@@ -76,6 +82,8 @@ type ResumeState = {
 const hasChanged = (before: Resume, after: Resume) =>
   JSON.stringify(before) !== JSON.stringify(after);
 
+const keepLasting = (notice: Notice | null) => (notice?.lasting ? notice : null);
+
 function record(
   state: ResumeState,
   before: Resume,
@@ -87,7 +95,7 @@ function record(
 
   return {
     ...state,
-    notice: notice ?? null,
+    notice: notice ?? keepLasting(state.notice),
     history: [...state.history, action].slice(-MAX_UNDOABLE_ACTIONS),
   };
 }
@@ -132,7 +140,7 @@ export function useResumeState(
 
         return action
           ? record(next, base.resume, action)
-          : { ...next, edit: base.edit ?? base.resume, notice: null };
+          : { ...next, edit: base.edit ?? base.resume, notice: keepLasting(base.notice) };
       });
     },
     []
@@ -173,12 +181,13 @@ export function useResumeState(
     setState(current => ({ ...current, picking: true, notice: null }));
   }, []);
 
-  const chooseTemplate = useCallback((template: Template) => {
+  const chooseTemplate = useCallback((template: Template, notice: Notice | null = null) => {
     setState(current => ({
       ...current,
       ...(template !== current.template && { template, edit: null, history: [] }),
       form: current.form in template.sections ? current.form : "personalInfo",
       picking: false,
+      notice,
     }));
   }, []);
 

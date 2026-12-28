@@ -5,6 +5,7 @@ import { slate } from "@/document/slate";
 import { descriptionHasText } from "@/lib/description";
 import { isRecord } from "@/lib/utils";
 import { useResumeContext } from "@/ResumeContext";
+import type { Notice } from "@/ResumeContext";
 import type { Description, FormName, Resume, SectionField, Template } from "@/types";
 
 const STORAGE_KEY = "resu-me:template:v1";
@@ -45,32 +46,52 @@ function isFilled(value: unknown): boolean {
 }
 
 // Sorted keys, because a restored Resume has its factories' key order.
-const serialise = (resume: Resume) =>
-  JSON.stringify(resume, (_, value: unknown) =>
+const serialise = (content: unknown) =>
+  JSON.stringify(content, (_, value: unknown) =>
     isRecord(value) ? Object.fromEntries(Object.entries(value).sort()) : value
   );
 
-const serialisedSample = serialise(sampleResume);
+/** Whether any item is filled and not one of the Sample resume's. */
+function hasUsersOwn(items: unknown[], sampleItems: unknown[]) {
+  const samples = new Set(sampleItems.map(serialise));
 
-/** The names of the filled Sections and fields a Template doesn't show. Nothing
- * for the Sample resume, which isn't the user's content. */
+  return items.some(item => isFilled(item) && !samples.has(serialise(item)));
+}
+
+/** The names of the Sections and fields a Template doesn't show, of those the
+ * user has filled themselves. */
 export function unshownContent(resume: Resume, { sections }: Template): string[] {
-  if (serialise(resume) === serialisedSample) return [];
-
   return (Object.keys(SECTION_NAMES) as FormName[]).flatMap(section => {
     const fields: readonly string[] | undefined = sections[section];
+    const [entries, samples] = [resume, sampleResume].map(
+      content => [content[section]].flat() as Array<Record<string, unknown>>
+    );
 
-    if (!fields) return isFilled(resume[section]) ? [SECTION_NAMES[section]] : [];
+    if (!fields) return hasUsersOwn(entries, samples) ? [SECTION_NAMES[section]] : [];
 
-    const entries = ([resume[section]].flat() as unknown[]).filter(isRecord);
     const names: Partial<Record<string, string>> = FIELD_NAMES[section] ?? {};
 
     return Object.entries(names).flatMap(([field, name]) =>
-      !fields.includes(field) && entries.some(entry => isFilled(entry[field]))
+      !fields.includes(field) &&
+      hasUsersOwn(entries.map(entry => entry[field]), samples.map(entry => entry[field]))
         ? [name!]
         : []
     );
   });
+}
+
+/** What a change of Template newly hides of the user's own content, or null. */
+function hiddenNotice(resume: Resume, from: Template, to: Template): Notice | null {
+  const before = unshownContent(resume, from);
+  const hidden = unshownContent(resume, to).filter(name => !before.includes(name));
+
+  if (hidden.length === 0) return null;
+
+  return {
+    message: `Not shown in ${to.name}: ${hidden.join(", ")}. Your content is still saved.`,
+    undoable: false,
+    lasting: true,
+  };
 }
 
 /** The saved choice, or null when there is none that is still a Template. */
@@ -92,13 +113,14 @@ function saveTemplate({ id }: Template) {
   }
 }
 
-/** Returns the way to choose a Template, which also saves the choice. */
+/** Returns the way to choose a Template, which also saves the choice and tells
+ * the user what the change hides. */
 export function useChooseTemplate() {
-  const { chooseTemplate } = useResumeContext();
+  const { resume, template: current, chooseTemplate } = useResumeContext();
 
   return (template: Template) => {
     saveTemplate(template);
-    chooseTemplate(template);
+    chooseTemplate(template, hiddenNotice(resume, current, template));
   };
 }
 

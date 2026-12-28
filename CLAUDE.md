@@ -174,3 +174,5 @@ in `vite.config.ts` and the `tsconfig` files.
 - Before writing or refactoring React code in `src/`, load the `vercel-react-best-practices` skill
   (`.agents/skills/vercel-react-best-practices/`). Skip its Next.js and server-only sections (RSC,
   server actions, route segments): this project is React 19 on Vite.
+- `templates/resume_2.html`, `resume_2.pdf` and `resume_3.html` are the author's real resume, public on
+  purpose. Don't flag it as a privacy problem, and don't replace its content.

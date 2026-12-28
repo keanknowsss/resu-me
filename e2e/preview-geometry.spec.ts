@@ -46,6 +46,32 @@ test.describe("Preview geometry", () => {
     await expect(previewPane(page)).toHaveAttribute("data-page-count", "2");
   });
 
+  test("keeps its width however long a word in a Form is", async ({ page }) => {
+    const paneWidth = () => previewPane(page).evaluate(el => el.clientWidth);
+    const word = "segment".repeat(40);
+
+    await waitForPreview(page);
+    const width = await paneWidth();
+    await page.getByLabel("Summary").fill(word);
+    expect(await paneWidth()).toBe(width);
+
+    await page.getByRole("button", { name: "Skills" }).click();
+    await page.locator("#skill").fill(word);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByRole("button", { name: `Remove ${word}` })).toBeVisible();
+    expect(await paneWidth()).toBe(width);
+
+    await page.getByRole("button", { name: "Projects" }).click();
+    await page.getByRole("button", { name: "Add Another Project" }).click();
+    const description = page.getByRole("textbox", { name: "Description" }).last();
+    await expect(description).toBeVisible();
+    // The date fields make this Form wider than the others.
+    const besideProjects = await paneWidth();
+    await description.fill(word);
+    await expect(description).toHaveText(word);
+    expect(await paneWidth()).toBe(besideProjects);
+  });
+
   test("scales the Page with the pane", async ({ page }) => {
     const pageWidth = () => previewPages(page).first().evaluate(el => el.clientWidth);
 

@@ -97,8 +97,9 @@ function DescriptionEditor({ id, labelId, initialValue, onChange }: DescriptionE
         id,
         "aria-labelledby": labelId,
         "aria-multiline": "true",
+        /* `!`: ProseMirror sets its own wrapping, with which a long word widens the Form. */
         class:
-          "description-editor bg-white border border-gray-700 rounded-md h-30 overflow-y-auto px-3 py-2 text-base md:text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+          "description-editor wrap-anywhere! bg-white border border-gray-700 rounded-md h-30 overflow-y-auto px-3 py-2 text-base md:text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
       },
     },
   }));

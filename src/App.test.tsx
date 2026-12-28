@@ -251,10 +251,8 @@ describe("Autosave", () => {
     renderApp();
     await formOpener(user)("Skills");
 
-    expect(screen.getAllByRole("button", { name: /^Remove / })).toHaveLength(3);
-    expect(screen.getByLabelText("Category")).toHaveValue("");
     expect(
-      within(screen.getAllByRole("list")[1])
+      within(screen.getByRole("group", { name: "No category" }))
         .getAllByRole("listitem")
         .map(chip => chip.textContent)
     ).toEqual(["Welding", "Baking", "Welding"]);
@@ -359,11 +357,75 @@ describe("Autosave", () => {
     renderApp();
     await formOpener(user)("Skills");
 
-    await user.click(screen.getByRole("button", { name: "Remove PHP" }));
-    expect(screen.queryByText("Backend")).not.toBeInTheDocument();
+    const card = (name: string) => within(screen.getByRole("group", { name }));
+
+    await user.click(screen.getByRole("button", { name: "Remove category Backend" }));
+    expect(card("No category").getByText("PHP")).toBeInTheDocument();
+    expect(await screen.findByText("Category removed")).toBeInTheDocument();
+    await user.click(undoButton());
+    expect(card("Backend").getByText("PHP")).toBeInTheDocument();
+
+    await user.type(card("Backend").getByLabelText("Category"), " APIs{Enter}");
+    expect(card("Backend APIs").getByText("PHP")).toBeInTheDocument();
+    await user.click(undoButton());
+    expect(card("Backend").getByText("PHP")).toBeInTheDocument();
+    expect(card("Backend").getByLabelText("Category")).toHaveFocus();
+  });
+
+  const openSlateSkills = async () => {
+    window.localStorage.setItem(TEMPLATE_KEY, "slate");
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ skills: [{ label: "PHP", category: "Backend" }] })
+    );
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Skills");
+
+    return user;
+  };
+  const cards = () =>
+    screen.getAllByRole("group").map(group => group.getAttribute("aria-label"));
+  const skillField = (category: string) =>
+    within(screen.getByRole("group", { name: category })).getByLabelText("Skill");
+
+  it("leaves no second card when the rename of a category is undone", async () => {
+    const user = await openSlateSkills();
+    await user.type(skillField("Backend"), "Go{Enter}");
+    await user.type(screen.getByLabelText("Category"), " APIs{Enter}");
+    expect(cards()).toEqual(["Backend APIs", "No category"]);
+
     await user.click(undoButton());
 
-    expect(screen.getByText("Backend")).toBeInTheDocument();
+    expect(cards()).toEqual(["Backend", "No category"]);
+    await user.type(screen.getByLabelText("New category"), "Backend APIs{Enter}");
+    expect(cards()).toEqual(["Backend", "Backend APIs", "No category"]);
+    const ids = [...document.querySelectorAll("input")].map(input => input.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("focuses a new category's Skill field when an Undo reopens the Form", async () => {
+    const user = await openSlateSkills();
+    await user.type(screen.getByLabelText("New category"), "Mobile{Enter}");
+    await user.keyboard("Dart{Enter}Kotlin{Enter}");
+    await formOpener(user)("Educational Background");
+
+    await user.click(undoButton());
+
+    expect(cards()).toEqual(["Backend", "Mobile", "No category"]);
+    expect(skillField("Mobile")).toHaveFocus();
+  });
+
+  it("says what a change of Template hides, and goes on saying it while the user types", async () => {
+    const user = await openSlateSkills();
+    await user.click(screen.getByRole("button", { name: "Change Template" }));
+    await user.click(screen.getByRole("button", { name: "Classic" }));
+    const message = "Not shown in Classic: Skill categories. Your content is still saved.";
+    expect(await screen.findByText(message)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Skill"), "Go{Tab}");
+
+    expect(screen.getByText(message).closest("li")).toHaveAttribute("data-removed", "false");
   });
 
   const openSaved = async (saved: object, form: string) => {
@@ -688,16 +750,17 @@ describe("Clear", () => {
     expect(screen.queryByLabelText("Language")).not.toBeInTheDocument();
   });
 
-  it("discards a half-typed Category", async () => {
+  it("discards a new category without Skills", async () => {
     window.localStorage.setItem(TEMPLATE_KEY, "slate");
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole("button", { name: "Skills" }));
-    await user.type(screen.getByLabelText("Category"), "Back");
+    await user.type(screen.getByLabelText("New category"), "Mobile{Enter}");
+    expect(screen.getByRole("group", { name: "Mobile" })).toBeInTheDocument();
 
     await confirmClear(user);
 
-    expect(screen.getByLabelText("Category")).toHaveValue("");
+    expect(screen.queryByRole("group", { name: "Mobile" })).not.toBeInTheDocument();
   });
 
   it("is still blank after a remount, not the Sample resume", async () => {

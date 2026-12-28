@@ -14,6 +14,19 @@ export function visibleSkills(skills: Skills): Skills {
     .filter(skill => skill.label);
 }
 
+/** Returns a check for whether a Skill is in a category, "" being none. */
+export const isInCategory = (category: string) => (skill: Skill) =>
+  skill.category.trim() === category;
+
+/** Each category in use, in the order it was first used. */
+export const skillCategories = (skills: Skills): string[] => [
+  ...new Set(skills.map(skill => skill.category.trim()).filter(Boolean)),
+];
+
+/** The category with this name, however it is capitalised. */
+export const findCategory = (categories: string[], name: string) =>
+  categories.find(category => category.toLowerCase() === name.toLowerCase());
+
 /**
  * The visible Skills' labels by category, in the order each category was first
  * used. The uncategorised group, "", comes first.

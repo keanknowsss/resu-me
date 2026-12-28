@@ -58,19 +58,19 @@ test.describe("Skills", () => {
     await expectPreviewToChange(page, revision);
   });
 
-  test("removes every Skill chip and redraws the Preview", async ({ page }) => {
+  test("removes a Skill chip and redraws the Preview", async ({ page }) => {
     await waitForPreview(page);
-    const revision = await previewRevision(page);
-    const remove = page.getByRole("button", { name: /^Remove / });
-
-    await expect(remove).toHaveCount(sampleResume.skills.length);
-
-    for (let count = await remove.count(); count > 0; count = await remove.count()) {
-      await remove.first().click();
-      await expect.poll(() => remove.count()).toBeLessThan(count);
+    const input = page.getByLabel("Skill");
+    for (const { label } of testSkills.slice(0, 2)) {
+      await input.fill(label);
+      await input.press("Enter");
     }
+    const revision = await previewRevision(page);
 
-    await expect(remove).toHaveCount(0);
+    await page.getByRole("button", { name: `Remove ${testSkills[0].label}` }).click();
+
+    await expect(page.getByText(testSkills[0].label, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(testSkills[1].label, { exact: true })).toBeVisible();
     await expectPreviewToChange(page, revision);
   });
 
@@ -78,29 +78,31 @@ test.describe("Skills", () => {
     page,
   }) => {
     const { label, category } = testSkills[0];
-    const skill = page.getByLabel("Skill");
-    const categoryField = page.getByLabel("Category");
-    const chip = page.getByRole("listitem").filter({ hasText: label });
+    const newCategory = page.getByLabel("New category");
+    const card = page.getByRole("group", { name: category });
+    const chip = card.getByRole("listitem").filter({ hasText: label });
 
-    await expect(categoryField).toHaveCount(0);
+    await expect(newCategory).toHaveCount(0);
     await changeTemplateButton(page).click();
     await templateChoice(page, "Slate").click();
 
-    await categoryField.fill(category);
-    await skill.fill(label);
-    await skill.press("Enter");
-    await expect(chip).toContainText(category);
-    await expect(categoryField).toHaveValue(category);
+    await newCategory.fill(category);
+    await newCategory.press("Enter");
+    await expect(card.getByLabel("Skill")).toBeFocused();
+    await page.keyboard.type(label);
+    await page.keyboard.press("Enter");
+    await expect(chip).toBeVisible();
 
     await undoButton(page).click();
     await expect(chip).toHaveCount(0);
-    await skill.fill(label);
-    await skill.press("Enter");
+    await expect(card.getByLabel("Skill")).toBeFocused();
+    await page.keyboard.type(label);
+    await page.keyboard.press("Enter");
 
     await page.reload();
     await waitForPreview(page);
     await page.getByRole("button", { name: "Skills" }).click();
-    await expect(chip).toContainText(category);
+    await expect(chip).toBeVisible();
 
     const { text } = await extractPdfText(await exportPdfBytes(page));
     expect(text).toContain(`${category} ${label}`);

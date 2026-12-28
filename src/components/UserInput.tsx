@@ -42,7 +42,8 @@ function UserInput({ id, name, label, type = "text", value, onChange, onKeyDown,
         <Textarea
           id={id}
           name={name}
-          className={`bg-white border-gray-700 h-30 resize-none ${className || ""}`}
+          /* Sized by its content, a long word would widen the Form. */
+          className={`bg-white border-gray-700 h-30 resize-none field-sizing-fixed ${className || ""}`}
           rows={10}
           maxLength={maxLength}
           placeholder={`Enter ${label} here`}

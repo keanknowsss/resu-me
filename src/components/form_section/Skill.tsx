@@ -77,7 +77,7 @@ function SkillChips({ skills, category, onRemove }: SkillChipsProps) {
           key={index}
           className="flex items-center gap-2 rounded-full border border-gray-700 bg-white py-1 ps-3 pe-2 text-sm"
         >
-          <span>{label}</span>
+          <span className="wrap-anywhere">{label}</span>
           <Button
             type="button"
             variant="ghost"

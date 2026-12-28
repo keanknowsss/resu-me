@@ -466,6 +466,55 @@ describe("Slate document", () => {
     expect(items.map(item => item.text).join("").replace(/\s/g, "").split(url)).toHaveLength(9);
   });
 
+  // The breaks a browser makes in resume_2.html. They need our patch of
+  // @react-pdf/textkit: without it, lines are squeezed to hold one more word.
+  it("wraps lines where the reference does", async () => {
+    const items = await readItems({
+      workExperience: [
+        {
+          employer: "Eternal Plans Inc.",
+          location: "Pasig, Metro Manila, Philippines",
+          description: createBulletedDescription([
+            "Implement Stripe Connect seller onboarding and buyer payment workflows, including payment method management, checkout processing, and failed-payment handling.",
+            "Implemented user authentication, content management, and database-driven functionality.",
+          ]),
+        },
+      ],
+      skills: ["PHP", "Laravel", "Node.js", "Express.js", "REST API Development"].map(label => ({
+        label,
+      })),
+    });
+    const lines = items.map(item => item.text.trim());
+
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        "Eternal Plans Inc., Pasig, Metro",
+        "Manila, Philippines",
+        "Implement Stripe Connect seller onboarding and buyer payment",
+        "workflows, including payment method management, checkout processing,",
+        "and failed-payment handling.",
+        "Implemented user authentication, content management, and database-",
+        "driven functionality.",
+        // The kerning in "PHP" makes it an item of its own.
+        ", Laravel, Node.js, Express.js,",
+        "REST API Development",
+      ])
+    );
+  });
+
+  it("doesn't end the Summary with a line of one word", async () => {
+    const lastLine = async (summary: string) => {
+      const items = await readItems({ personalInfo: { summary } });
+
+      return items.filter(item => item.left > COLUMN).at(-1)!.text.trim();
+    };
+    const line = "Experienced in complex business workflows, third-party integrations,";
+
+    expect(await lastLine(`${line} automated testing`)).toBe("automated testing");
+    expect(await lastLine(`${line} testing.`)).toBe("integrations, testing.");
+    expect(await lastLine("Tester.")).toBe("Tester.");
+  });
+
   it("shows the end date of an Entry that has no start date", async () => {
     const { text } = await readPdf(
       makeResume({

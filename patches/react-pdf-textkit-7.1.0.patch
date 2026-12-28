@@ -1,0 +1,68 @@
+diff --git a/node_modules/@react-pdf/textkit/lib/textkit.js b/node_modules/@react-pdf/textkit/lib/textkit.js
+index ff7c1e2..2e5ff89 100644
+--- a/node_modules/@react-pdf/textkit/lib/textkit.js
++++ b/node_modules/@react-pdf/textkit/lib/textkit.js
+@@ -2805,6 +2805,52 @@ const getNodes = (attributedString, { align }, options) => {
+ const getAttributes = (attributedString) => {
+     return attributedString.runs?.[0]?.attributes || {};
+ };
++/**
++ * RESU.ME patch: fills each line with the words that fit, as a browser does. Knuth & Plass
++ * may choose a line that is too long, which is then drawn with its letters squeezed.
++ *
++ * @param nodes - Knuth & Plass nodes
++ * @param availableWidths - Available widths
++ * @param keepLastWords - Whether to avoid a last line of one word
++ * @returns The nodes to break at
++ */
++const firstFit = (nodes, availableWidths, keepLastWords) => {
++    const breaks = [];
++    let width = 0;
++    // The last place this line can break, and the width up to it.
++    let last = null;
++    let lastWidth = 0;
++    // The last two spaces.
++    let spaces = [];
++    // Leaves out the mandatory final glue and penalty.
++    for (let i = 0; i < nodes.length - 2; i += 1) {
++        const node = nodes[i];
++        if (node.type === 'penalty') {
++            last = i;
++            lastWidth = width;
++            continue;
++        }
++        width += node.width;
++        if (node.type === 'glue') {
++            last = i;
++            lastWidth = width;
++            spaces = [spaces.at(-1), i];
++            continue;
++        }
++        const limit = availableWidths[Math.min(breaks.length, availableWidths.length - 1)];
++        // The margin is for rounding.
++        if (width > limit + 0.01 && last !== null) {
++            breaks.push(last);
++            width -= lastWidth;
++            last = null;
++        }
++    }
++    const [previous, final] = spaces;
++    if (keepLastWords && breaks.length > 0 && breaks.at(-1) === final && previous > (breaks.at(-2) ?? 0)) {
++        breaks[breaks.length - 1] = previous;
++    }
++    return breaks;
++};
+ /**
+  * Performs Knuth & Plass line breaking algorithm
+  * Fallbacks to best fit algorithm if latter not successful
+@@ -2821,6 +2867,10 @@ const linebreaker = (options) => {
+         let tolerance = options.tolerance || 4;
+         const attributes = getAttributes(attributedString);
+         const nodes = getNodes(attributedString, attributes, options);
++        const { firstFit: fit, keepLastWords } = options.hyphenationCallback ?? {};
++        if (fit) {
++            return breakLines(attributedString, nodes, firstFit(nodes, availableWidths, keepLastWords));
++        }
+         let breaks = linebreak(nodes, availableWidths, tolerance);
+         // Try again with a higher tolerance if the line breaking failed.
+         while (breaks.length === 0 && tolerance < TOLERANCE_LIMIT) {

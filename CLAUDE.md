@@ -76,6 +76,10 @@ use as `template`.
   Slate, space Sections from above.
 - react-pdf loses lines when a node with `wrap={false}` is taller than a Page, and when it splits a
   View holding a Text with a `minHeight`. Slate lets only an Entry that may not fit wrap.
+- react-pdf squeezes the letters of a line to hold one more word. `patches/` changes
+  `@react-pdf/textkit` to wrap as a browser does, for a Text whose `hyphenationCallback` is from
+  `wrapLines` in `SlateDocument.tsx`. `npm install` applies the patch, and fails if it no longer
+  fits. Then redo it for the new version. Classic doesn't use it.
 
 **Adding a Template** needs no change to the Menu, Forms, Preview, Export or picker:
 

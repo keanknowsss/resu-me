@@ -27,7 +27,8 @@ test and still fail in a real browser.
   height at two window sizes, and the absence of horizontal overflow. There are no screenshot or
   pixel baselines.
 - Do **not** add a seeding seam. Every asserted value is typed through the Form first, using
-  suite-owned Test resume data. The Sample resume is never edited or asserted.
+  suite-owned Test resume data. The Sample resume's content is never edited or asserted.
+  A test may count, remove or clear its Entries, to work beside them or start from none.
   One exception: a test that an older save still loads may put that save in `localStorage` before
   the app opens, because the Forms can no longer produce it (#55).
 - Open each spec's page through one shared fixture that aborts external font requests and navigates

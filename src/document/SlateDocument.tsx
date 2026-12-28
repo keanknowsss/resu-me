@@ -286,7 +286,7 @@ export type SlateStyles = Partial<Record<ReplaceableStyle | "rule", Styles[strin
  */
 const wrapLines = (length: number, { keepLastWords = false } = {}) => {
   const parts = new RegExp(`[^@./_-]{1,${length}}[@./_-]*|[@./_-]+`, "g");
-  const afterHyphens = /(?<=\p{L}-)(?=\p{L})/u;
+  const afterHyphens = /(?<=[\p{L}\p{N}]-)(?=\p{L})/u;
 
   return Object.assign(
     (word: string | null) => {

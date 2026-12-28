@@ -502,6 +502,36 @@ describe("Slate document", () => {
     );
   });
 
+  it("keeps punctuation with the bold word it follows", async () => {
+    // Each start puts the end of the bold word at another place on the line.
+    for (let letters = 1; letters <= 24; letters += 1) {
+      const items = await readItems({
+        projects: [
+          {
+            description: {
+              type: "doc",
+              content: [
+                {
+                  type: "paragraph",
+                  content: [
+                    textRun(`${"n".repeat(letters)} built the whole reporting service for our team with (`),
+                    textRun("PostgreSQL", "bold"),
+                    textRun("), and others"),
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      });
+      const main = items.filter(item => item.left > COLUMN);
+      const bold = main.find(item => item.text.includes("PostgreSQL"))!;
+      const line = main.filter(item => item.baseline === bold.baseline).map(item => item.text);
+
+      expect(line.join("")).toMatch(/\(\s*PostgreSQL\s*\),/);
+    }
+  });
+
   it("doesn't end the Summary with a line of one word", async () => {
     const lastLine = async (summary: string) => {
       const items = await readItems({ personalInfo: { summary } });
@@ -512,6 +542,7 @@ describe("Slate document", () => {
 
     expect(await lastLine(`${line} automated testing`)).toBe("automated testing");
     expect(await lastLine(`${line} testing.`)).toBe("integrations, testing.");
+    expect(await lastLine(`${line} testing. `)).toBe("integrations, testing.");
     expect(await lastLine("Tester.")).toBe("Tester.");
   });
 

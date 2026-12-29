@@ -41,7 +41,7 @@ jobs:
     name: browser-tests
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7

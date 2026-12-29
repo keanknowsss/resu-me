@@ -25,18 +25,29 @@ npm run preview  # serve the production build
 
 ## Architecture
 
-**Layout.** `src/App.tsx` renders the Menu and the open Form (35% width) beside the Preview (65%).
-`ChangeTemplateButton.tsx`, `SavedIndicator.tsx` and `ExportBar.tsx` (Undo, Clear, Export) float over
-the Preview. The shell's layout is in `src/assets/App.css`, not Tailwind utilities. `TemplatePicker.tsx`
-takes the place of all this while `picking` is true. The rest is then hidden, not unmounted, so
-Forms keep their local state.
+**Layout.** `src/App.tsx` renders one top bar (Undo, Clear, Saved over the Form; Change Template,
+Export PDF over the Preview) above the Menu, the open Form and the Preview. `useLayout` in
+`src/lib/layout.ts` says which of three layouts fits:
+
+- wide (from 1024px): all three side by side
+- tablet: the Menu stays, and the Form and Preview take turns (`ViewSwitch.tsx`)
+- phone (under 640px): Form or Preview, the Menu as a list to open, and Export PDF at the bottom
+
+Components that move between layouts are rendered in one place or the other, never twice, so state
+that must outlast a move lives in `App` (`useExport` in `src/lib/export.ts`). An "Export failed"
+message takes its own row below 1024px, and on a phone the toasts sit above it. The shell's
+layout is in `src/assets/App.css`, with the same two widths in its media queries. What takes turns is
+hidden with `visibility`, which keeps its scroll position. `TemplatePicker.tsx` takes the place of
+all this while `picking` is true. The rest is then hidden, not unmounted, so Forms keep their local
+state.
 
 **State.** `useResumeState` in `src/ResumeContext.ts` owns the Resume; Forms use `useResumeContext()`.
 
 - `updateSection(section, valueOrUpdater, action?)`: without `action` it is a keystroke, and
   `commitEdit`, called on blur, records it as an Action. With `action` it is recorded at once.
 - `undo()` covers the last five Actions, in memory only. It also reopens the Action's Form and
-  focuses its field.
+  Entry, and focuses its field. `undoCount` rises with each one, and on it `App` goes back to Edit and
+  closes the phone's Menu.
 - An Action can carry a `notice`, which `src/lib/undo.ts` shows as a toast. The same file binds
   Ctrl/Cmd+Z, except in text fields and the Description editor, which have their own undo.
 - `clearResume()` bumps `clearCount`, which keys the open Form so it remounts and drops local state.
@@ -44,8 +55,19 @@ Forms keep their local state.
   Sample resume when there is no save.
 
 **Named Forms.** The open Form is a `FormName`: a key of the Resume, such as `workExperience`. It
-starts at `personalInfo`. An Action keeps the name of its Form. `Sidebar.tsx` maps each name to its
-Menu button, and `FormSection.tsx` to its component.
+starts at `personalInfo`. An Action keeps the name of its Form. `src/lib/menuIcons.ts` gives each name its
+Menu icon, and `FormSection.tsx` its component.
+
+**Folding Entries.** Work Experience, Education and Projects show one Entry open (`openEntries`, the
+first until one is chosen; neither saved nor undoable). A folded Entry's fields are not mounted, so an
+Undo has to open it before it can focus one. `ActionSource.entry` names the Entry to open when it
+isn't the one open now, as after a removal. `EntryCard.tsx` draws both states and names each
+"Remove"; `EntryDates.tsx` is the three Sections' dates.
+
+**Dates.** An End Date before its Start Date is kept in the Resume and left out of the resume.
+`isEndDateWrong` and `shownEndDate` in `src/lib/date.ts` are the only rule: `formatRange` applies it,
+and a Template that reads an End Date some other way must call `shownEndDate` where the Entry may also
+have a Start Date, as Slate's Education does.
 
 **Templates.** Each Template is one declaration of the `Template` type in `src/types/index.ts`: id,
 name, Page size in points, the Sections (in Menu order) and fields it uses, and its document (ADR
@@ -113,8 +135,11 @@ use as `template`.
 - `loadResume` in `src/lib/autosave.ts`, `clearResume`, `ENTRY_KINDS` in `src/lib/entries.ts`, and
   `SECTION_NAMES` in `src/lib/template.ts`
 - the Form (`useEntries` handles adding, editing and removing Entries, and `useTemplateFields` hides fields),
-  `FormSection.tsx` and `Sidebar.tsx`
+  `FormSection.tsx` and `menuIcons.ts`
 - tests: `src/test/factories.ts`, the Form, the PDF text (`src/test/document/`) and `e2e/`
+
+**Moving a Skill.** A Skill's name opens `SkillChips.tsx`'s menu. Earlier and later count within the
+Skills shown together; `src/lib/skills.ts` has the moves. Each is one Action.
 
 **Skill categories.** Only a Skill's `category` is saved. `Skill.tsx` keeps a category without Skills
 in local state, and draws one card per category for a Template that uses them.
@@ -139,8 +164,10 @@ import would put it in the main bundle.
 
 ## Styling
 
-- Tailwind v4 has no `tailwind.config.js`; the theme is in `src/assets/App.css` and
-  the root font in `src/assets/index.css`.
+- Tailwind v4 has no `tailwind.config.js`; the theme, with the app's colors, is in
+  `src/assets/App.css` and the root font (Commissioner, from Google Fonts) in `src/assets/index.css`.
+- Buttons take a variant from `src/components/ui/button-variants.tsx`. Below 1024px, controls are at
+  least 44px tall.
 - Template documents are styled with react-pdf style objects in points, not Tailwind. The fonts in
   `src/assets/fonts/` are Rubik for Classic (licence `OFL.txt`) and Istok Web for Slate and Accent
   (`OFL-IstokWeb.txt`).

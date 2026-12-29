@@ -64,11 +64,13 @@ _Avoid_: revert, rollback
 ### Editing
 
 **Form**:
-The editing surface for one section, shown in the left pane.
+The editing surface for one section, shown beside the Menu, or by turns with the Preview on a narrow
+window.
 _Avoid_: panel, editor, tab
 
 **Menu**:
-The column of Section buttons beside the Form, used to choose which Section's Form is shown.
+The column of Section buttons beside the Form (on a phone, a list that opens over it), used to choose
+which Section's Form is shown.
 _Avoid_: sidebar, nav, tab bar
 
 **Entry**:

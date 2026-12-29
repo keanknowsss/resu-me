@@ -1,6 +1,6 @@
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
+import AddButton from "../AddButton";
 import { useEntries } from "@/lib/entries";
 import { createLanguageEntry } from "@/lib/language";
 import { useTemplateFields } from "@/lib/template";
@@ -24,15 +24,14 @@ const Language = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Languages
-      </h1>
+      <h1>Languages</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {languages.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Language ${index + 1}`}
+            heading={`Language ${index + 1}`}
+            name={entry.name}
             onRemove={() => removeEntry(index)}
           >
             {shows("name") && (
@@ -57,9 +56,9 @@ const Language = () => {
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {languages.length === 0 ? "Add Language" : "Add Another Language"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

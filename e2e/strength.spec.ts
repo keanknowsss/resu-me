@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   expectPreviewToChange,
   fillStrengthEntry,
   previewRevision,
@@ -9,7 +10,7 @@ import { testStrengths } from "./test-resume";
 
 test.describe("Strengths", () => {
   test.beforeEach(async ({ page }) => {
-    await page.getByRole("button", { name: "Strengths" }).click();
+    await menuButton(page, "Strengths").click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Strengths" })
     ).toBeVisible();

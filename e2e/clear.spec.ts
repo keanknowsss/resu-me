@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   blankPages,
   confirmClear,
   fillPersonalInfo,
@@ -13,17 +14,17 @@ async function expectBlankForms(page: Page) {
     await expect(page.getByLabel(label)).toHaveValue("");
   }
 
-  await page.getByRole("button", { name: "Skills" }).click();
+  await menuButton(page, "Skills").click();
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
 }
 
 test.describe("Clear", () => {
   test.beforeEach(async ({ page }) => {
     await fillPersonalInfo(page, testPersonalInfo);
-    await page.getByRole("button", { name: "Skills" }).click();
+    await menuButton(page, "Skills").click();
     await page.getByLabel("Skill").fill(testSkills[0].label);
     await page.getByLabel("Skill").press("Enter");
-    await page.getByRole("button", { name: "Personal Information" }).click();
+    await menuButton(page, "Personal Information").click();
   });
 
   test("empties the Forms and the Preview, and stays blank after a reload", async ({

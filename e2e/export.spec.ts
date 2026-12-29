@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   exportPdfBytes,
   fillPersonalInfo,
   fillWorkExperienceEntry,
@@ -21,27 +22,24 @@ async function exportResume(page: Page) {
 }
 
 test.describe("Export", () => {
-  test("floats the bar over the Preview without causing horizontal overflow", async ({
+  test("keeps Export PDF above the Preview without causing horizontal overflow", async ({
     page,
   }) => {
     await waitForPreview(page);
 
-    const bar = page.getByRole("toolbar", { name: "Resume actions" });
-    await expect(bar).toBeVisible();
+    const button = page.getByRole("button", { name: "Export PDF" });
+    await expect(button).toBeVisible();
 
-    const barBox = await bar.boundingBox();
+    const buttonBox = await button.boundingBox();
     const previewBox = await previewPane(page).boundingBox();
 
-    if (!barBox || !previewBox) throw new Error("The floating bar was not laid out.");
+    if (!buttonBox || !previewBox) throw new Error("The top bar was not laid out.");
 
-    expect(barBox.x).toBeGreaterThanOrEqual(previewBox.x);
-    expect(barBox.x + barBox.width).toBeLessThanOrEqual(
+    expect(buttonBox.x).toBeGreaterThanOrEqual(previewBox.x);
+    expect(buttonBox.x + buttonBox.width).toBeLessThanOrEqual(
       previewBox.x + previewBox.width
     );
-    expect(barBox.y).toBeGreaterThanOrEqual(previewBox.y);
-    expect(barBox.y + barBox.height).toBeLessThanOrEqual(
-      previewBox.y + previewBox.height
-    );
+    expect(buttonBox.y + buttonBox.height).toBeLessThanOrEqual(previewBox.y);
 
     for (const viewport of [
       { width: 1440, height: 900 },
@@ -95,7 +93,7 @@ test.describe("Export", () => {
     await waitForPreview(page);
     await fillPersonalInfo(page, testPersonalInfo);
 
-    await page.getByRole("button", { name: "Work Experience" }).click();
+    await menuButton(page, "Work Experience").click();
     await fillWorkExperienceEntry(page, 0, entry);
 
     const { text } = await extractPdfText(await exportPdfBytes(page));

@@ -1,9 +1,10 @@
 import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import EntryDates from "../EntryDates";
+import AddButton from "../AddButton";
 import { createWorkExperienceEntry } from "@/lib/experience";
+import { yearsText } from "@/lib/date";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
@@ -15,6 +16,7 @@ const WorkExperience = () => {
     updateEntry,
     addEntry,
     removeEntry,
+    folding,
   } = useEntries("workExperience", createWorkExperienceEntry);
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
@@ -30,13 +32,15 @@ const WorkExperience = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">Work Experience</h1>
+      <h1>Work Experience</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {workExperience.map((exp, index) => (
           <EntryCard
             key={index}
-            title={`Work Experience ${index + 1}`}
+            heading={`Work Experience ${index + 1}`}
+            name={shows("jobTitle") ? exp.jobTitle : ""}
+            folding={{ ...folding(index), details: [shows("employer") ? exp.employer.trim() : "", yearsText(exp)] }}
             onRemove={() => removeEntry(index)}
           >
             {shows("jobTitle") && (
@@ -57,47 +61,25 @@ const WorkExperience = () => {
                 onChange={(e) => updateEntry(index, "employer", e.target.value)}
               />
             )}
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-4">
-                {shows("startDate") && (
-                  <UserInput
-                    id={`start-date-${index}`}
-                    name="startDate"
-                    label="Start Date"
-                    type="date"
-                    value={exp.startDate}
-                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-                {shows("endDate") && !exp.isCurrent && (
-                  <UserInput
-                    id={`end-date-${index}`}
-                    name="endDate"
-                    label="End Date"
-                    type="date"
-                    value={exp.endDate}
-                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-              </div>
-              {shows("isCurrent") && (
-                <div className="flex items-center gap-2">
-                  <input
-                    id={`is-current-${index}`}
-                    name="isCurrent"
-                    type="checkbox"
-                    className="size-4 cursor-pointer accent-gray-700"
-                    checked={exp.isCurrent}
-                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                  />
-                  <Label htmlFor={`is-current-${index}`} className="cursor-pointer">
-                    I currently work here
-                  </Label>
-                </div>
-              )}
-            </div>
+            {shows("location") && (
+              <UserInput
+                id={`work-location-${index}`}
+                name="location"
+                label="Location"
+                value={exp.location}
+                onChange={(e) => updateEntry(index, "location", e.target.value)}
+              />
+            )}
+            <EntryDates
+              startId={`start-date-${index}`}
+              endId={`end-date-${index}`}
+              currentId={`is-current-${index}`}
+              currentLabel="I currently work here"
+              entry={exp}
+              shows={shows}
+              onChange={(field, value) => updateEntry(index, field, value)}
+              onCurrentChange={isCurrent => handleCurrentChange(index, isCurrent)}
+            />
             {shows("description") && (
               <DescriptionInput
                 id={`work-experience-description-${index}`}
@@ -108,11 +90,11 @@ const WorkExperience = () => {
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {workExperience.length === 0
             ? "Add Work Experience"
             : "Add Another Work Experience"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   changeTemplateButton,
   expectPreviewToChange,
   exportPdfBytes,
@@ -26,11 +27,11 @@ test.describe("Languages", () => {
     const [first, second] = testLanguages;
     const names = page.getByLabel("Language", { exact: true });
     const proficiencies = page.getByLabel("Proficiency");
-    const remove = page.getByRole("button", { name: "Remove", exact: true });
+    const remove = page.getByRole("button", { name: /^Remove / });
 
     await changeTemplateButton(page).click();
     await templateChoice(page, "Slate").click();
-    await page.getByRole("button", { name: "Languages" }).click();
+    await menuButton(page, "Languages").click();
     await waitForPreview(page);
 
     // From none, so that the Sample resume's Entries don't matter.
@@ -55,7 +56,7 @@ test.describe("Languages", () => {
 
     await page.reload();
     await waitForPreview(page);
-    await page.getByRole("button", { name: "Languages" }).click();
+    await menuButton(page, "Languages").click();
     await expect(proficiencies.nth(1)).toHaveValue(second.proficiency);
 
     const { text } = await extractPdfText(await exportPdfBytes(page));

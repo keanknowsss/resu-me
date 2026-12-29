@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   blankPages,
   confirmClear,
   exportPdfBytes,
@@ -9,6 +10,7 @@ import {
   previewRevision,
   undoButton,
   waitForPreview,
+  openEntry,
 } from "./helpers";
 import { extractPdfTextItems } from "../src/test/pdfText";
 
@@ -21,7 +23,7 @@ const toggle = (page: Page, name: "Bold" | "Italic" | "Bullets") =>
     .getByRole("button", { name });
 
 const openProjects = (page: Page) =>
-  page.getByRole("button", { name: "Projects" }).click();
+  menuButton(page, "Projects").click();
 
 /** The editor's paragraphs and bullets, without what the browser adds. */
 const markup = (description: Locator) =>
@@ -48,8 +50,7 @@ const paste = (description: Locator, type: string, data: string) =>
 /** Leaves by keyboard, to the control after the editor. */
 const leave = (page: Page) => page.keyboard.press("Tab");
 
-/** By keyboard: a toast sliding away over the button can swallow a click on it. */
-const undo = (page: Page) => undoButton(page).press("Enter");
+const undo = (page: Page) => undoButton(page).click();
 
 test.describe("Description", () => {
   test.beforeEach(async ({ page }) => {
@@ -264,7 +265,7 @@ ${item("Numbered", "1.")}
     // Leaves from the toolbar, for a field above it.
     await toggle(page, "Bold").focus();
     await page.locator("#project-title-0").focus();
-    await page.getByRole("button", { name: "Skills" }).click();
+    await menuButton(page, "Skills").click();
 
     await undo(page);
     await expect(editor(page)).toBeFocused();
@@ -429,13 +430,15 @@ ${item("Numbered", "1.")}
 
     await undo(page);
     await expect(editor(page)).toHaveText("First");
+    await openEntry(page, "projects", 1);
     await expect(second).toHaveText("Second");
   });
 
   test("is reached by its label, and Tab leaves it from a bullet", async ({ page }) => {
     await page.getByText("Description", { exact: true }).first().click();
     await expect(editor(page)).toBeFocused();
-    await expect(editor(page)).not.toHaveCSS("box-shadow", "none");
+    // The ring is around the text and its toolbar together.
+    await expect(page.locator(".description-box").first()).toHaveCSS("outline-style", "solid");
 
     await page.keyboard.type("- One");
     await page.keyboard.press("Enter");
@@ -456,7 +459,7 @@ for (const { form, add, id } of [
   { form: "Educational Background", add: "Add Education", id: "#education-description-0" },
 ]) {
   test.describe(`Description in ${form}`, () => {
-    const openForm = (page: Page) => page.getByRole("button", { name: form }).click();
+    const openForm = (page: Page) => menuButton(page, form).click();
 
     test.beforeEach(async ({ page }) => {
       await confirmClear(page);

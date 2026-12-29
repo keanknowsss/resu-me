@@ -1,9 +1,10 @@
 import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import EntryDates from "../EntryDates";
+import AddButton from "../AddButton";
 import { createEducationEntry } from "@/lib/education";
+import { yearsText } from "@/lib/date";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
@@ -15,6 +16,7 @@ const Education = () => {
     updateEntry,
     addEntry,
     removeEntry,
+    folding,
   } = useEntries("education", createEducationEntry);
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
@@ -30,15 +32,15 @@ const Education = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Educational Background
-      </h1>
+      <h1>Educational Background</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {education.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Education ${index + 1}`}
+            heading={`Education ${index + 1}`}
+            name={shows("program") ? entry.program : ""}
+            folding={{ ...folding(index), details: [shows("institution") ? entry.institution.trim() : "", yearsText(entry)] }}
             onRemove={() => removeEntry(index)}
           >
             {shows("program") && (
@@ -68,50 +70,16 @@ const Education = () => {
                 onChange={(e) => updateEntry(index, "location", e.target.value)}
               />
             )}
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-4">
-                {shows("startDate") && (
-                  <UserInput
-                    id={`education-start-date-${index}`}
-                    name="startDate"
-                    label="Start Date"
-                    type="date"
-                    value={entry.startDate}
-                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-                {shows("endDate") && !entry.isCurrent && (
-                  <UserInput
-                    id={`education-end-date-${index}`}
-                    name="endDate"
-                    label="End Date"
-                    type="date"
-                    value={entry.endDate}
-                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-              </div>
-              {shows("isCurrent") && (
-                <div className="flex items-center gap-2">
-                  <input
-                    id={`is-current-education-${index}`}
-                    name="isCurrent"
-                    type="checkbox"
-                    className="size-4 cursor-pointer accent-gray-700"
-                    checked={entry.isCurrent}
-                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                  />
-                  <Label
-                    htmlFor={`is-current-education-${index}`}
-                    className="cursor-pointer"
-                  >
-                    I am currently studying here
-                  </Label>
-                </div>
-              )}
-            </div>
+            <EntryDates
+              startId={`education-start-date-${index}`}
+              endId={`education-end-date-${index}`}
+              currentId={`is-current-education-${index}`}
+              currentLabel="I am currently studying here"
+              entry={entry}
+              shows={shows}
+              onChange={(field, value) => updateEntry(index, field, value)}
+              onCurrentChange={isCurrent => handleCurrentChange(index, isCurrent)}
+            />
             {shows("description") && (
               <DescriptionInput
                 id={`education-description-${index}`}
@@ -122,9 +90,9 @@ const Education = () => {
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {education.length === 0 ? "Add Education" : "Add Another Education"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

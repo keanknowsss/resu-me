@@ -28,7 +28,6 @@ const resume = {
   achievements: [{}],
 };
 
-// Work Experience has no Location input, though Classic draws it.
 const fields: Array<[FormName, string, string]> = [
   ["personalInfo", "firstName", "First Name"],
   ["personalInfo", "middleName", "Middle Name"],
@@ -43,6 +42,7 @@ const fields: Array<[FormName, string, string]> = [
   ["personalInfo", "summary", "Summary"],
   ["workExperience", "jobTitle", "Job Title"],
   ["workExperience", "employer", "Employer"],
+  ["workExperience", "location", "Location"],
   ["workExperience", "startDate", "Start Date"],
   ["workExperience", "endDate", "End Date"],
   ["workExperience", "isCurrent", "I currently work here"],

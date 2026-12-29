@@ -1,13 +1,14 @@
 import DescriptionInput from "../DescriptionInput";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import EntryDates from "../EntryDates";
+import AddButton from "../AddButton";
 import {
   createProjectEntry,
   PROJECT_TITLE_MAX_LENGTH,
   todayAsDateValue,
 } from "@/lib/project";
+import { yearsText } from "@/lib/date";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
 
@@ -19,6 +20,7 @@ const Project = () => {
     updateEntry,
     addEntry,
     removeEntry,
+    folding,
   } = useEntries("projects", createProjectEntry);
 
   function handleCurrentChange(index: number, isCurrent: boolean) {
@@ -38,15 +40,15 @@ const Project = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Projects
-      </h1>
+      <h1>Projects</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {projects.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Project ${index + 1}`}
+            heading={`Project ${index + 1}`}
+            name={shows("title") ? entry.title : ""}
+            folding={{ ...folding(index), details: [shows("role") ? entry.role.trim() : "", yearsText(entry)] }}
             onRemove={() => removeEntry(index)}
           >
             {shows("title") && (
@@ -68,50 +70,16 @@ const Project = () => {
                 onChange={(e) => updateEntry(index, "role", e.target.value)}
               />
             )}
-            <div className="flex flex-col gap-2">
-              <div className="flex gap-4">
-                {shows("startDate") && (
-                  <UserInput
-                    id={`project-start-date-${index}`}
-                    name="startDate"
-                    label="Start Date"
-                    type="date"
-                    value={entry.startDate}
-                    onChange={(e) => updateEntry(index, "startDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-                {shows("endDate") && !entry.isCurrent && (
-                  <UserInput
-                    id={`project-end-date-${index}`}
-                    name="endDate"
-                    label="End Date"
-                    type="date"
-                    value={entry.endDate}
-                    onChange={(e) => updateEntry(index, "endDate", e.target.value)}
-                    className="flex-1"
-                  />
-                )}
-              </div>
-              {shows("isCurrent") && (
-                <div className="flex items-center gap-2">
-                  <input
-                    id={`is-current-project-${index}`}
-                    name="isCurrent"
-                    type="checkbox"
-                    className="size-4 cursor-pointer accent-gray-700"
-                    checked={entry.isCurrent}
-                    onChange={(e) => handleCurrentChange(index, e.target.checked)}
-                  />
-                  <Label
-                    htmlFor={`is-current-project-${index}`}
-                    className="cursor-pointer"
-                  >
-                    I currently work on this project
-                  </Label>
-                </div>
-              )}
-            </div>
+            <EntryDates
+              startId={`project-start-date-${index}`}
+              endId={`project-end-date-${index}`}
+              currentId={`is-current-project-${index}`}
+              currentLabel="I currently work on this project"
+              entry={entry}
+              shows={shows}
+              onChange={(field, value) => updateEntry(index, field, value)}
+              onCurrentChange={isCurrent => handleCurrentChange(index, isCurrent)}
+            />
             {shows("description") && (
               <DescriptionInput
                 id={`project-description-${index}`}
@@ -122,9 +90,9 @@ const Project = () => {
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {projects.length === 0 ? "Add Project" : "Add Another Project"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

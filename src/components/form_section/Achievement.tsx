@@ -1,7 +1,7 @@
 import type { Achievement as AchievementEntry } from "@/types";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
+import AddButton from "../AddButton";
 import { createAchievementEntry } from "@/lib/achievement";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
@@ -29,15 +29,14 @@ const Achievement = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Achievements
-      </h1>
+      <h1>Achievements</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {achievements.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Achievement ${index + 1}`}
+            heading={`Achievement ${index + 1}`}
+            name={entry.award}
             onRemove={() => removeEntry(index)}
           >
             {shows("award") && (
@@ -64,11 +63,11 @@ const Achievement = () => {
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {achievements.length === 0
             ? "Add Achievement"
             : "Add Another Achievement"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

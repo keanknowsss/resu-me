@@ -1,9 +1,12 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import ExportBar from "@/components/ExportBar";
+import ExportButton from "@/components/ExportButton";
+import ExportFailed from "@/components/ExportFailed";
 import { classic } from "@/document/classic";
 import { downloadResumePdf } from "@/document/downloadResumePdf";
+import { useExport } from "@/lib/export";
+import { useResumeContext } from "@/ResumeContext";
 import { makePersonalInfo } from "@/test/factories";
 import { renderWithResume } from "@/test/render";
 
@@ -13,7 +16,20 @@ vi.mock("@/document/downloadResumePdf", () => ({
 
 const download = vi.mocked(downloadResumePdf);
 
-describe("ExportBar", () => {
+/** As App wires them. */
+function Export() {
+  const { resume, template } = useResumeContext();
+  const { error, ...button } = useExport(resume, template);
+
+  return (
+    <>
+      {error && <ExportFailed error={error} />}
+      <ExportButton {...button} />
+    </>
+  );
+}
+
+describe("ExportButton", () => {
   beforeEach(() => {
     download.mockReset();
     download.mockResolvedValue(undefined);
@@ -26,7 +42,7 @@ describe("ExportBar", () => {
   it("downloads the current Resume", async () => {
     const user = userEvent.setup();
 
-    renderWithResume(<ExportBar />);
+    renderWithResume(<Export />);
 
     await user.click(screen.getByRole("button", { name: "Export PDF" }));
 
@@ -46,7 +62,7 @@ describe("ExportBar", () => {
     );
 
     const user = userEvent.setup();
-    renderWithResume(<ExportBar />);
+    renderWithResume(<Export />);
 
     await user.click(screen.getByRole("button", { name: "Export PDF" }));
 
@@ -65,7 +81,7 @@ describe("ExportBar", () => {
     download.mockRejectedValue(new Error("the document could not be written"));
 
     const user = userEvent.setup();
-    renderWithResume(<ExportBar />);
+    renderWithResume(<Export />);
 
     await user.click(screen.getByRole("button", { name: "Export PDF" }));
 

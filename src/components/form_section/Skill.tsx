@@ -1,12 +1,20 @@
 import { useState } from "react";
 import type { FocusEvent, KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import SkillChips from "../SkillChips";
+import type { OpenSkillMenu, SkillMove } from "../SkillChips";
 import UserInput from "../UserInput";
 import { Button } from "@/components/ui/button";
 import { addedNotice, removedNotice, useEntries } from "@/lib/entries";
-import { createSkillEntry, findCategory, isInCategory, skillCategories } from "@/lib/skills";
+import {
+  createSkillEntry,
+  findCategory,
+  isInCategory,
+  moveToCategory,
+  neighbourSkill,
+  skillCategories,
+  swapSkills,
+} from "@/lib/skills";
 import { useTemplateFields } from "@/lib/template";
 import type { Skills } from "@/types";
 
@@ -46,51 +54,10 @@ function AddField({ id, label, onAdd }: AddFieldProps) {
           onKeyDown={onEnter(add)}
         />
       </div>
-      <Button type="button" className="cursor-pointer" onClick={add}>
+      <Button type="button" variant="secondary" size="lg" onClick={add}>
         Add
       </Button>
     </div>
-  );
-}
-
-interface SkillChipsProps {
-  skills: Skills;
-  /** Undefined for every Skill, "" for those without a category. */
-  category?: string;
-  /** Takes the Skill's place among all Skills. */
-  onRemove: (index: number) => void;
-}
-
-function SkillChips({ skills, category, onRemove }: SkillChipsProps) {
-  const chips = skills.flatMap((skill, index) =>
-    category === undefined || isInCategory(category)(skill)
-      ? [{ label: skill.label, index }]
-      : []
-  );
-
-  if (chips.length === 0) return null;
-
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {chips.map(({ label, index }) => (
-        <li
-          key={index}
-          className="flex items-center gap-2 rounded-full border border-gray-700 bg-white py-1 ps-3 pe-2 text-sm"
-        >
-          <span className="wrap-anywhere">{label}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={`Remove ${label}`}
-            className="size-5 cursor-pointer text-gray-500 hover:bg-transparent hover:text-red-600"
-            onClick={() => onRemove(index)}
-          >
-            <FontAwesomeIcon icon={faXmark} />
-          </Button>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -98,10 +65,11 @@ interface CategoryNameProps {
   id: string;
   category: string;
   onRename: (name: string) => void;
+  onRemove: () => void;
 }
 
 /** Renames on leaving the field: while typing, a name can pass through another category's. */
-function CategoryName({ id, category, onRename }: CategoryNameProps) {
+function CategoryName({ id, category, onRename, onRemove }: CategoryNameProps) {
   const [draft, setDraft] = useState<string | null>(null);
 
   function rename() {
@@ -113,7 +81,6 @@ function CategoryName({ id, category, onRename }: CategoryNameProps) {
 
   return (
     <div
-      className="flex-1"
       onBlur={(event: FocusEvent) => {
         // As in App, switching window keeps the field active.
         if (document.activeElement !== event.target) rename();
@@ -126,12 +93,12 @@ function CategoryName({ id, category, onRename }: CategoryNameProps) {
         value={draft ?? category}
         onChange={event => setDraft(event.target.value)}
         onKeyDown={onEnter(rename)}
+        setShow={onRemove}
+        removeName={`Remove category ${category}`}
       />
     </div>
   );
 }
-
-const CARD = "flex flex-col gap-5 bg-gray-50 border border-black p-5 rounded-md";
 
 const Skill = () => {
   const {
@@ -142,8 +109,11 @@ const Skill = () => {
   const showsCategory = useTemplateFields("skills")("category");
   // Categories added or emptied here. Only Skills are saved, so one without any lives here.
   const [opened, setOpened] = useState<string[]>([]);
+  const [menu, setMenu] = useState<OpenSkillMenu | null>(null);
   // The React key of a renamed category's card, so that it keeps the focus.
   const [renamedKeys, setRenamedKeys] = useState<Record<string, string>>({});
+  // Dropped rather than hidden, so that no later list brings it back.
+  if (menu && menu.skills !== skills) setMenu(null);
   const categories = [...new Set([...skillCategories(skills), ...opened])];
   const keys = new Map<string, string>();
 
@@ -168,6 +138,37 @@ const Skill = () => {
   function removeFrom(category: string, index: number) {
     setOpened(current => [...current, category]);
     removeSkill(index);
+  }
+
+  /** One move is one Action. An Undo focuses the Skill's name where it was. */
+  function moveSkill(index: number, move: SkillMove) {
+    const field = `skill-chip-${index}`;
+
+    if ("step" in move) {
+      const to = neighbourSkill(skills, index, move.step, showsCategory);
+
+      const next = swapSkills(skills, index, to);
+
+      updateSkills(() => next, { field });
+      // The menu follows the Skill, so that several steps take one visit.
+      setMenu({ index: to, focus: move.step < 0 ? "earlier" : "later", skills: next });
+      return;
+    }
+
+    const from = skills[index].category.trim();
+    const moved = moveToCategory(skills, index, move.category);
+
+    // At once, so that the Skill is there to focus.
+    flushSync(() => {
+      // The card it leaves stays, even without a Skill.
+      if (from) setOpened(current => [...current, from]);
+      setMenu(null);
+      updateSkills(() => moved.skills, {
+        field,
+        notice: { message: `Skill moved to ${move.category || "No category"}`, undoable: true },
+      });
+    });
+    document.getElementById(`skill-chip-${moved.index}`)?.focus();
   }
 
   function addCategory(name: string) {
@@ -209,61 +210,60 @@ const Skill = () => {
     document.getElementById("skill")?.focus();
   }
 
+  const chipProps = {
+    skills,
+    onMove: moveSkill,
+    categories: showsCategory ? [...categories, ""] : [],
+    menu,
+    setMenu,
+  };
+
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Skills
-      </h1>
+      <h1>Skills</h1>
 
       {showsCategory ? (
-        <div className="flex flex-col gap-4">
+        <div className="categories">
           {categories.map(category => (
-            <div key={keys.get(category)} role="group" aria-label={category} className={CARD}>
-              <div className="flex items-end gap-2">
+            <div key={keys.get(category)} role="group" aria-label={category} className="category">
+              <div className="category-fields">
                 <CategoryName
                   id={`category-${category}`}
                   category={category}
                   onRename={name => renameCategory(category, name)}
+                  onRemove={() => removeCategory(category)}
                 />
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  className="cursor-pointer"
-                  aria-label={`Remove category ${category}`}
-                  onClick={() => removeCategory(category)}
-                >
-                  Remove
-                </Button>
+                <AddField
+                  id={skillField(category)}
+                  label="Skill"
+                  onAdd={label => addSkill(label, category)}
+                />
               </div>
               <SkillChips
-                skills={skills}
+                {...chipProps}
                 category={category}
                 onRemove={index => removeFrom(category, index)}
               />
               {!skills.some(isInCategory(category)) && (
-                <p className="text-sm text-gray-600">Add a Skill to keep this category.</p>
+                <p className="note">Add a Skill to keep this category.</p>
               )}
-              <AddField
-                id={skillField(category)}
-                label="Skill"
-                onAdd={label => addSkill(label, category)}
-              />
             </div>
           ))}
 
-          <div role="group" aria-label="No category" className={CARD}>
-            <h2 className="text-lg font-semibold">No category</h2>
-            <SkillChips skills={skills} category="" onRemove={removeSkill} />
-            <AddField id="skill" label="Skill" onAdd={label => addSkill(label, "")} />
+          <div role="group" aria-label="No category" className="category">
+            <div className="category-fields">
+              <h2>No category</h2>
+              <AddField id="skill" label="Skill" onAdd={label => addSkill(label, "")} />
+            </div>
+            <SkillChips {...chipProps} category="" onRemove={removeSkill} />
           </div>
 
           <AddField id="new-category" label="New category" onAdd={addCategory} />
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div>
           <AddField id="skill" label="Skill" onAdd={label => addSkill(label, "")} />
-          <SkillChips skills={skills} onRemove={removeSkill} />
+          <SkillChips {...chipProps} onRemove={removeSkill} />
         </div>
       )}
     </div>

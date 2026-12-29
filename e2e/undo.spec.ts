@@ -1,11 +1,13 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
+  boxOf,
   confirmClear,
   fillPersonalInfo,
   fillWorkExperienceEntry,
   undoButton,
 } from "./helpers";
-import { testPersonalInfo, testWorkExperience } from "./test-resume";
+import { testPersonalInfo, testSkills, testWorkExperience } from "./test-resume";
 import type { Page } from "@playwright/test";
 
 const toasts = (page: Page) =>
@@ -35,7 +37,7 @@ test.describe("Undo", () => {
     const summary = page.getByLabel("Summary");
     await summary.press("Tab");
     await summary.fill("A second draft");
-    await page.getByRole("button", { name: "Skills" }).click();
+    await menuButton(page, "Skills").click();
 
     await undoButton(page).click();
 
@@ -94,7 +96,7 @@ test.describe("Undo", () => {
     const [entry] = testWorkExperience;
     const employer = page.locator("#employer-0");
     await confirmClear(page);
-    await page.getByRole("button", { name: "Work Experience" }).click();
+    await menuButton(page, "Work Experience").click();
     await page.getByRole("button", { name: "Add Work Experience" }).click();
     await fillWorkExperienceEntry(page, 0, entry);
     await page.getByRole("button", { name: "Remove" }).click();
@@ -116,7 +118,7 @@ test.describe("Undo", () => {
     // Cleared, so only the LinkedIn added here has a Remove button.
     await confirmClear(page);
     await page.getByRole("button", { name: "Add LinkedIn" }).click();
-    const linkedIn = page.getByLabel("LinkedIn");
+    const linkedIn = page.getByLabel("LinkedIn", { exact: true });
     await linkedIn.fill(testPersonalInfo.linkedIn);
     await page.getByRole("button", { name: "Remove" }).click();
     await expect(linkedIn).toHaveCount(0);
@@ -128,19 +130,56 @@ test.describe("Undo", () => {
     await expect(linkedIn).toBeFocused();
   });
 
-  test("shows the toast clear of the floating bar", async ({ page }) => {
+  test("shows the toast over the lower left of the Preview, clear of the top bar", async ({
+    page,
+  }) => {
     await confirmClear(page);
     const toast = toasts(page).getByRole("listitem");
-    const bar = page.getByRole("toolbar", { name: "Resume actions" });
+    const bar = await boxOf(page.getByRole("toolbar", { name: "Resume actions" }));
+    const preview = await boxOf(page.getByRole("main"));
 
     // Polled: the toast slides into place.
     await expect
       .poll(async () => {
-        const toastBox = (await toast.boundingBox())!;
-        const barBox = (await bar.boundingBox())!;
+        const { x, y, height } = await boxOf(toast);
 
-        return barBox.y - (toastBox.y + toastBox.height);
+        return (
+          x >= preview.x &&
+          x - preview.x < 40 &&
+          y >= bar.y + bar.height &&
+          preview.y + preview.height - (y + height) < 40
+        );
       })
-      .toBeGreaterThan(0);
+      .toBe(true);
+  });
+
+  test("lets a click through a toast on its way out", async ({ page }) => {
+    // Cleared, so that the one Skill typed here sits well above the toasts.
+    await confirmClear(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install();
+    await page.reload();
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await menuButton(page, "Skills").click();
+    const [{ label }] = testSkills;
+    await page.getByLabel("Skill").fill(label);
+    await page.getByLabel("Skill").press("Enter");
+    await page.getByRole("button", { name: `Remove ${label}` }).click();
+    const toast = toasts(page).getByRole("listitem").filter({ hasText: "Skill removed" });
+    await expect(toast).toHaveAttribute("data-mounted", "true");
+
+    // Stopped, so that the leaving toast stays where it slides to, over the bar.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
+    // From the top bar, which leaves the toast as typing would.
+    await undoButton(page).click();
+    await page.clock.runFor(50);
+    await expect(toast).toHaveAttribute("data-removed", "true");
+
+    const preview = page.getByRole("button", { name: "Preview", exact: true });
+    const button = await boxOf(preview);
+    await expect.poll(async () => (await boxOf(toast)).y + (await boxOf(toast)).height).toBeGreaterThan(button.y + 20);
+    await page.mouse.click(button.x + button.width / 2, button.y + 10);
+
+    await expect(preview).toHaveAttribute("aria-pressed", "true");
   });
 });

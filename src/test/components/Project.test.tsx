@@ -4,7 +4,7 @@ import { screen, within } from "@testing-library/react";
 import Project from "@/components/form_section/Project";
 import { createDescription } from "@/lib/description";
 import { PROJECT_TITLE_MAX_LENGTH, todayAsDateValue } from "@/lib/project";
-import { renderWithResume } from "@/test/render";
+import { fromEveryEntry, renderWithResume } from "@/test/render";
 
 describe("Project", () => {
   it("adds an entry and changes the add button label", async () => {
@@ -31,22 +31,22 @@ describe("Project", () => {
       projects: [{ title: "Launch Campaign" }, { title: "Thought Leadership" }],
     });
 
-    expect(screen.getAllByLabelText("Title")).toHaveLength(2);
+    const values = () =>
+      fromEveryEntry(user, () =>
+        screen.getAllByLabelText("Title").map(input => (input as HTMLInputElement).value)
+      );
+    expect(await values()).toHaveLength(2);
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
-    expect(screen.getAllByLabelText("Title")).toHaveLength(1);
-    expect(screen.getByDisplayValue("Thought Leadership")).toBeInTheDocument();
-    expect(
-      screen.queryByDisplayValue("Launch Campaign")
-    ).not.toBeInTheDocument();
+    expect(await values()).toEqual(["Thought Leadership"]);
   });
 
   it("returns the add button label after removing the last entry", async () => {
     const user = userEvent.setup();
     renderWithResume(<Project />, { projects: [{}] });
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Project 1" })

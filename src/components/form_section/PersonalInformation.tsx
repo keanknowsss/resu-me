@@ -1,7 +1,7 @@
 import { useResumeContext } from "@/ResumeContext";
 import type { ActionSource } from "@/ResumeContext";
 import UserInput from "../UserInput";
-import { Button } from "@/components/ui/button";
+import AddButton from "../AddButton";
 import { useState } from "react";
 import { addedNotice, removedNotice } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
@@ -68,10 +68,9 @@ const PersonalInformation = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Personal Information
-      </h1>
-      <div className="flex flex-col gap-7">
+      <h1>Personal Information</h1>
+      <div className="fields">
+        <div className="row">
         {shows("firstName") && (
           <UserInput
             id="first-name"
@@ -90,6 +89,7 @@ const PersonalInformation = () => {
             onChange={updatePersonalInfo}
           />
         )}
+        </div>
         {shows("lastName") && (
           <UserInput
             id="last-name"
@@ -181,33 +181,17 @@ const PersonalInformation = () => {
           />
         )}
 
-        {shows("linkedIn") && !hasLinkedIn && (
-          <div className="pe-5">
-            <Button
-              className="w-full cursor-pointer"
-              onClick={() => setHasLinkedIn(true)}
-            >
-              Add LinkedIn
-            </Button>
-          </div>
-        )}
-        {shows("website") && !hasWebsite && (
-          <div className="pe-5">
-            <Button
-              className="w-full cursor-pointer"
-              onClick={() => setHasWebsite(true)}
-            >
-              Add Website
-            </Button>
-          </div>
-        )}
-        {shows("additionalWebsites") && (
-          <div className="pe-5">
-            <Button className="w-full cursor-pointer" onClick={addWebsite}>
-              Add Another Website
-            </Button>
-          </div>
-        )}
+        <div className="adds">
+          {shows("linkedIn") && !hasLinkedIn && (
+            <AddButton onClick={() => setHasLinkedIn(true)}>Add LinkedIn</AddButton>
+          )}
+          {shows("website") && !hasWebsite && (
+            <AddButton onClick={() => setHasWebsite(true)}>Add Website</AddButton>
+          )}
+          {shows("additionalWebsites") && (
+            <AddButton onClick={addWebsite}>Add Another Website</AddButton>
+          )}
+        </div>
       </div>
     </div>
   );

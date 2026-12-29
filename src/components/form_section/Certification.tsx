@@ -1,7 +1,7 @@
 import type { Certification as CertificationEntry } from "@/types";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
+import AddButton from "../AddButton";
 import { createCertificationEntry } from "@/lib/certification";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
@@ -29,15 +29,14 @@ const Certification = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Certifications
-      </h1>
+      <h1>Certifications</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {certifications.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Certification ${index + 1}`}
+            heading={`Certification ${index + 1}`}
+            name={entry.name}
             onRemove={() => removeEntry(index)}
           >
             {shows("name") && (
@@ -49,6 +48,7 @@ const Certification = () => {
                 onChange={(e) => handleChange(index, "name", e.target.value)}
               />
             )}
+            <div className="row row-issuer">
             {shows("issuer") && (
               <UserInput
                 id={`certification-issuer-${index}`}
@@ -67,14 +67,15 @@ const Certification = () => {
                 onChange={(e) => handleChange(index, "year", e.target.value)}
               />
             )}
+            </div>
           </EntryCard>
         ))}
 
-        <Button className="w-full cursor-pointer" onClick={addEntry}>
+        <AddButton onClick={addEntry}>
           {certifications.length === 0
             ? "Add Certification"
             : "Add Another Certification"}
-        </Button>
+        </AddButton>
       </div>
     </div>
   );

@@ -20,7 +20,7 @@ function ClearButton() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" className="cursor-pointer">
+        <Button variant="bar">
           <FontAwesomeIcon icon={faTrash} aria-hidden />
           Clear
         </Button>
@@ -35,16 +35,12 @@ function ClearButton() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button variant="outline" className="cursor-pointer">
+            <Button variant="secondary" size="lg">
               Cancel
             </Button>
           </AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Button
-              variant="destructive"
-              className="cursor-pointer"
-              onClick={clearResume}
-            >
+            <Button variant="destructive" size="lg" onClick={clearResume}>
               Clear resume
             </Button>
           </AlertDialogAction>

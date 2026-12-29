@@ -25,11 +25,11 @@ describe("Language", () => {
     const user = userEvent.setup();
     render([{ name: "Tagalog" }, { name: "Spanish" }]);
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
     expect(screen.getByLabelText("Language")).toHaveValue("Spanish");
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(screen.queryByLabelText("Language")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add Language" })).toBeInTheDocument();

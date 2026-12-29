@@ -32,7 +32,7 @@ describe("Achievement", () => {
       ],
     });
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
     expect(screen.getAllByLabelText("Award")).toHaveLength(1);
     expect(
@@ -42,7 +42,7 @@ describe("Achievement", () => {
       screen.queryByDisplayValue("PRWeek Awards Finalist, 2022")
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Achievement 1" })

@@ -22,7 +22,7 @@ describe("PersonalInformation", () => {
     expect(field(2)).toHaveValue("portfolio.example.com");
 
     // LinkedIn's and Website's come first.
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[2]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[2]);
 
     expect(field(1)).toHaveValue("portfolio.example.com");
     expect(field(2)).not.toBeInTheDocument();

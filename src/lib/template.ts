@@ -36,7 +36,7 @@ export const FIELD_NAMES: {
 };
 
 // Booleans such as `isCurrent` are not content.
-function isFilled(value: unknown): boolean {
+export function isFilled(value: unknown): boolean {
   if (typeof value === "string") return value.trim() !== "";
   if (Array.isArray(value)) return value.some(isFilled);
   if (!isRecord(value)) return false;

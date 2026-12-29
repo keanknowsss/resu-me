@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "@/App";
+import { fromEveryEntry } from "@/test/render";
 import { createBulletedDescription } from "@/lib/description";
 
 // The picker's own tests cover its pictures, which jsdom can't draw.
@@ -221,10 +222,13 @@ describe("Autosave", () => {
     expect(screen.getByLabelText("Summary")).toHaveValue("");
 
     await open("Work Experience");
-    expect(screen.getAllByLabelText("Job Title").map(el => (el as HTMLInputElement).value))
-      .toEqual(["", "Developer", ""]);
-    const descriptions = await screen.findAllByRole("textbox", { name: "Description" });
-    expect(descriptions.map(el => el.textContent)).toEqual(["", "", "Shipped it"]);
+    expect(
+      await fromEveryEntry(user, () => [(screen.getByLabelText("Job Title") as HTMLInputElement).value])
+    ).toEqual(["", "Developer", ""]);
+    const descriptions = await fromEveryEntry(user, async () => [
+      (await screen.findByRole("textbox", { name: "Description" })).textContent,
+    ]);
+    expect(descriptions).toEqual(["", "", "Shipped it"]);
 
     await open("Educational Background");
     expect(screen.queryByLabelText("Program")).not.toBeInTheDocument();
@@ -308,7 +312,7 @@ describe("Autosave", () => {
     expect(field()).toHaveFocus();
 
     // LinkedIn's and Website's come first.
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[2]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[2]);
     expect(await toasts().findByText("Website removed")).toBeInTheDocument();
     await user.click(undoButton());
     expect(field()).toHaveValue("github.com/ada");
@@ -339,7 +343,7 @@ describe("Autosave", () => {
     renderApp();
     await formOpener(user)("Languages");
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
     expect(await toasts().findByText("Language removed")).toBeInTheDocument();
     await user.click(undoButton());
 
@@ -434,8 +438,14 @@ describe("Autosave", () => {
     renderApp();
     await formOpener(user)(form);
 
-    return screen.findAllByRole("textbox", { name: "Description" });
+    return everyDescription(user);
   };
+
+  // Copies, as folding an Entry takes its editor away.
+  const everyDescription = (user: ReturnType<typeof userEvent.setup>) =>
+    fromEveryEntry(user, async () => [
+      (await screen.findByRole("textbox", { name: "Description" })).cloneNode(true) as HTMLElement,
+    ]);
 
   /** Each paragraph's text, marked when it sits in a bullet. */
   const lines = (description: HTMLElement) =>
@@ -505,7 +515,7 @@ describe("Autosave", () => {
     renderApp();
     await formOpener(user)("Projects");
 
-    return screen.findAllByRole("textbox", { name: "Description" });
+    return everyDescription(user);
   };
 
   it("opens a plain-text Description with one paragraph per line", async () => {
@@ -796,8 +806,11 @@ describe("Undo", () => {
       .queryAllByLabelText(label)
       .map(input => (input as HTMLInputElement).value);
 
+  const allValues = (user: ReturnType<typeof userEvent.setup>, label: string) =>
+    fromEveryEntry(user, () => values(label));
+
   const removeButtons = () =>
-    screen.getAllByRole("button", { name: "Remove" });
+    screen.getAllByRole("button", { name: /^Remove / });
 
   it("is disabled with nothing to undo", () => {
     renderApp();
@@ -854,13 +867,13 @@ describe("Undo", () => {
     const user = userEvent.setup();
     renderApp();
     await open(user, form);
-    const before = values(label);
+    const before = await allValues(user, label);
 
     await user.click(screen.getAllByRole("button", { name: button })[0]);
-    expect(values(label)).toHaveLength(before.length + 1);
+    expect(await allValues(user, label)).toHaveLength(before.length + 1);
     await user.click(undoButton());
 
-    expect(values(label)).toEqual(before);
+    expect(await allValues(user, label)).toEqual(before);
   });
 
   it.each([
@@ -870,13 +883,13 @@ describe("Undo", () => {
     const user = userEvent.setup();
     renderApp();
     await open(user, form);
-    const before = values(label);
+    const before = await allValues(user, label);
 
     await user.click(removeButtons()[index]);
-    expect(values(label)).toHaveLength(before.length - 1);
+    expect(await allValues(user, label)).toHaveLength(before.length - 1);
     await user.click(undoButton());
 
-    expect(values(label)).toEqual(before);
+    expect(await allValues(user, label)).toEqual(before);
   });
 
   it("reverts adding and removing a Skill", async () => {
@@ -1074,7 +1087,7 @@ const pastToastAnimation = () =>
 
 describe("Toasts", () => {
   const removeFirst = (user: ReturnType<typeof userEvent.setup>) =>
-    user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
   it.each([
     ["Work Experience", "Add Another Work Experience", "Added work experience"],
@@ -1123,14 +1136,16 @@ describe("Toasts", () => {
     renderApp();
     await open(user, form);
     const values = () =>
-      screen.getAllByLabelText(label).map(el => (el as HTMLInputElement).value);
-    const before = values();
+      fromEveryEntry(user, () =>
+        screen.getAllByLabelText(label).map(el => (el as HTMLInputElement).value)
+      );
+    const before = await values();
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[index]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[index]);
     expect(await toasts().findByText(text)).toBeInTheDocument();
     await user.click(toasts().getByRole("button", { name: "Undo" }));
 
-    expect(values()).toEqual(before);
+    expect(await values()).toEqual(before);
   });
 
   it("offers Undo for a removed Skill", async () => {
@@ -1165,7 +1180,7 @@ describe("Toasts", () => {
 
     await user.type(screen.getByLabelText("First Name"), "ny");
     await user.tab();
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
     await user.click(screen.getByRole("button", { name: "Add LinkedIn" }));
     await open(user, "Projects");
     await user.click(
@@ -1494,5 +1509,65 @@ describe("Template picker", () => {
     expect(undoButton()).toBeEnabled();
     await pastToastAnimation();
     expect(toasts().queryByRole("listitem")).not.toBeInTheDocument();
+  });
+});
+
+describe("a work experience's location", () => {
+  it("is edited, saved and undone", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Work Experience");
+    const location = screen.getByLabelText("Location");
+    expect(location).toHaveValue("San Francisco, California");
+
+    await user.clear(location);
+    await user.tab();
+    await waitFor(() => expect(window.localStorage.getItem(STORAGE_KEY)).toContain('"location":""'));
+    await user.click(undoButton());
+
+    expect(location).toHaveValue("San Francisco, California");
+    expect(location).toHaveFocus();
+  });
+});
+
+describe("Undo with folded Entries", () => {
+  it("opens the Entry it changed and focuses its field", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Work Experience");
+    await user.click(screen.getByRole("button", { name: /^Senior Account Manager/ }));
+    await user.type(screen.getByLabelText("Employer"), "!");
+    await user.tab();
+    await user.click(screen.getByRole("button", { name: /^Account Director/ }));
+    await formOpener(user)("Skills");
+
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("Employer")).toHaveValue("Weber Shandwick");
+    expect(screen.getByLabelText("Employer")).toHaveFocus();
+  });
+
+  it("reopens the Entry that was open before a Clear", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Work Experience");
+    await user.click(screen.getByRole("button", { name: /^Senior Account Manager/ }));
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear resume" }));
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("Employer")).toHaveValue("Weber Shandwick");
+  });
+
+  it("opens the Entry it brings back", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await formOpener(user)("Work Experience");
+
+    await user.click(screen.getByRole("button", { name: /^Remove Work Experience 3/ }));
+    await user.click(undoButton());
+
+    expect(screen.getByLabelText("Employer")).toHaveValue("Cisco");
   });
 });

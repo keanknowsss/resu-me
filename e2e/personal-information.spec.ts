@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   changeTemplateButton,
   confirmClear,
   expectPreviewToChange,
@@ -30,37 +31,37 @@ test.describe("Personal Information", () => {
     let revision = await previewRevision(page);
 
     await page.getByRole("button", { name: "Add LinkedIn" }).click();
-    await page.getByLabel("LinkedIn").fill(testPersonalInfo.linkedIn);
+    await page.getByLabel("LinkedIn", { exact: true }).fill(testPersonalInfo.linkedIn);
     await expectPreviewToChange(page, revision);
 
     revision = await previewRevision(page);
     await page.getByRole("button", { name: "Remove" }).click();
-    await expect(page.getByLabel("LinkedIn")).toHaveCount(0);
+    await expect(page.getByLabel("LinkedIn", { exact: true })).toHaveCount(0);
     await expectPreviewToChange(page, revision);
 
     revision = await previewRevision(page);
     await page.getByRole("button", { name: "Add Website" }).click();
-    await page.getByLabel("Website").fill(testPersonalInfo.website);
+    await page.getByLabel("Website", { exact: true }).fill(testPersonalInfo.website);
     await expectPreviewToChange(page, revision);
 
     revision = await previewRevision(page);
     await page.getByRole("button", { name: "Remove" }).click();
-    await expect(page.getByLabel("Website")).toHaveCount(0);
+    await expect(page.getByLabel("Website", { exact: true })).toHaveCount(0);
     await expectPreviewToChange(page, revision);
   });
 
   test("still shows a filled LinkedIn and Website after switching Forms", async ({ page }) => {
     await confirmClear(page);
     await page.getByRole("button", { name: "Add LinkedIn" }).click();
-    await page.getByLabel("LinkedIn").fill(testPersonalInfo.linkedIn);
+    await page.getByLabel("LinkedIn", { exact: true }).fill(testPersonalInfo.linkedIn);
     await page.getByRole("button", { name: "Add Website" }).click();
-    await page.getByLabel("Website").fill(testPersonalInfo.website);
+    await page.getByLabel("Website", { exact: true }).fill(testPersonalInfo.website);
 
-    await page.getByRole("button", { name: "Work Experience" }).click();
-    await page.getByRole("button", { name: "Personal Information" }).click();
+    await menuButton(page, "Work Experience").click();
+    await menuButton(page, "Personal Information").click();
 
-    await expect(page.getByLabel("LinkedIn")).toHaveValue(testPersonalInfo.linkedIn);
-    await expect(page.getByLabel("Website")).toHaveValue(testPersonalInfo.website);
+    await expect(page.getByLabel("LinkedIn", { exact: true })).toHaveValue(testPersonalInfo.linkedIn);
+    await expect(page.getByLabel("Website", { exact: true })).toHaveValue(testPersonalInfo.website);
   });
 
   test("adds, edits and removes additional Websites in Slate", async ({ page }) => {
@@ -88,7 +89,7 @@ test.describe("Personal Information", () => {
     await expectPreviewToChange(page, revision);
 
     // LinkedIn's and Website's "Remove" come first.
-    await page.getByRole("button", { name: "Remove", exact: true }).nth(2).click();
+    await page.getByRole("button", { name: /^Remove / }).nth(2).click();
     await expect(fields).toHaveCount(1);
     await expect(field(1)).toHaveValue(second);
     await undoButton(page).click();
@@ -108,7 +109,7 @@ test.describe("Personal Information", () => {
     await changeTemplateButton(page).click();
     await templateChoice(page, "Classic").click();
     await expect(page.getByText("Not shown in Classic: Additional Websites.")).toBeVisible();
-    await expect(page.getByLabel("Website")).toHaveValue(website);
+    await expect(page.getByLabel("Website", { exact: true })).toHaveValue(website);
     await expect(fields).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Add Another Website" })).toHaveCount(0);
   });
@@ -120,7 +121,7 @@ test.describe("Personal Information", () => {
     await page.getByLabel("Job Title").fill(testPersonalInfo.jobTitle);
     await expectPreviewToChange(page, revision);
 
-    await page.getByRole("button", { name: "Work Experience" }).click();
+    await menuButton(page, "Work Experience").click();
     revision = await previewRevision(page);
     await page.locator("#employer-0").fill(testWorkExperience[0].employer);
     await expectPreviewToChange(page, revision);

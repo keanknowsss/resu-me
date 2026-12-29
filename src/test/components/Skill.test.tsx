@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { fireEvent, screen, within } from "@testing-library/react";
 import Skill from "@/components/form_section/Skill";
+import { classic } from "@/document/classic";
+import { useResumeContext } from "@/ResumeContext";
 import { slate } from "@/document/slate";
 import { renderWithResume } from "@/test/render";
 
@@ -12,7 +14,8 @@ function getSkillInput() {
 const chipsIn = (element: HTMLElement) =>
   within(element)
     .queryAllByRole("listitem")
-    .map(chip => chip.textContent);
+    // The chip's name, not the menu it may have open.
+    .map(chip => chip.querySelector("button")?.textContent);
 
 describe("Skill", () => {
   it("adds a Skill on Enter and clears the input", async () => {
@@ -223,5 +226,157 @@ describe("Skill, in a Template with categories", () => {
     expect(chipsIn(card("Frontend"))).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Remove category Frontend" }));
     expect(cards()).toEqual(["Backend", "No category"]);
+  });
+});
+
+function Undo() {
+  const { undo, notice } = useResumeContext();
+
+  return (
+    <>
+      <button onClick={undo}>Undo</button>
+      <p data-testid="notice">{notice?.message}</p>
+    </>
+  );
+}
+
+describe("moving a Skill", () => {
+  const skills = [
+    { label: "PHP", category: "Backend" },
+    { label: "Git" },
+    { label: "Vue.js", category: "Frontend" },
+    { label: "Laravel", category: "Backend" },
+  ];
+  const all = ["PHP", "Git", "Vue.js", "Laravel"];
+
+  function setUp(template = slate, content = skills as Array<{ label: string; category?: string }>) {
+    const user = userEvent.setup();
+    renderWithResume(
+      <>
+        <Skill />
+        <Undo />
+      </>,
+      { template, skills: content }
+    );
+
+    return user;
+  }
+
+  const card = (name: string) => screen.getByRole("group", { name });
+  const name = (label: string) => screen.getByRole("button", { name: `Move ${label}` });
+  const row = (label: string) => screen.getByRole("menuitem", { name: label });
+  const rows = () => screen.queryAllByRole("menuitem").map(item => item.textContent);
+  const undo = () => screen.getByRole("button", { name: "Undo" });
+  const notice = () => screen.getByTestId("notice");
+
+  it("moves earlier and later by pointer, with the menu following, and each move undone", async () => {
+    const user = setUp(classic);
+
+    await user.click(name("Vue.js"));
+    expect(rows()).toEqual(["Move earlier", "Move later"]);
+    await user.click(row("Move earlier"));
+    expect(chipsIn(document.querySelector("ul")!)).toEqual(["PHP", "Vue.js", "Git", "Laravel"]);
+    await user.click(row("Move earlier"));
+    expect(chipsIn(document.querySelector("ul")!)[0]).toContain("Vue.js");
+    expect(row("Move earlier")).toHaveAttribute("aria-disabled", "true");
+    expect(row("Move earlier")).toHaveFocus();
+    expect(notice()).toBeEmptyDOMElement();
+
+    await user.click(undo());
+    await user.click(undo());
+    expect(chipsIn(document.querySelector("ul")!)).toEqual(all);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("moves by keyboard, and Escape gives the focus back", async () => {
+    const user = setUp(classic);
+
+    name("PHP").focus();
+    await user.keyboard("{Enter}");
+    // The first Skill can't move earlier, so the menu starts on the next row.
+    expect(row("Move later")).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(chipsIn(document.querySelector("ul")!).slice(0, 2)).toEqual(["Git", "PHP"]);
+    expect(row("Move later")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(row("Move earlier")).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(row("Move later")).toHaveFocus();
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(name("PHP")).toHaveFocus();
+  });
+
+  it("closes on a press outside and on Tab", async () => {
+    const user = setUp(classic);
+
+    await user.click(name("Git"));
+    await user.click(screen.getByRole("heading", { name: "Skills" }));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    await user.click(name("Git"));
+    await user.tab();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove Git" })).toHaveFocus();
+  });
+
+  it("closes on an Undo, from the keyboard too, and stays closed", async () => {
+    const user = setUp(classic);
+    await user.click(name("PHP"));
+    await user.click(row("Move later"));
+
+    // Ctrl+Z presses nothing outside the menu.
+    fireEvent.click(undo());
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Skill"), "Jira{Enter}");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("closes when its Skill is removed", async () => {
+    const user = setUp(classic);
+
+    await user.click(name("PHP"));
+    await user.click(screen.getByRole("button", { name: "Remove PHP" }));
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("counts earlier and later within the Skill's own category", async () => {
+    const user = setUp();
+
+    await user.click(name("Laravel"));
+    expect(row("Move later")).toHaveAttribute("aria-disabled", "true");
+    await user.click(row("Move earlier"));
+
+    expect(chipsIn(card("Backend"))).toEqual(["Laravel", "PHP"]);
+    expect(row("Move earlier")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("moves to another category, says so, and is undone", async () => {
+    const user = setUp();
+
+    await user.click(name("PHP"));
+    expect(rows()).toEqual(["Move earlier", "Move later", "Frontend", "No category"]);
+    await user.click(row("Frontend"));
+
+    expect(chipsIn(card("Frontend"))).toEqual(["Vue.js", "PHP"]);
+    expect(name("PHP")).toHaveFocus();
+    expect(notice()).toHaveTextContent("Skill moved to Frontend");
+    await user.click(undo());
+    expect(chipsIn(card("Backend"))).toEqual(["PHP", "Laravel"]);
+    expect(chipsIn(card("Frontend"))).toEqual(["Vue.js"]);
+  });
+
+  it("moves to No category by keyboard, keeping the card it empties", async () => {
+    const user = setUp();
+
+    name("Vue.js").focus();
+    await user.keyboard("{Enter}{End}{Enter}");
+
+    expect(chipsIn(card("No category"))).toEqual(["Git", "Vue.js"]);
+    expect(within(card("Frontend")).getByText("Add a Skill to keep this category.")).toBeInTheDocument();
+    expect(notice()).toHaveTextContent("Skill moved to No category");
   });
 });

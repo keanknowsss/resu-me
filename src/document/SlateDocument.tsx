@@ -14,7 +14,7 @@ import {
 import { DescriptionContent } from "@/document/DescriptionContent";
 import { Section } from "@/document/Section";
 import type { EntryParts } from "@/document/Section";
-import { formatMonthYear, formatRange } from "@/lib/date";
+import { formatMonthYear, formatRange, shownEndDate } from "@/lib/date";
 import { hasName } from "@/lib/personalInfo";
 import { groupSkills } from "@/lib/skills";
 import type {
@@ -389,7 +389,7 @@ function educationParts(entry: Education, pageHeight: number): EntryParts {
   // resume_2.html dates a finished program by when it ended alone.
   const date = entry.isCurrent
     ? entry.startDate && formatRange(entry.startDate, "", true, longDate)
-    : longDate(entry.endDate || entry.startDate);
+    : longDate(shownEndDate(entry) || entry.startDate);
 
   return {
     head: (

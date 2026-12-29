@@ -24,6 +24,30 @@ export function formatMonthYear(
   return month ? `${monthName(month)} ${year}` : year;
 }
 
+export type DateValues = { startDate: string, endDate: string, isCurrent: boolean };
+
+/** Both dates filled in, out of order. A Current role has no End Date to be wrong. */
+export const isEndDateWrong = ({ startDate, endDate, isCurrent }: DateValues) =>
+  !isCurrent &&
+  startDate !== "" &&
+  endDate !== "" &&
+  // As numbers: a date input accepts years of more than four digits.
+  endDate.localeCompare(startDate, "en", { numeric: true }) < 0;
+
+/** The End Date the resume shows: none when it is wrong, though the Resume keeps it. */
+export const shownEndDate = (entry: DateValues) => (isEndDateWrong(entry) ? "" : entry.endDate);
+
+/** The years a folded Entry shows, in one when both fall in it. */
+export function yearsText(entry: DateValues) {
+  const start = entry.startDate.substring(0, 4);
+
+  if (entry.isCurrent) return start && `${start} - Present`;
+
+  const end = shownEndDate(entry).substring(0, 4);
+
+  return start && end && start !== end ? `${start} - ${end}` : start || end;
+}
+
 /** A start and end date, each written by `format`; "Present" for a Current role. */
 export function formatRange(
   startDate: string,
@@ -35,7 +59,7 @@ export function formatRange(
 
   if (isCurrent) return `${start} - Present`;
 
-  const end = format(endDate);
+  const end = format(shownEndDate({ startDate, endDate, isCurrent }));
 
   return end ? `${start} - ${end}` : start;
 }

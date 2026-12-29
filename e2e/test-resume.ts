@@ -140,3 +140,38 @@ export const testAchievements: Achievements = [
     description: "Stewarded a widely used observability library.",
   },
 ];
+
+/** The longest values a person would ordinarily type, by the id of their field. */
+export const longestValues: Record<string, Record<string, string>> = {
+  "Personal Information": {
+    "#job-title": "Communications & Marketing Executive",
+    "#email": "alexandria.ruth.chen@example.test",
+    "#location": "San Francisco, California",
+  },
+  "Work Experience": {
+    "#job-title-0": "Communications & Marketing Executive",
+    "#employer-0": "Public Relations Society of America",
+    "#work-location-0": "San Francisco, California",
+    "#start-date-0": "2012-09-28",
+    "#end-date-0": "2016-10-30",
+  },
+  "Educational Background": {
+    "#program-0": "M.A. in Communication Management",
+    "#institution-0": "University of Southern California",
+    "#education-location-0": "Los Angeles, California",
+  },
+  Projects: {
+    "#project-title-0": "North America Product Launch Campaign",
+  },
+  Strengths: { "#strength-title-0": "Media & Analyst Relations" },
+  Certifications: {
+    "#certification-name-0": "Accreditation in Public Relations (APR)",
+    "#certification-issuer-0": "Public Relations Society of America",
+    "#certification-year-0": "2016",
+  },
+  Languages: {
+    "#language-name-0": "Portuguese",
+    "#language-proficiency-0": "Professional Working Proficiency",
+  },
+  Achievements: { "#achievement-award-0": "PRWeek Awards Finalist, 2022" },
+};

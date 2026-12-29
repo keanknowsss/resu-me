@@ -99,7 +99,7 @@ function DescriptionEditor({ id, labelId, initialValue, onChange }: DescriptionE
         "aria-multiline": "true",
         /* `!`: ProseMirror sets its own wrapping, with which a long word widens the Form. */
         class:
-          "description-editor wrap-anywhere! bg-white border border-gray-700 rounded-md h-30 overflow-y-auto px-3 py-2 text-base md:text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+          "description-editor wrap-anywhere! h-44 overflow-y-auto rounded-b-[6px] px-3 py-2.5 text-base outline-none",
       },
     },
   }));
@@ -141,11 +141,11 @@ function DescriptionEditor({ id, labelId, initialValue, onChange }: DescriptionE
   };
 
   return (
-    <div onBlur={handleBlur}>
+    <div onBlur={handleBlur} className="description-box">
       <div
         role="toolbar"
         aria-label="Description formatting"
-        className="flex gap-1 pb-2"
+        className="flex gap-1 border-b border-line p-1"
         // Keeps the focus, and with it the selection, in the text.
         onMouseDown={event => event.preventDefault()}
         onKeyDown={handleToolbarKeyDown}
@@ -153,10 +153,9 @@ function DescriptionEditor({ id, labelId, initialValue, onChange }: DescriptionE
         {BUTTONS.map(({ name, label, icon }) => (
           <Button
             key={name}
-            variant="outline"
-            size="icon"
-            className="size-8 cursor-pointer aria-pressed:bg-gray-700 aria-pressed:text-white"
-            aria-label={label}
+            type="button"
+            variant="tool"
+            size="sm"
             aria-pressed={active[name]}
             onClick={() => {
               // Tiptap's own focus command is delayed: the field left behind
@@ -166,6 +165,7 @@ function DescriptionEditor({ id, labelId, initialValue, onChange }: DescriptionE
             }}
           >
             <FontAwesomeIcon icon={icon} aria-hidden />
+            {label}
           </Button>
         ))}
       </div>

@@ -78,11 +78,28 @@ export async function fillPersonalInfo(page: Page, info: PersonalInfo) {
   await page.getByLabel("Summary").fill(info.summary);
 }
 
+/** The Menu's button for a Section. */
+export function menuButton(page: Page, name: string) {
+  return page.getByRole("list", { name: "Menu" }).getByRole("button", { name, exact: true });
+}
+
+/** Opens an Entry of a Section that folds them, if it isn't open. */
+export async function openEntry(
+  page: Page,
+  section: "workExperience" | "education" | "projects",
+  index: number
+) {
+  const toggle = page.locator(`#${section}-entry-${index}`);
+
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+}
+
 export async function fillWorkExperienceEntry(
   page: Page,
   index: number,
   entry: TypedWorkExperience
 ) {
+  await openEntry(page, "workExperience", index);
   await page.locator(`#job-title-${index}`).fill(entry.jobTitle);
   await page.locator(`#employer-${index}`).fill(entry.employer);
   await page.locator(`#start-date-${index}`).fill(entry.startDate);
@@ -101,6 +118,7 @@ export async function fillEducationEntry(
   index: number,
   entry: TypedEducation
 ) {
+  await openEntry(page, "education", index);
   await page.locator(`#program-${index}`).fill(entry.program);
   await page.locator(`#institution-${index}`).fill(entry.institution);
   await page.locator(`#education-location-${index}`).fill(entry.location ?? "");
@@ -120,6 +138,7 @@ export async function fillProjectEntry(
   index: number,
   entry: TypedProject
 ) {
+  await openEntry(page, "projects", index);
   await page.locator(`#project-title-${index}`).fill(entry.title);
   await page.locator(`#project-role-${index}`).fill(entry.role);
   await page.locator(`#project-start-date-${index}`).fill(entry.startDate);
@@ -204,4 +223,31 @@ export async function exportPdfBytes(page: Page) {
   await page.getByRole("button", { name: "Export PDF" }).click();
 
   return new Uint8Array(await readFile(await (await download).path()));
+}
+
+export async function overlap(one: Locator, other: Locator) {
+  const [a, b] = [await boxOf(one), await boxOf(other)];
+
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
+
+/** What `read` finds with each Entry open in turn, as a Section may fold them. */
+export async function everyEntry<T>(page: Page, read: () => Promise<T[]>) {
+  const toggles = page.locator(".entry-toggle");
+  const folded = await toggles.count();
+  const found: T[] = [];
+
+  for (let index = 0; index < Math.max(folded, 1); index += 1) {
+    if (folded && (await toggles.nth(index).getAttribute("aria-expanded")) === "false") {
+      await toggles.nth(index).click();
+    }
+    found.push(...(await read()));
+  }
+
+  return found;
 }

@@ -1,15 +1,18 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
+  exportPdfBytes,
   expectPreviewToChange,
   fillWorkExperienceEntry,
   previewRevision,
   waitForPreview,
 } from "./helpers";
 import { testWorkExperience } from "./test-resume";
+import { extractPdfText } from "../src/test/pdfText";
 
 test.describe("Work Experience", () => {
   test.beforeEach(async ({ page }) => {
-    await page.getByRole("button", { name: "Work Experience" }).click();
+    await menuButton(page, "Work Experience").click();
     await expect(
       page.getByRole("heading", { level: 1, name: "Work Experience" })
     ).toBeVisible();
@@ -77,5 +80,21 @@ test.describe("Work Experience", () => {
     await expect(
       page.locator('[aria-label="Resume Preview"]')
     ).toHaveAttribute("data-page-count", "1");
+  });
+
+  test("exports the location as typed, and keeps it through a reload", async ({ page }) => {
+    const location = page.getByLabel("Location");
+    const exported = async () => (await extractPdfText(await exportPdfBytes(page))).text;
+    await waitForPreview(page);
+
+    await location.fill("Reykjavik, Iceland");
+    expect(await exported()).toContain("Reykjavik, Iceland");
+    await expect(page.getByRole("status")).toHaveText("Saved");
+    await page.reload();
+    await menuButton(page, "Work Experience").click();
+    await expect(location).toHaveValue("Reykjavik, Iceland");
+
+    await location.fill("");
+    expect(await exported()).not.toContain("Reykjavik");
   });
 });

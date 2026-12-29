@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import WorkExperience from "@/components/form_section/WorkExperience";
 import { createDescription } from "@/lib/description";
-import { renderWithResume } from "@/test/render";
+import { fromEveryEntry, renderWithResume } from "@/test/render";
 
 describe("WorkExperience", () => {
   it("adds an entry and changes the add button label", async () => {
@@ -35,13 +35,15 @@ describe("WorkExperience", () => {
       ],
     });
 
-    expect(screen.getAllByLabelText("Employer")).toHaveLength(2);
+    const values = () =>
+      fromEveryEntry(user, () =>
+        screen.getAllByLabelText("Employer").map(input => (input as HTMLInputElement).value)
+      );
+    expect(await values()).toHaveLength(2);
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
-    expect(screen.getAllByLabelText("Employer")).toHaveLength(1);
-    expect(screen.getByDisplayValue("Second Co")).toBeInTheDocument();
-    expect(screen.queryByDisplayValue("First Co")).not.toBeInTheDocument();
+    expect(await values()).toEqual(["Second Co"]);
   });
 
   it("returns the add button label after removing the last entry", async () => {
@@ -50,7 +52,7 @@ describe("WorkExperience", () => {
       workExperience: [{}],
     });
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Work Experience 1" })

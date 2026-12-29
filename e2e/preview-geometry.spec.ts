@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   previewPages,
   previewPane,
   previewRevision,
@@ -55,13 +56,13 @@ test.describe("Preview geometry", () => {
     await page.getByLabel("Summary").fill(word);
     expect(await paneWidth()).toBe(width);
 
-    await page.getByRole("button", { name: "Skills" }).click();
+    await menuButton(page, "Skills").click();
     await page.locator("#skill").fill(word);
     await page.getByRole("button", { name: "Add", exact: true }).click();
     await expect(page.getByRole("button", { name: `Remove ${word}` })).toBeVisible();
     expect(await paneWidth()).toBe(width);
 
-    await page.getByRole("button", { name: "Projects" }).click();
+    await menuButton(page, "Projects").click();
     await page.getByRole("button", { name: "Add Another Project" }).click();
     const description = page.getByRole("textbox", { name: "Description" }).last();
     await expect(description).toBeVisible();

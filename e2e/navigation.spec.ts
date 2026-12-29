@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { boxOf } from "./helpers";
+import { boxOf, menuButton } from "./helpers";
 
 const sections = [
   { sidebar: "Personal Information", heading: "Personal Information" },
@@ -13,9 +13,9 @@ const sections = [
   { sidebar: "Achievements", heading: "Achievements" },
 ];
 
-// The Menu's stack of buttons is about 970px tall, so 600 cuts it off and
-// 1080 fits it whole.
-const SHORT_WINDOW = { width: 1440, height: 600 };
+// The Menu's stack of buttons is about 500px tall, so a window 480px tall cuts it
+// off and 1080 fits it whole.
+const SHORT_WINDOW = { width: 1440, height: 480 };
 const TALL_WINDOW = { width: 1440, height: 1080 };
 
 // An arrow sits at least this far (px) from the Menu's edge, and the last
@@ -24,8 +24,7 @@ const ARROW_EDGE_GAP = 14;
 const BREATHING_ROOM_SHARE = 0.9;
 
 const menuList = (page: Page) => page.getByRole("list", { name: "Menu" });
-const sectionButton = (page: Page, name: string) =>
-  page.getByRole("button", { name });
+const sectionButton = menuButton;
 const moreButton = (page: Page) =>
   page.getByRole("button", { name: "Scroll down for more sections" });
 const earlierButton = (page: Page) =>
@@ -64,7 +63,7 @@ test.describe("Navigation", () => {
     const preview = page.getByRole("main");
 
     for (const section of sections) {
-      await page.getByRole("button", { name: section.sidebar }).click();
+      await sectionButton(page, section.sidebar).click();
 
       await expect(
         page.getByRole("heading", { level: 1, name: section.heading })
@@ -226,6 +225,17 @@ test.describe("Menu on a short window", () => {
     );
 
     expect(atBottom).toBe(true);
+  });
+});
+
+test.describe("Menu on an ordinary laptop", () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test("shows every Section by name, with no arrows", async ({ page }) => {
+    await expect(moreButton(page)).toBeHidden();
+    for (const { sidebar } of sections) {
+      await expect(sectionButton(page, sidebar)).toBeInViewport({ ratio: 1 });
+    }
   });
 });
 

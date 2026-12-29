@@ -5,10 +5,11 @@ import { TEMPLATES, useChooseTemplate } from "@/lib/template";
 import { useResumeContext } from "@/ResumeContext";
 import type { Template } from "@/types";
 
-const PICTURE_WIDTH = 280;
-/* Every picture has the height of the tallest Page, so the choices are the same size. */
-const PICTURE_HEIGHT =
-  PICTURE_WIDTH * Math.max(...TEMPLATES.map(({ pageSize }) => pageSize.height / pageSize.width));
+/* The width each picture is drawn at; CSS shows it narrower where there is less room. */
+const PICTURE_WIDTH = 372;
+/* Every picture has the shape of the tallest Page, so the choices are the same size. */
+const PICTURE_SHAPE =
+  1 / Math.max(...TEMPLATES.map(({ pageSize }) => pageSize.height / pageSize.width));
 
 /** The first Page of the Sample resume in one Template, which shows it filled
  * whatever the user's Resume holds. */
@@ -45,7 +46,7 @@ function TemplatePicture({ template }: { template: Template }) {
   return (
     <span
       className="template-picture"
-      style={{ width: PICTURE_WIDTH, height: PICTURE_HEIGHT }}
+      style={{ aspectRatio: PICTURE_SHAPE }}
       aria-hidden
     >
       <span ref={ref} />
@@ -65,21 +66,24 @@ function TemplatePicker() {
     headingRef.current?.focus();
 
     return () =>
-      document
-        .getElementById(templateChosen ? "change-template" : "first-name")
-        ?.focus();
+      (
+        document.getElementById(templateChosen ? "change-template" : "first-name") ??
+        // On a phone, "Change Template" is gone with the list it was in.
+        document.getElementById("menu-button")
+      )?.focus();
   }, [templateChosen]);
 
   return (
     <section className="template-picker" aria-labelledby="template-picker-heading">
-      <h1
-        ref={headingRef}
-        id="template-picker-heading"
-        tabIndex={-1}
-        className="text-3xl font-semibold outline-none"
-      >
+      <p className="app-name">RESU.ME</p>
+      <h1 ref={headingRef} id="template-picker-heading" tabIndex={-1}>
         Choose a Template
       </h1>
+      <p className="picker-lead">
+        {templateChosen
+          ? `Your content stays the same in every Template. To go back, choose ${current.name} again.`
+          : "Each one shows the Sample resume. You can choose again later with Change Template."}
+      </p>
       <ul className="template-list">
         {TEMPLATES.map(template => {
           const isCurrent = templateChosen && template.id === current.id;
@@ -93,7 +97,7 @@ function TemplatePicker() {
                 onClick={() => chooseTemplate(template)}
               >
                 <TemplatePicture template={template} />
-                <span className="font-semibold">
+                <span className="template-name">
                   {template.name}
                   {isCurrent ? (
                     <span className="template-current" aria-hidden>

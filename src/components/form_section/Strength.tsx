@@ -1,7 +1,7 @@
 import type { Strength as StrengthEntry } from "@/types";
 import UserInput from "../UserInput";
 import EntryCard from "../EntryCard";
-import { Button } from "@/components/ui/button";
+import AddButton from "../AddButton";
 import { createStrengthEntry, MAX_STRENGTHS } from "@/lib/strength";
 import { useEntries } from "@/lib/entries";
 import { useTemplateFields } from "@/lib/template";
@@ -32,15 +32,14 @@ const Strength = () => {
 
   return (
     <div className="fields-container">
-      <h1 className="text-3xl font-semibold border-b-4 border-gray-700 mb-5">
-        Strengths
-      </h1>
+      <h1>Strengths</h1>
 
-      <div className="flex flex-col gap-4">
+      <div className="entries">
         {strengths.map((entry, index) => (
           <EntryCard
             key={index}
-            title={`Strength ${index + 1}`}
+            heading={`Strength ${index + 1}`}
+            name={entry.title}
             onRemove={() => removeEntry(index)}
           >
             {shows("title") && (
@@ -67,13 +66,18 @@ const Strength = () => {
           </EntryCard>
         ))}
 
-        <Button
-          className="w-full cursor-pointer"
+        <AddButton
           disabled={isAtLimit}
+          aria-describedby={isAtLimit ? "strength-limit" : undefined}
           onClick={handleAdd}
         >
           {strengths.length === 0 ? "Add Strength" : "Add Another Strength"}
-        </Button>
+        </AddButton>
+        {isAtLimit && (
+          <p id="strength-limit" className="note">
+            A resume has at most three Strengths. Remove one to add another.
+          </p>
+        )}
       </div>
     </div>
   );

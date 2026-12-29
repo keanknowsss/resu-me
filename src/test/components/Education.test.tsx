@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
 import Education from "@/components/form_section/Education";
 import { createDescription } from "@/lib/description";
-import { renderWithResume } from "@/test/render";
+import { fromEveryEntry, renderWithResume } from "@/test/render";
 
 describe("Education", () => {
   it("adds an entry and changes the add button label", async () => {
@@ -33,24 +33,22 @@ describe("Education", () => {
       ],
     });
 
-    expect(screen.getAllByLabelText("Program")).toHaveLength(2);
+    const values = () =>
+      fromEveryEntry(user, () =>
+        screen.getAllByLabelText("Program").map(input => (input as HTMLInputElement).value)
+      );
+    expect(await values()).toHaveLength(2);
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
-    expect(screen.getAllByLabelText("Program")).toHaveLength(1);
-    expect(
-      screen.getByDisplayValue("MSc Software Engineering")
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByDisplayValue("BSc Computer Science")
-    ).not.toBeInTheDocument();
+    expect(await values()).toEqual(["MSc Software Engineering"]);
   });
 
   it("returns the add button label after removing the last entry", async () => {
     const user = userEvent.setup();
     renderWithResume(<Education />, { education: [{}] });
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Education 1" })

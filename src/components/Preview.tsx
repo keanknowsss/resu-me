@@ -1,14 +1,25 @@
+import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { drawResumePages } from "@/document/drawResumePages";
 import { useResumeContext } from "@/ResumeContext";
 
 const DEBOUNCE_MS = 250;
-const PANE_PADDING = 48;
 
 type Size = {
   width: number;
   height: number;
 };
+
+function paddingOf(element: Element) {
+  const style = getComputedStyle(element);
+  const sum = (one: string, other: string) => (parseFloat(one) || 0) + (parseFloat(other) || 0);
+
+  return {
+    paddingInline: sum(style.paddingLeft, style.paddingRight),
+    paddingBlock: sum(style.paddingTop, style.paddingBottom),
+  };
+}
 
 function usePaneSize() {
   const ref = useRef<HTMLDivElement>(null);
@@ -21,7 +32,12 @@ function usePaneSize() {
 
     const pane = element.parentElement ?? element;
     const measure = () => {
-      const next = { width: pane.clientWidth, height: pane.clientHeight };
+      const { paddingInline, paddingBlock } = paddingOf(element);
+      // The room for a Page, inside the Preview's own padding.
+      const next = {
+        width: pane.clientWidth - paddingInline,
+        height: pane.clientHeight - paddingBlock,
+      };
 
       setSize(current =>
         current.width === next.width && current.height === next.height
@@ -43,7 +59,8 @@ function usePaneSize() {
   return { ref, size };
 }
 
-function Preview() {
+/** `fitWidth` lets a Page fill the width however tall that makes it. */
+function Preview({ fitWidth = false }: { fitWidth?: boolean }) {
   const { resume, template } = useResumeContext();
   const { ref: paneRef, size } = usePaneSize();
   const pagesRef = useRef<HTMLDivElement>(null);
@@ -54,7 +71,7 @@ function Preview() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!size.width || !size.height) return;
+    if (size.width <= 0 || size.height <= 0) return;
 
     const request = (requestRef.current += 1);
     let cancelled = false;
@@ -65,10 +82,7 @@ function Preview() {
           const rendered = await drawResumePages(
             resume,
             template,
-            {
-              width: size.width - PANE_PADDING,
-              height: size.height - PANE_PADDING,
-            },
+            { width: size.width, height: fitWidth ? Infinity : size.height },
             isStale
           );
 
@@ -91,7 +105,7 @@ function Preview() {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [resume, template, size.width, size.height]);
+  }, [resume, template, size.width, size.height, fitWidth]);
 
   useLayoutEffect(() => {
     const host = pagesRef.current;
@@ -121,7 +135,15 @@ function Preview() {
     >
       {pages.length === 0 && (
         <p className="preview-status">
-          {rendering ? "Rendering Preview…" : error ? `Preview unavailable: ${error}` : ""}
+          {rendering ? (
+            "Rendering Preview…"
+          ) : error ? (
+            <>
+              <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden />
+              Preview unavailable: {error}
+              <span>Your content is not affected.</span>
+            </>
+          ) : null}
         </p>
       )}
       <div ref={pagesRef} className="preview-pages" />

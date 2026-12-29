@@ -34,7 +34,7 @@ describe("Certification", () => {
       ],
     });
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
     expect(screen.getAllByLabelText("Name")).toHaveLength(1);
     expect(
@@ -44,7 +44,7 @@ describe("Certification", () => {
       screen.queryByDisplayValue("Accreditation in Public Relations (APR)")
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Certification 1" })

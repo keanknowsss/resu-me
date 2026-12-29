@@ -1,9 +1,10 @@
-import type { Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   boxOf,
   changeTemplateButton,
   confirmClear,
+  overlap,
   fillStrengthEntry,
   templateChoice,
   templatePicker,
@@ -12,17 +13,6 @@ import {
 } from "./helpers";
 import type { TemplateName } from "./helpers";
 import { testPersonalInfo, testStrengths } from "./test-resume";
-
-async function overlap(one: Locator, other: Locator) {
-  const [a, b] = [await boxOf(one), await boxOf(other)];
-
-  return (
-    a.x < b.x + b.width &&
-    b.x < a.x + a.width &&
-    a.y < b.y + b.height &&
-    b.y < a.y + a.height
-  );
-}
 
 test.describe("Template picker", () => {
   test("opens on a first visit with a picture, and Classic opens the Form and Preview", async ({
@@ -135,7 +125,7 @@ test.describe("Template picker", () => {
     await change("Classic");
 
     await confirmClear(page);
-    await page.getByRole("button", { name: "Strengths" }).click();
+    await menuButton(page, "Strengths").click();
     await page.getByRole("button", { name: "Add Strength" }).click();
     await fillStrengthEntry(page, 0, testStrengths[0]);
     await change("Slate");
@@ -181,16 +171,20 @@ test.describe("Template picker", () => {
     { width: 1440, height: 900 },
     { width: 600, height: 800 },
   ]) {
-    test(`floats "Change Template" at the top left of the Preview at ${viewport.width}px`, async ({
+    test(`puts "Change Template" at the top of the Preview at ${viewport.width}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
+      // On a phone the Preview takes turns with the Form.
+      if (viewport.width < 640) await page.getByRole("button", { name: "Preview" }).click();
       const main = await boxOf(page.getByRole("main"));
       const button = await boxOf(changeTemplateButton(page));
 
       expect(button.x).toBeGreaterThanOrEqual(main.x);
-      expect(button.x - main.x).toBeLessThan(main.width / 10);
-      expect(button.y - main.y).toBeLessThan(main.height / 10);
+      // A phone's Preview bar names the Preview first, and has the button at its end.
+      if (viewport.width >= 640) expect(button.x - main.x).toBeLessThan(main.width / 10);
+      // In the bar above a wide window's Preview, and in the Preview's own on a phone.
+      expect(Math.abs(button.y - main.y)).toBeLessThan(main.height / 10);
     });
   }
 
@@ -207,12 +201,16 @@ test.describe("Template picker", () => {
       await page.getByLabel("First Name").fill(testPersonalInfo.firstName);
       const saved = page.getByRole("status");
       await expect(saved).toHaveText("Saved");
+      // On a phone it is in the Preview, and at the foot of the Menu.
+      if (viewport.width < 640) await page.getByRole("button", { name: "Preview" }).click();
 
       await expect(changeTemplateButton(page)).toBeInViewport({ ratio: 1 });
       expect(await overlap(changeTemplateButton(page), saved)).toBe(false);
-      expect(
-        await overlap(changeTemplateButton(page), page.getByRole("toolbar"))
-      ).toBe(false);
+      const others = page.locator("button:visible").filter({ hasNotText: "Change Template" });
+      for (const other of await others.all()) {
+        if (await other.isHidden()) continue;
+        expect(await overlap(changeTemplateButton(page), other)).toBe(false);
+      }
     });
   }
 });

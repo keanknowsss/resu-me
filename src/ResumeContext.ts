@@ -20,6 +20,8 @@ export type ActionSource = {
   /** The id of the field an Undo focuses, or null when there is none. */
   field: string | null;
   notice?: Notice;
+  /** The Entry an Undo opens, when it isn't the one open now. */
+  entry?: number | null;
 };
 
 export type UpdateResumeSection = <K extends keyof Resume>(
@@ -46,6 +48,9 @@ export type ResumeContextType = {
   /** The open Form. */
   form: FormName;
   setForm: (form: FormName) => void;
+  /** The open Entry of each Section that folds them: the first until one is chosen, null for none. */
+  openEntries: OpenEntries;
+  setOpenEntry: (form: FormName, index: number | null) => void;
   /** Records the field edit in progress, if any, as an Action. */
   commitEdit: (field?: string) => void;
   undo: () => void;
@@ -53,6 +58,8 @@ export type ResumeContextType = {
   /** The latest Action's, until a keystroke, an Undo or the picker makes it stale, or
    * the latest change of Template's, until an Undo, the picker or another notice. */
   notice: Notice | null;
+  /** How many Undos there have been, whatever each took back. */
+  undoCount: number;
   /** The id of the field to focus after an Undo, until it has been focused. */
   undoneField: string | null;
   clearUndoneField: () => void;
@@ -62,6 +69,8 @@ export const ResumeContext = createContext<ResumeContextType | undefined>(undefi
 
 const MAX_UNDOABLE_ACTIONS = 5;
 
+type OpenEntries = Partial<Record<FormName, number | null>>;
+
 type Action = ActionSource & { resume: Resume; form: FormName };
 
 type ResumeState = {
@@ -70,10 +79,12 @@ type ResumeState = {
   template: Template | null;
   picking: boolean;
   form: FormName;
+  openEntries: OpenEntries;
   clearCount: number;
   /** The Resume before the field edit in progress. */
   edit: Resume | null;
   history: Action[];
+  undoCount: number;
   undoneField: string | null;
   notice: Notice | null;
 };
@@ -87,11 +98,12 @@ const keepLasting = (notice: Notice | null) => (notice?.lasting ? notice : null)
 function record(
   state: ResumeState,
   before: Resume,
-  { field, notice }: ActionSource
+  source: ActionSource
 ): ResumeState {
   if (!hasChanged(before, state.resume)) return state;
 
-  const action = { resume: before, form: state.form, field };
+  const action = { entry: state.openEntries[state.form], ...source, resume: before, form: state.form };
+  const { notice } = source;
 
   return {
     ...state,
@@ -116,9 +128,11 @@ export function useResumeState(
     template: initialTemplate,
     picking: initialTemplate === null,
     form: "personalInfo",
+    openEntries: {},
     clearCount: 0,
     edit: null,
     history: [],
+    undoCount: 0,
     undoneField: null,
     notice: null,
   });
@@ -177,6 +191,10 @@ export function useResumeState(
     setState(current => ({ ...current, form }));
   }, []);
 
+  const setOpenEntry = useCallback((form: FormName, index: number | null) => {
+    setState(current => ({ ...current, openEntries: { ...current.openEntries, [form]: index } }));
+  }, []);
+
   const openPicker = useCallback(() => {
     setState(current => ({ ...current, picking: true, notice: null }));
   }, []);
@@ -209,7 +227,9 @@ export function useResumeState(
         ...base,
         resume: action.resume,
         form: action.form,
+        openEntries: { ...base.openEntries, [action.form]: action.entry },
         history: base.history.slice(0, -1),
+        undoCount: base.undoCount + 1,
         undoneField: action.field,
         notice: null,
       };
@@ -225,9 +245,11 @@ export function useResumeState(
     template,
     picking,
     form,
+    openEntries,
     clearCount,
     edit,
     history,
+    undoCount,
     undoneField,
     notice,
   } = state;
@@ -248,10 +270,13 @@ export function useResumeState(
       clearCount,
       form,
       setForm,
+      openEntries,
+      setOpenEntry,
       commitEdit,
       undo,
       canUndo,
       notice,
+      undoCount,
       undoneField,
       clearUndoneField,
     }),
@@ -266,10 +291,13 @@ export function useResumeState(
       clearCount,
       form,
       setForm,
+      openEntries,
+      setOpenEntry,
       commitEdit,
       undo,
       canUndo,
       notice,
+      undoCount,
       undoneField,
       clearUndoneField,
     ]

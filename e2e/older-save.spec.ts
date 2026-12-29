@@ -1,10 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import {
+  menuButton,
   changeTemplateButton,
   exportPdfBytes,
   templateChoice,
   waitForPreview,
+  everyEntry,
 } from "./helpers";
 import { extractPdfText } from "../src/test/pdfText";
 
@@ -92,13 +94,15 @@ const descriptions = (page: Page) =>
   );
 
 async function expectValues(page: Page, form: string, values: string[]) {
-  await page.getByRole("button", { name: form }).click();
+  await menuButton(page, form).click();
 
   await expect
     .poll(() =>
-      page
-        .locator("input, textarea")
-        .evaluateAll(fields => fields.map(field => (field as HTMLInputElement).value))
+      everyEntry(page, () =>
+        page
+          .locator("input, textarea")
+          .evaluateAll(fields => fields.map(field => (field as HTMLInputElement).value))
+      )
     )
     .toEqual(expect.arrayContaining(values));
 }
@@ -113,24 +117,23 @@ test("keeps all the text of an older save, in the Forms and the Export", async (
 
   const { personalInfo, workExperience, education, projects } = olderSave;
   await expectValues(page, "Personal Information", Object.values(personalInfo));
-  // Work Experience has no Location input, so only the Export can show it.
   await expectValues(
     page,
     "Work Experience",
-    workExperience.flatMap(entry => [entry.jobTitle, entry.employer])
+    workExperience.flatMap(entry => [entry.jobTitle, entry.employer, entry.location ?? ""])
   );
-  await expect.poll(() => descriptions(page)).toEqual(workDescriptions);
+  await expect.poll(() => everyEntry(page, () => descriptions(page))).toEqual(workDescriptions);
   await expectValues(page, "Educational Background", [
     education[0].program,
     education[0].institution,
     education[0].location,
   ]);
-  await expect.poll(() => descriptions(page)).toEqual(educationDescriptions);
+  await expect.poll(() => everyEntry(page, () => descriptions(page))).toEqual(educationDescriptions);
   await expectValues(page, "Projects", [projects[0].title, projects[0].role]);
-  await expect.poll(() => descriptions(page)).toEqual(projectDescriptions);
+  await expect.poll(() => everyEntry(page, () => descriptions(page))).toEqual(projectDescriptions);
   await expectValues(page, "Strengths", Object.values(olderSave.strengths[0]));
   await expectValues(page, "Certifications", Object.values(olderSave.certifications[0]));
-  await page.getByRole("button", { name: "Skills" }).click();
+  await menuButton(page, "Skills").click();
   await expect(page.getByText(olderSave.skills[0])).toBeVisible();
   await expectValues(page, "Achievements", Object.values(olderSave.achievements[0]));
 
@@ -159,6 +162,6 @@ test("keeps all the text of an older save, in the Forms and the Export", async (
   // The save is from before Languages, which only Slate shows.
   await changeTemplateButton(page).click();
   await templateChoice(page, "Slate").click();
-  await page.getByRole("button", { name: "Languages" }).click();
+  await menuButton(page, "Languages").click();
   await expect(page.getByRole("button", { name: "Add Language" })).toBeVisible();
 });

@@ -1,29 +1,34 @@
 import { cva } from "class-variance-authority"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[7px] border border-transparent text-[15px] leading-none font-semibold cursor-pointer transition-colors disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3.5 shrink-0 [&_svg]:shrink-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-moss",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-        outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        // Adds something: the main step of a Form.
+        default: "bg-moss text-white hover:bg-bottle disabled:bg-[#dfe6df] disabled:text-[#4f6057]",
+        // On the green frame.
+        bar: "border-[#5f8a78] text-white hover:border-[#a8c9b8] hover:bg-lift focus-visible:outline-white disabled:border-seam disabled:text-[#a3c0b2]",
+        export: "bg-leaf text-deep hover:bg-[#d3f0ce] focus-visible:outline-white disabled:bg-seam disabled:text-[#d5e8db]",
+        secondary: "border-moss bg-white text-moss hover:bg-mist",
+        destructive: "bg-rust text-white hover:bg-ember",
+        remove: "text-sm text-rust hover:bg-[#f8e4e0]",
+        link: "text-sm text-rust underline underline-offset-3 hover:text-ember",
+        ghost: "text-[#3d5a4a] hover:bg-rust hover:text-white",
+        tool: "text-sm text-ink hover:bg-mist aria-pressed:bg-moss aria-pressed:text-white",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
+        default: "h-10 px-3.5 max-lg:h-11",
+        sm: "h-8 gap-1.5 px-2.5 max-lg:h-11",
+        lg: "h-11 px-4",
+        icon: "size-[26px]",
       },
     },
+    // Each sets its own box, whatever the size.
+    compoundVariants: [
+      { variant: "link", class: "h-5 px-0 max-lg:-my-3 max-lg:h-11 max-lg:pl-5" },
+      { variant: "remove", class: "h-9 px-2.5" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

@@ -28,6 +28,32 @@ export const findCategory = (categories: string[], name: string) =>
   categories.find(category => category.toLowerCase() === name.toLowerCase());
 
 /**
+ * The place of the Skill shown just before (-1) or after (1) this one, or undefined
+ * at either end. With categories, only the Skills of its own are shown with it.
+ */
+export function neighbourSkill(skills: Skills, index: number, step: -1 | 1, categorised: boolean) {
+  const inGroup = isInCategory(skills[index].category.trim());
+  const shown = skills.flatMap((skill, i) => (!categorised || inGroup(skill) ? [i] : []));
+
+  return shown[shown.indexOf(index) + step];
+}
+
+export function swapSkills(skills: Skills, one: number, other: number): Skills {
+  return skills.map((skill, i) => (i === one ? skills[other] : i === other ? skills[one] : skill));
+}
+
+/** Puts the Skill last among those of `category`, and says where it landed. */
+export function moveToCategory(skills: Skills, index: number, category: string) {
+  const rest = skills.filter((_, i) => i !== index);
+  const last = rest.map(isInCategory(category)).lastIndexOf(true);
+  const to = last === -1 ? rest.length : last + 1;
+
+  rest.splice(to, 0, { ...skills[index], category });
+
+  return { skills: rest, index: to };
+}
+
+/**
  * The visible Skills' labels by category, in the order each category was first
  * used. The uncategorised group, "", comes first.
  */

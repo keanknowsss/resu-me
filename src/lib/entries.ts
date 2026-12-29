@@ -37,8 +37,18 @@ export function useEntries<K extends ResumeListSection>(
   section: K,
   createEntry: () => ResumeEntry<K>
 ) {
-  const { resume, updateSection } = useResumeContext();
+  const { resume, updateSection, openEntries, setOpenEntry } = useResumeContext();
   const entries = resume[section] as ResumeEntry<K>[];
+  // Only the Sections that fold their Entries read this.
+  const { [section]: open = 0 } = openEntries;
+
+  /** What an EntryCard that folds needs of its Entry. */
+  const folding = (index: number) => ({
+    id: `${section}-entry-${index}`,
+    open: open === index,
+    onToggle: () => setOpenEntry(section, open === index ? null : index),
+    entry: entries[index],
+  });
 
   function updateEntries(
     update: (current: ResumeEntry<K>[]) => ResumeEntry<K>[],
@@ -69,14 +79,20 @@ export function useEntries<K extends ResumeListSection>(
       field: null,
       notice: addedNotice(ENTRY_KINDS[section]),
     });
+    setOpenEntry(section, entries.length);
   }
 
   function removeEntry(index: number) {
     updateEntries(
       current => current.filter((_, entryIndex) => entryIndex !== index),
-      { field: null, notice: removedNotice(ENTRY_KINDS[section]) }
+      // An Undo opens the Entry it brings back.
+      { field: null, entry: index, notice: removedNotice(ENTRY_KINDS[section]) }
     );
+    // The open Entry stays open, however its place changes.
+    if (open !== null && open >= index) {
+      setOpenEntry(section, open === index ? null : open - 1);
+    }
   }
 
-  return { entries, updateEntries, updateEntry, addEntry, removeEntry };
+  return { entries, updateEntries, updateEntry, addEntry, removeEntry, folding };
 }

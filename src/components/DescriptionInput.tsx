@@ -1,3 +1,5 @@
+import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { lazy, Suspense, useState } from "react";
 import type { ComponentType } from "react";
 import { Label } from "@/components/ui/label";
@@ -5,7 +7,8 @@ import type { DescriptionEditorProps } from "./DescriptionEditor";
 import type { Description } from "@/types";
 
 const EditorUnavailable = () => (
-  <p role="alert" className="text-sm text-red-600">
+  <p role="alert" className="editor-unavailable">
+    <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden />
     The Description editor could not be loaded. Your text is safe: reload the page to try again.
   </p>
 );
@@ -29,17 +32,19 @@ function DescriptionInput({ id, value, onChange }: DescriptionInputProps) {
   if (value !== shown.value) setShown({ value, version: shown.version + 1 });
 
   return (
-    <div className="flex flex-col gap-2 pe-5">
+    <div className="field">
       {/* A <label> can't name an editable <div>, so a click has to focus it here. */}
-      <Label asChild>
-        <span
-          id={`${id}-label`}
-          onClick={() => document.getElementById(id)?.focus()}
-        >
-          Description
-        </span>
-      </Label>
-      <Suspense fallback={<p className="text-sm text-gray-500">Loading the editor…</p>}>
+      <div className="field-label">
+        <Label asChild>
+          <span
+            id={`${id}-label`}
+            onClick={() => document.getElementById(id)?.focus()}
+          >
+            Description
+          </span>
+        </Label>
+      </div>
+      <Suspense fallback={<p className="note">Loading the editor…</p>}>
         <DescriptionEditor
           key={shown.version}
           id={id}

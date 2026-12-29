@@ -33,7 +33,7 @@ describe("Strength", () => {
       ],
     });
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
     expect(screen.getAllByLabelText("Title")).toHaveLength(1);
     expect(
@@ -43,7 +43,7 @@ describe("Strength", () => {
       screen.queryByDisplayValue("Strategic Communications")
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.click(screen.getByRole("button", { name: /^Remove / }));
 
     expect(
       screen.queryByRole("heading", { name: "Strength 1" })
@@ -87,7 +87,7 @@ describe("Strength", () => {
     expect(screen.getAllByLabelText("Title")).toHaveLength(MAX_STRENGTHS);
     expect(addButton).toBeDisabled();
 
-    await user.click(screen.getAllByRole("button", { name: "Remove" })[0]);
+    await user.click(screen.getAllByRole("button", { name: /^Remove / })[0]);
 
     expect(screen.getAllByLabelText("Title")).toHaveLength(MAX_STRENGTHS - 1);
     expect(addButton).toBeEnabled();

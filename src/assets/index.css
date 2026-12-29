@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Commissioner, "Segoe UI", Candara, system-ui, sans-serif;
+  font-family: Commissioner, "Segoe UI", Candara, Arial, sans-serif;
   line-height: 1.45;
   font-weight: 400;
 }

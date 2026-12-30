@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import ViewSwitch from "@/components/ViewSwitch";
 import type { View } from "@/components/ViewSwitch";
+import ZoomControls from "@/components/ZoomControls";
 import { classic } from "@/document/classic";
 import { loadResume, useAutosave } from "@/lib/autosave";
 import { useExport } from "@/lib/export";
@@ -22,17 +23,19 @@ import { useUndoShortcut, useUndoToast } from "@/lib/undo";
 import { ResumeContext, useResumeState } from "@/ResumeContext";
 import type { FormName } from "@/types";
 
-import { faBars, faEye, faRotateLeft, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faRotateLeft, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCallback, useEffect, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { sampleResume } from "./constants/init";
 
-// Clear of every button: over the lower left of the Preview, or above the bottom bar.
+// Clear of every button: over the lower left of the Preview, above its strip, or above the
+// bottom bar.
+const ABOVE_STRIP = "calc(var(--strip-height) + 24px)";
 const TOAST_OFFSETS = {
-  wide: { bottom: 24, left: "calc(var(--menu-width) + var(--form-width) + 24px)" },
-  tablet: { bottom: 24, left: "calc(var(--menu-width) + 24px)" },
+  wide: { bottom: ABOVE_STRIP, left: "calc(var(--menu-width) + var(--form-width) + 24px)" },
+  tablet: { bottom: ABOVE_STRIP, left: "calc(var(--menu-width) + 24px)" },
   phone: { bottom: "calc(var(--foot-height) + 12px)", left: 12, right: 12 },
 };
 
@@ -60,6 +63,8 @@ function App() {
   const [view, setView] = useState<View>("edit");
   const [menuOpen, setMenuOpen] = useState(false);
   const showsMenuList = phone && menuOpen;
+  // Here, so that it outlasts a change of layout. Not saved.
+  const [zoom, setZoom] = useState(100);
   // Here, so that it outlasts a button that a change of layout moves.
   const { error: exportError, ...exporter } = useExport(resumeState.resume, resumeState.template);
   // On a phone the message is above the bottom bar, and the toasts above it.
@@ -200,14 +205,19 @@ function App() {
         <main>
           {phone && view === "preview" && (
             <div className="section-bar">
-              <FontAwesomeIcon icon={faEye} aria-hidden />
-              <p>Preview</p>
+              <ZoomControls zoom={zoom} onChange={setZoom} />
               <ChangeTemplateButton variant="secondary" />
             </div>
           )}
-          <div className="preview-scroll">
-            <Preview fitWidth={phone} />
+          {/* Focusable, as Safari doesn't give a scroller the keyboard by itself. */}
+          <div className="preview-scroll" role="region" aria-label="Preview Pages" tabIndex={0}>
+            <Preview fitWidth={phone} zoom={zoom} />
           </div>
+          {!phone && (
+            <div className="zoom-strip">
+              <ZoomControls zoom={zoom} onChange={setZoom} />
+            </div>
+          )}
         </main>
         {phone && (
           <footer className="bottom-bar">

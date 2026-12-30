@@ -14,6 +14,11 @@ import type {
   WorkExperience,
 } from "../src/types";
 
+/** Where the Form and Preview take turns, the button for one of them. */
+export function viewButton(page: Page, name: "Edit" | "Preview") {
+  return page.getByRole("button", { name, exact: true });
+}
+
 export function templatePicker(page: Page) {
   return page.getByRole("region", { name: "Choose a Template" });
 }

@@ -34,6 +34,7 @@
   --menu-width: clamp(200px, 16.67vw, 240px);
   --form-width: clamp(430px, 39vw, 560px);
   --foot-height: 86px;
+  --strip-height: 44px;
 }
 
 @media (width < 1024px) {
@@ -161,12 +162,32 @@ main {
 .preview-scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow-x: auto;
+  /* Always there, so that a scrollbar that Zoom adds does not change the fit. */
+  overflow-y: scroll;
+  /* Preview holds the place itself. */
+  overflow-anchor: none;
+}
+
+.preview-scroll:focus-visible {
+  outline: 3px solid var(--color-moss);
+  outline-offset: -3px;
+}
+
+.zoom-strip {
+  flex: none;
+  height: var(--strip-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--color-line);
 }
 
 main .preview {
   box-sizing: border-box;
-  width: 100%;
+  /* Grows with a zoomed Page, which centring alone would put out of reach on the left. */
+  width: fit-content;
+  min-width: 100%;
   min-height: 100%;
   padding: 24px;
   display: flex;
@@ -1236,6 +1257,11 @@ html [data-sonner-toaster] [data-sonner-toast] [data-button]:focus-visible {
     padding-inline: 4px 0;
   }
 
+  main .section-bar {
+    justify-content: space-between;
+    padding-left: 12px;
+  }
+
   main .preview {
     padding: 14px 12px;
   }
@@ -1361,6 +1387,13 @@ html [data-sonner-toaster] [data-sonner-toast] [data-button]:focus-visible {
     flex-direction: column;
     align-items: flex-start;
     font-size: 22px;
+  }
+}
+
+/* The narrowest phones, where Zoom leaves the button beside it less room. */
+@media (width < 360px) {
+  .section-bar .change-word {
+    display: none;
   }
 }
 

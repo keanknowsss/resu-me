@@ -41,6 +41,14 @@ hidden with `visibility`, which keeps its scroll position. `TemplatePicker.tsx` 
 all this while `picking` is true. The rest is then hidden, not unmounted, so Forms keep their local
 state.
 
+**Zoom.** `App` holds it, unsaved, and renders `ZoomControls.tsx` in a strip under the Preview, or on
+a phone in the row above the Page, where Change Template shows just "Template" below 360px.
+`Preview.tsx` multiplies the room it fits a Page into by it. Until the redraw, it resizes the canvases
+it has, each of which records the Zoom it is sized for, and keeps what is at the centre of the view
+there. So that no scrollbar changes the fit, `.preview-scroll` always has its upright one, and its
+height is measured with any sideways one. Not `scrollbar-gutter`, which shrinks the fit and the scroll
+range in headless Chromium.
+
 **State.** `useResumeState` in `src/ResumeContext.ts` owns the Resume; Forms use `useResumeContext()`.
 
 - `updateSection(section, valueOrUpdater, action?)`: without `action` it is a keystroke, and

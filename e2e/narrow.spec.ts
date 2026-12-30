@@ -9,6 +9,7 @@ import {
   templateChoice,
   templatePicker,
   undoButton,
+  viewButton,
   waitForPreview,
 } from "./helpers";
 import type { TemplateName } from "./helpers";
@@ -16,9 +17,6 @@ import { testPersonalInfo } from "./test-resume";
 
 const PHONE = { width: 390, height: 844 };
 const TABLET = { width: 820, height: 1180 };
-
-const view = (page: Page, name: "Edit" | "Preview") =>
-  page.getByRole("button", { name, exact: true });
 
 const openMenu = (page: Page) => page.getByRole("button", { name: "Menu", exact: true });
 
@@ -109,10 +107,10 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
       test(`every Section of ${template} can be reached, used and read`, async ({ page }) => {
         test.slow();
         if (template !== "Classic") {
-          if (size === "phone") await view(page, "Preview").click();
+          if (size === "phone") await viewButton(page, "Preview").click();
           await changeTemplateButton(page).click();
           await templateChoice(page, template).click();
-          if (size === "phone") await view(page, "Edit").click();
+          if (size === "phone") await viewButton(page, "Edit").click();
         }
 
         for (const section of sectionsOf[template]) {
@@ -124,7 +122,7 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
           expect(await sideways(page)).toEqual([]);
         }
 
-        await view(page, "Preview").click();
+        await viewButton(page, "Preview").click();
         await waitForPreview(page);
         await expect(page.locator(".fields-container")).toBeHidden();
         const picture = await boxOf(previewPages(page).first());
@@ -151,40 +149,40 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
       const place = await form.evaluate(element => element.scrollTop);
       expect(place).toBeGreaterThan(0);
 
-      await view(page, "Preview").click();
+      await viewButton(page, "Preview").click();
       await expect(firstName).toBeHidden();
-      await view(page, "Edit").click();
+      await viewButton(page, "Edit").click();
       expect(await form.evaluate(element => element.scrollTop)).toBe(place);
 
-      await view(page, "Preview").click();
+      await viewButton(page, "Preview").click();
       await undoButton(page).click();
 
       await expect(firstName).toBeFocused();
       await expect(firstName).toHaveValue(testPersonalInfo.firstName);
-      await expect(view(page, "Edit")).toHaveAttribute("aria-pressed", "true");
+      await expect(viewButton(page, "Edit")).toHaveAttribute("aria-pressed", "true");
     });
 
     test("Undo from the Preview goes back to the Form, whatever it takes back", async ({
       page,
     }) => {
-      const editing = () => expect(view(page, "Edit")).toHaveAttribute("aria-pressed", "true");
+      const editing = () => expect(viewButton(page, "Edit")).toHaveAttribute("aria-pressed", "true");
       await choose(page, "Work Experience");
 
       await page.getByRole("button", { name: "Add Another Work Experience" }).click();
-      await view(page, "Preview").click();
+      await viewButton(page, "Preview").click();
       await undoButton(page).click();
       await editing();
 
       await page.getByRole("button", { name: /^Remove Work Experience 1/ }).click();
-      await view(page, "Preview").click();
+      await viewButton(page, "Preview").click();
       await undoButton(page).click();
       await editing();
 
       // With nothing left to undo, the Preview stays.
-      await view(page, "Preview").click();
+      await viewButton(page, "Preview").click();
       await expect(undoButton(page)).toBeDisabled();
       await page.keyboard.press("ControlOrMeta+z");
-      await expect(view(page, "Preview")).toHaveAttribute("aria-pressed", "true");
+      await expect(viewButton(page, "Preview")).toHaveAttribute("aria-pressed", "true");
     });
 
     test("gives a failed Export its own space", async ({ page }) => {
@@ -203,13 +201,13 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
         ["Edit", page.locator(".fields-container")],
         ["Preview", page.locator(".preview-scroll")],
       ] as const) {
-        await view(page, name).click();
+        await viewButton(page, name).click();
         await expect(failed).toBeVisible();
-        for (const other of [bar, content, view(page, "Edit")]) {
+        for (const other of [bar, content, viewButton(page, "Edit")]) {
           expect(await overlap(failed, other)).toBe(false);
         }
         await expect.poll(() => overlap(failed, toast)).toBe(false);
-        await expect.poll(() => overlap(toast, view(page, "Edit"))).toBe(false);
+        await expect.poll(() => overlap(toast, viewButton(page, "Edit"))).toBe(false);
       }
     });
 
@@ -220,7 +218,7 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
 
       await page.setViewportSize({ width: 1440, height: 900 });
       // Once the narrow window's switch is gone, the new layout is in place.
-      await expect(view(page, "Edit")).toBeHidden();
+      await expect(viewButton(page, "Edit")).toBeHidden();
 
       await expect(page.getByRole("alert")).toContainText("no room on the device");
     });
@@ -234,10 +232,10 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
         });
         expect(place).toBeGreaterThan(0);
 
-        await view(page, "Preview").click();
+        await viewButton(page, "Preview").click();
         // Read while away, which lays the hidden Form out as a longer look would.
         await form.evaluate(element => element.scrollTop);
-        await view(page, "Edit").click();
+        await viewButton(page, "Edit").click();
 
         expect(await form.evaluate(element => element.scrollTop)).toBe(place);
       });
@@ -299,11 +297,11 @@ for (const [size, viewport] of [["phone", PHONE], ["tablet", TABLET]] as const) 
       test("keeps the Menu beside the Preview, and a Section goes back to Edit", async ({
         page,
       }) => {
-        await view(page, "Preview").click();
+        await viewButton(page, "Preview").click();
         await menuButton(page, "Skills").click();
 
         await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
-        await expect(view(page, "Edit")).toHaveAttribute("aria-pressed", "true");
+        await expect(viewButton(page, "Edit")).toHaveAttribute("aria-pressed", "true");
       });
     }
   });

@@ -8,9 +8,12 @@ function ChangeTemplateButton({ variant = "bar" }: { variant?: "bar" | "secondar
   const { openPicker } = useResumeContext();
 
   return (
-    <Button id="change-template" variant={variant} onClick={openPicker}>
+    // Named in full where a narrow phone shows only "Template".
+    <Button id="change-template" variant={variant} aria-label="Change Template" onClick={openPicker}>
       <FontAwesomeIcon icon={faFileLines} aria-hidden />
-      Change Template
+      <span>
+        <span className="change-word">Change </span>Template
+      </span>
     </Button>
   );
 }

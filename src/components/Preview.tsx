@@ -34,9 +34,10 @@ function usePaneSize() {
     const measure = () => {
       const { paddingInline, paddingBlock } = paddingOf(element);
       // The room for a Page, inside the Preview's own padding.
+      // offsetHeight, so that a zoomed Page's sideways scrollbar doesn't change the fit.
       const next = {
         width: pane.clientWidth - paddingInline,
-        height: pane.clientHeight - paddingBlock,
+        height: pane.offsetHeight - paddingBlock,
       };
 
       setSize(current =>
@@ -59,12 +60,57 @@ function usePaneSize() {
   return { ref, size };
 }
 
-/** `fitWidth` lets a Page fill the width however tall that makes it. */
-function Preview({ fitWidth = false }: { fitWidth?: boolean }) {
+/**
+ * Notes what is at the centre of `pane`, and returns how to scroll it back there once the Pages
+ * in `host` are resized. Padding and gaps don't scale, so it is measured from a Page.
+ */
+function holdCentre(pane: Element, host: Element) {
+  const box = pane.getBoundingClientRect();
+  const x = box.left + pane.clientWidth / 2;
+  const y = box.top + pane.clientHeight / 2;
+  const pages = [...host.children];
+  const at = pages.findIndex(page => page.getBoundingClientRect().bottom >= y);
+  const index = at < 0 ? pages.length - 1 : at;
+
+  if (index < 0) return null;
+
+  const before = pages[index].getBoundingClientRect();
+  const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+  const across = clamp((x - before.left) / before.width);
+  const down = clamp((y - before.top) / before.height);
+  const beyondX = x - before.left - across * before.width;
+  const beyondY = y - before.top - down * before.height;
+
+  return () => {
+    const after = host.children[index]?.getBoundingClientRect();
+
+    if (!after) return;
+
+    pane.scrollBy(
+      after.left + across * after.width + beyondX - x,
+      after.top + down * after.height + beyondY - y
+    );
+  };
+}
+
+/** Sizes a drawing made at one Zoom for another, until it is redrawn. */
+function resizeTo(canvas: HTMLCanvasElement, zoom: number) {
+  const ratio = zoom / Number(canvas.dataset.zoom);
+
+  if (ratio === 1) return;
+
+  canvas.style.width = `${parseFloat(canvas.style.width) * ratio}px`;
+  canvas.style.height = `${parseFloat(canvas.style.height) * ratio}px`;
+  canvas.dataset.zoom = String(zoom);
+}
+
+/** `fitWidth` lets a Page fill the width however tall that makes it. `zoom` is a percentage. */
+function Preview({ fitWidth = false, zoom }: { fitWidth?: boolean, zoom: number }) {
   const { resume, template } = useResumeContext();
   const { ref: paneRef, size } = usePaneSize();
   const pagesRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef(0);
+  const shownZoomRef = useRef(zoom);
   const [pages, setPages] = useState<HTMLCanvasElement[]>([]);
   const [revision, setRevision] = useState(0);
   const [rendering, setRendering] = useState(true);
@@ -82,11 +128,16 @@ function Preview({ fitWidth = false }: { fitWidth?: boolean }) {
           const rendered = await drawResumePages(
             resume,
             template,
-            { width: size.width, height: fitWidth ? Infinity : size.height },
+            {
+              width: (size.width * zoom) / 100,
+              height: fitWidth ? Infinity : (size.height * zoom) / 100,
+            },
             isStale
           );
 
           if (!rendered) return;
+
+          for (const canvas of rendered) canvas.dataset.zoom = String(zoom);
 
           setPages(rendered);
           setRevision(value => value + 1);
@@ -105,12 +156,20 @@ function Preview({ fitWidth = false }: { fitWidth?: boolean }) {
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [resume, template, size.width, size.height, fitWidth]);
+  }, [resume, template, size.width, size.height, fitWidth, zoom]);
 
   useLayoutEffect(() => {
     const host = pagesRef.current;
+    const pane = paneRef.current?.parentElement;
 
-    if (!host) return;
+    if (!host || !pane) return;
+
+    // Only a change of Zoom moves the scroll position, never a redraw.
+    const restoreCentre = shownZoomRef.current === zoom ? null : holdCentre(pane, host);
+    shownZoomRef.current = zoom;
+
+    // A drawing can arrive with a newer Zoom than it was made at.
+    for (const canvas of pages) resizeTo(canvas, zoom);
 
     host.replaceChildren(
       ...pages.map((canvas, index) => {
@@ -123,7 +182,8 @@ function Preview({ fitWidth = false }: { fitWidth?: boolean }) {
         return page;
       })
     );
-  }, [pages]);
+    restoreCentre?.();
+  }, [pages, zoom, paneRef]);
 
   return (
     <div

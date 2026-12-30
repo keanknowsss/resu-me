@@ -136,7 +136,8 @@ test.describe("Undo", () => {
     await confirmClear(page);
     const toast = toasts(page).getByRole("listitem");
     const bar = await boxOf(page.getByRole("toolbar", { name: "Resume actions" }));
-    const preview = await boxOf(page.getByRole("main"));
+    // What scrolls, above the strip of Zoom controls.
+    const preview = await boxOf(page.getByRole("region", { name: "Preview Pages" }));
 
     // Polled: the toast slides into place.
     await expect

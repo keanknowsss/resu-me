@@ -16,6 +16,11 @@ The rendered, printable view of the resume, updated live while the user edits. I
 resume, not a second copy of it.
 _Avoid_: paper, page, render, output
 
+**Zoom**:
+How large the Preview shows its pages, as a percentage of the size that fits the window. It changes
+only the view, never the resume or the Export, and lasts for the current visit.
+_Avoid_: scale, magnification
+
 **Template**:
 A named way of presenting a resume: its visual arrangement, its page size, and which sections and
 fields it uses. Changing the template never changes the resume's content; what the new template does
